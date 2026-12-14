@@ -221,8 +221,15 @@ html,body{background:var(--bg)}
 #login .cta,#pwchange .cta{position:static;margin-top:auto;padding:24px 0 calc(28px + env(safe-area-inset-bottom));flex:none}
 .pwwrap{position:relative}
 .pwwrap input{padding-right:44px}
-.pw{-webkit-text-security:disc;text-security:disc}
-.pw.show{-webkit-text-security:none;text-security:none}
+.field input.pw{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent}
+.field input.pw::placeholder{color:#B0B8C1;-webkit-text-fill-color:#B0B8C1}
+.field .pwwrap.show input.pw{color:var(--t1);-webkit-text-fill-color:var(--t1);caret-color:var(--blue)}
+/* 자음·모음 한 번 누를 때마다 점 하나씩 보이는 가림 표시 */
+.pwmask{position:absolute;left:0;right:44px;top:0;bottom:2px;display:flex;align-items:center;font-size:20px;font-weight:700;color:var(--t1);letter-spacing:3px;white-space:nowrap;overflow:hidden;pointer-events:none}
+.pwmask i{display:none;width:2px;height:22px;margin-left:1px;background:var(--blue);animation:blink 1s step-end infinite}
+.pwwrap.focus .pwmask i{display:inline-block}
+.pwwrap.show .pwmask{display:none}
+@keyframes blink{50%{opacity:0}}
 .eye{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--t3)}
 .eye.on{color:var(--blue)}
 #login .field,#pwchange .field,#login .login-top,#pwchange .login-top{flex:none}
@@ -340,7 +347,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     </div>
     <button class="installbar press" id="installBar" style="display:none" onclick="openInstall()"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></i><span><b>앱으로 설치하기</b><small>홈 화면 아이콘으로 바로 열려요</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="field"><label for="lid">아이디 (핸드폰번호)</label><input id="lid" type="tel" inputmode="numeric" autocomplete="username" placeholder="01012345678"></div>
-    <div class="field"><label for="lpw">비밀번호</label><div class="pwwrap"><input id="lpw" type="text" class="pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="처음이면 현장명"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <div class="field"><label for="lpw">비밀번호</label><div class="pwwrap"><div class="pwmask" aria-hidden="true"></div><input id="lpw" type="text" class="pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="처음이면 현장명"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <p class="err" id="lerr"></p>
     <div class="cta">
       <p class="hint">계정은 발급해드립니다.</p>
@@ -355,8 +362,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <h1>처음 오셨네요<br>새 비밀번호를 정해 주세요</h1>
       <p class="sub2">현장명·핸드폰번호와 다르게, 6자 이상으로 정해 주세요.</p>
     </div>
-    <div class="field"><label for="np1">새 비밀번호</label><div class="pwwrap"><input id="np1" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
-    <div class="field"><label for="np2">한 번 더 입력</label><div class="pwwrap"><input id="np2" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <div class="field"><label for="np1">새 비밀번호</label><div class="pwwrap"><div class="pwmask" aria-hidden="true"></div><input id="np1" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <div class="field"><label for="np2">한 번 더 입력</label><div class="pwwrap"><div class="pwmask" aria-hidden="true"></div><input id="np2" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <p class="err" id="perr"></p>
     <div class="cta"><button class="btn-primary press" onclick="doChangePw()">비밀번호 저장</button></div>
   </section>
@@ -576,7 +583,7 @@ async function doLogin(){
   try {
     const j = await api('login', {id, pw});
     if (!j.ok) { $('lerr').textContent = j.error; return; }
-    token = j.token; store.set('dbc_token', token); user = j.user; $('lpw').value = '';
+    token = j.token; store.set('dbc_token', token); user = j.user; $('lpw').value = ''; maskPw($('lpw'));
     if (j.mustChange) { show('pwchange'); return; }
     afterLogin();
   } catch(e){ if (e.message !== 'AUTH') $('lerr').textContent = '연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요'; }
@@ -589,7 +596,7 @@ async function doChangePw(){
   try {
     const j = await api('changePw', {newPw:a});
     if (!j.ok) { $('perr').textContent = j.error; return; }
-    token = j.token; store.set('dbc_token', token); user = j.user; $('np1').value = $('np2').value = '';
+    token = j.token; store.set('dbc_token', token); user = j.user; $('np1').value = $('np2').value = ''; maskPw($('np1')); maskPw($('np2'));
     toast('새 비밀번호를 저장했어요'); afterLogin();
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) $('perr').textContent = '연결이 원활하지 않아요'; }
   finally { busy(false); }
@@ -945,7 +952,27 @@ async function openInstall(){
 function panel(id){ ['sheetLead','sheetSites','sheetPush','sheetForm'].forEach(p => $(p).style.display = p === id ? '' : 'none'); }
 function openPanel(id){ panel(id); $('dim').classList.add('on'); $('sheet').classList.add('on'); }
 
-function togglePw(b){ const i = b.previousElementSibling; i.classList.toggle('show'); b.classList.toggle('on', i.classList.contains('show')); i.focus(); }
+function togglePw(b){ const w = b.parentElement, i = w.querySelector('input'); w.classList.toggle('show'); i.classList.toggle('show', w.classList.contains('show')); b.classList.toggle('on', w.classList.contains('show')); i.focus(); maskPw(i); }
+// 한글은 글자(음절) 대신 누른 자음·모음 수만큼 점을 보여 줌 (예: 트 = ㅌ+ㅡ → 점 2개, 와 = ㅇ+ㅗ+ㅏ → 3개)
+const V2 = [9, 10, 11, 14, 15, 16, 19], T2 = [3, 5, 6, 9, 10, 11, 12, 13, 14, 15, 18];
+const CJ2 = 'ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄㅘㅙㅚㅝㅞㅟㅢ';
+function jamoCount(str){
+  let n = 0;
+  for (const ch of str) {
+    const c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3) { const x = c - 0xAC00, v = Math.floor((x % 588) / 28), t = x % 28; n += 1 + (V2.includes(v) ? 2 : 1) + (t ? (T2.includes(t) ? 2 : 1) : 0); }
+    else n += CJ2.includes(ch) ? 2 : 1;
+  }
+  return n;
+}
+function maskPw(i){ const m = i.parentElement.querySelector('.pwmask'); if (m) m.innerHTML = '•'.repeat(jamoCount(i.value)) + '<i></i>'; }
+document.querySelectorAll('input.pw').forEach(i => {
+  const up = () => requestAnimationFrame(() => maskPw(i));
+  ['input', 'compositionstart', 'compositionupdate', 'compositionend', 'keyup', 'change'].forEach(ev => i.addEventListener(ev, up));
+  i.addEventListener('focus', () => { i.parentElement.classList.add('focus'); up(); });
+  i.addEventListener('blur', () => i.parentElement.classList.remove('focus'));
+  maskPw(i);
+});
 
 /* ───── 새 고객 알림 (Firebase) ───── */
 const FB_CONFIG = /*FBCFG*/{apiKey:"AIzaSyDwzeWDWOVjtqCHYiUAA25Rfki-j4xzDfA",authDomain:"db-sangdam.firebaseapp.com",projectId:"db-sangdam",storageBucket:"db-sangdam.firebasestorage.app",messagingSenderId:"347171448420",appId:"1:347171448420:web:4a3cb28b4514f095b3e171"}/*FBCFG*/;
