@@ -402,7 +402,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tut-ask div span.y{background:var(--blue);color:#fff}
 .tut-list{margin-top:24px;display:flex;flex-direction:column;gap:10px}
 .tut-list li{list-style:none;display:flex;align-items:flex-start;gap:12px;background:var(--bg);border-radius:16px;padding:14px 16px}
-.tut-list li em{font-style:normal;flex:none;font-size:13px;font-weight:700;padding:4px 9px;border-radius:8px;margin-top:1px}
+.tut-list li em{font-style:normal;flex:none;width:68px;text-align:center;font-size:13px;font-weight:700;padding:4px 0;border-radius:8px;margin-top:1px}
 .tut-list li span{font-size:15px;line-height:1.5;color:var(--t1)}
 .tut-list li span small{display:block;font-size:13px;color:var(--t3);margin-top:2px}
 .tut-list li .ic{flex:none;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center}
@@ -433,9 +433,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <section class="screen" id="pwchange">
     <div class="login-top">
       <div class="mark"><i class="vmark"><svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="26" fill="#00AEEF"/><polygon points="24.85,43.80 39.60,43.80 39.60,73.70 77.15,23.00 94.80,23.00 39.60,97.10 24.85,97.10" fill="#fff"/></svg></i>DB 상담관리</div>
-      <h1>처음 오셨네요<br>새 비밀번호를 정해 주세요</h1>
-      <p class="sub2">현장명·핸드폰번호와 다르게, 6자 이상으로 정해 주세요.</p>
+      <h1>처음 오셨네요<br>이름과 새 비밀번호를 정해 주세요</h1>
+      <p class="sub2">비밀번호는 현장명·핸드폰번호와 다르게, 6자 이상으로 정해 주세요.</p>
     </div>
+    <div class="field"><label for="pname">상담사 이름</label><input id="pname" type="text" maxlength="20" autocomplete="name" placeholder="예) 홍길동"></div>
     <div class="field"><label for="np1">새 비밀번호</label><div class="pwwrap"><div class="pwmask" aria-hidden="true"></div><input id="np1" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <div class="field"><label for="np2">한 번 더 입력</label><div class="pwwrap"><div class="pwmask" aria-hidden="true"></div><input id="np2" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <p class="err" id="perr"></p>
@@ -720,7 +721,7 @@ async function api(action, data){
   const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token}, data||{})) });
   const j = await res.json();
   if (!j.ok && j.error === 'AUTH') { logout('다시 로그인해 주세요'); throw new Error('AUTH'); }
-  if (!j.ok && j.error === 'CHANGE_PW') { show('pwchange'); throw new Error('CHANGE_PW'); }
+  if (!j.ok && j.error === 'CHANGE_PW') { showPwChange(); throw new Error('CHANGE_PW'); }
   return j;
 }
 function busy(on){ $('loading').classList.toggle('on', on); }
@@ -750,17 +751,19 @@ async function doLogin(){
     const j = await api('login', {id, pw});
     if (!j.ok) { $('lerr').textContent = j.error; return; }
     token = j.token; store.set('dbc_token', token); user = j.user; $('lpw').value = ''; maskPw($('lpw'));
-    if (j.mustChange) { show('pwchange'); return; }
+    if (j.mustChange) { showPwChange(); return; }
     afterLogin();
   } catch(e){ if (e.message !== 'AUTH') $('lerr').textContent = '연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요'; }
   finally { busy(false); }
 }
+function showPwChange(){ $('pname').value = user && user.name && !/테스트|test/i.test(user.name) ? user.name : ''; show('pwchange'); }
 async function doChangePw(){
-  const a = $('np1').value, b = $('np2').value; $('perr').textContent = '';
+  const a = $('np1').value, b = $('np2').value, nm = $('pname').value.trim(); $('perr').textContent = '';
+  if (!nm) { $('perr').textContent = '상담사 이름을 적어 주세요'; return; }
   if (a !== b) { $('perr').textContent = '두 비밀번호가 서로 달라요'; return; }
   busy(true);
   try {
-    const j = await api('changePw', {newPw:a});
+    const j = await api('changePw', {newPw:a, name:nm});
     if (!j.ok) { $('perr').textContent = j.error; return; }
     token = j.token; store.set('dbc_token', token); user = j.user; $('np1').value = $('np2').value = ''; maskPw($('np1')); maskPw($('np2'));
     openTut(afterLogin);
@@ -1555,7 +1558,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && to
     const j = await api('boot', {site});
     if (!j.ok) { logout(); return; }
     user = j.user; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
-    if (j.mustChange) { show('pwchange'); return; }
+    if (j.mustChange) { showPwChange(); return; }
     $('adminBtn').style.display = user.admin ? '' : 'none';
     if (!user.sites.length) { afterLogin(); return; }
     if (j.site) { site = j.site.code; store.set('dbc_site', site); show('home'); applyLeads(j); refreshPush(); }
