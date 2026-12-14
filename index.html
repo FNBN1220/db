@@ -343,7 +343,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="field"><label for="lpw">비밀번호</label><div class="pwwrap"><input id="lpw" type="text" class="pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="처음이면 현장명"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <p class="err" id="lerr"></p>
     <div class="cta">
-      <p class="hint">계정은 분양타이밍에서 발급해 드려요</p>
+      <p class="hint">계정은 발급해드립니다.</p>
       <button class="btn-primary press" id="lbtn" onclick="doLogin()">로그인</button>
     </div>
   </section>
@@ -598,7 +598,7 @@ function logout(msg){ const pt = store.get('dbc_push'); if (pt && token) { api('
 function afterLogin(){
   $('adminBtn').style.display = user.admin ? '' : 'none';
   if (!user.sites.length && user.admin) { openAdmin(); return; }
-  if (!user.sites.length) { logout('연결된 현장이 없어요. 분양타이밍에 문의해 주세요'); return; }
+  if (!user.sites.length) { logout('연결된 현장이 없어요. 담당자에게 문의해 주세요'); return; }
   if (!site || !user.sites.some(s => s.code === site)) site = user.sites[0].code;
   store.set('dbc_site', site);
   show('home'); load(true); refreshPush();
@@ -687,7 +687,7 @@ function openSheet(key){
 function renderOpts(){
   const l = byKey(curKey);
   $('opts').innerHTML = l.canEdit ? ['통화완료','방문예약','방문','계약','허수'].map(k => `<button class="opt press ${l.status===k?'sel':''} ${k==='허수'?'wide':''}" onclick="pick('${k}')"><span class="dot" style="background:${ST[k].color}"></span>${k}</button>`).join('')
-    : `<div class="learn off" style="grid-column:span 2">이 시트에는 상태를 저장할 칸이 없어요. 분양타이밍에 문의해 주세요.</div>`;
+    : `<div class="learn off" style="grid-column:span 2">이 시트에는 상태를 저장할 칸이 없어요. 담당자에게 문의해 주세요.</div>`;
 }
 function closeSheet(){ $('dim').classList.remove('on'); $('sheet').classList.remove('on'); }
 function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); }
