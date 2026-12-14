@@ -28,7 +28,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -54,6 +55,7 @@ button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit
 #login{background:#fff;padding:0 24px}
 .login-top{margin-top:72px}
 .mark{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--blue)}
+.mark i.vmark{background:none;overflow:hidden}
 .mark i{width:28px;height:28px;border-radius:9px;background:var(--blue);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:14px}
 .login-top h1{font-size:26px;line-height:1.38;font-weight:700;margin-top:20px}
 .field{margin-top:36px}
@@ -287,6 +289,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .memoedit textarea:focus{border-color:var(--blue)}
 .memoedit .cnt{text-align:right;font-size:12px;color:var(--t3);margin:6px 2px 14px}
 .mi{display:inline-flex;color:#E0A800}
+.spinning svg{animation:sp .9s linear infinite}
+.ask-dim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .15s}
+.ask-dim.on{opacity:1;pointer-events:auto}
+.askbox{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%) scale(.96);background:#fff;border-radius:22px;padding:24px 20px 16px;z-index:41;opacity:0;pointer-events:none;transition:all .15s;text-align:center}
+.askbox.on{opacity:1;transform:translateY(-50%) scale(1);pointer-events:auto}
+.askbox p{font-size:19px;font-weight:700;line-height:1.4}
+.askbox small{display:block;font-size:14px;color:var(--t3);margin-top:6px;line-height:1.45}
+.askbox small:empty{display:none}
+.askbtns{display:flex;gap:8px;margin-top:20px}
+.askbtns button{flex:1;height:52px;border-radius:14px;font-size:17px;font-weight:700}
+.askbtns .no{background:var(--bg);color:var(--t2)}
+.askbtns .yes{background:var(--blue);color:#fff}
+.opt.sel::after{content:'잘못 눌렀으면 다시 누르기';display:block;position:absolute;bottom:4px;left:0;right:0;font-size:10px;font-weight:500;color:var(--blue);opacity:.8}
+.opt{position:relative}
 .recbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:14px;background:var(--blue-soft);color:var(--blue);font-size:15px;font-weight:700;margin-bottom:10px;cursor:pointer}
 .recbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;padding:20px 12px;border-radius:18px;background:var(--blue-soft);color:var(--blue);font-size:16px;font-weight:700;margin-top:16px;cursor:pointer;text-align:center}
 .recbig small{font-size:13px;font-weight:500;color:var(--t2);line-height:1.45}
@@ -364,7 +380,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <!-- 로그인 -->
   <section class="screen" id="login">
     <div class="login-top">
-      <div class="mark"><i style="font-size:11px;letter-spacing:-0.04em">DB</i>DB 상담관리</div>
+      <div class="mark"><i class="vmark"><svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="26" fill="#00AEEF"/><polygon points="24.85,43.80 39.60,43.80 39.60,73.70 77.15,23.00 94.80,23.00 39.60,97.10 24.85,97.10" fill="#fff"/></svg></i>DB 상담관리</div>
       <h1>현장 계정으로<br>로그인해 주세요</h1>
     </div>
     <button class="installbar press" id="installBar" style="display:none" onclick="openInstall()"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></i><span><b>앱으로 설치하기</b><small>홈 화면 아이콘으로 바로 열려요</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -380,7 +396,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <!-- 비밀번호 변경 -->
   <section class="screen" id="pwchange">
     <div class="login-top">
-      <div class="mark"><i style="font-size:11px;letter-spacing:-0.04em">DB</i>DB 상담관리</div>
+      <div class="mark"><i class="vmark"><svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="26" fill="#00AEEF"/><polygon points="24.85,43.80 39.60,43.80 39.60,73.70 77.15,23.00 94.80,23.00 39.60,97.10 24.85,97.10" fill="#fff"/></svg></i>DB 상담관리</div>
       <h1>처음 오셨네요<br>새 비밀번호를 정해 주세요</h1>
       <p class="sub2">현장명·핸드폰번호와 다르게, 6자 이상으로 정해 주세요.</p>
     </div>
@@ -526,6 +542,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <h4>방문 시간</h4>
         <div class="times" id="times"></div>
         <button class="btn-primary press" onclick="saveResv()">방문예약 저장</button>
+        <button class="btn-sub warn press" id="resvCancel" style="display:none" onclick="cancelResv()">방문예약 취소 (미처리로)</button>
         <button class="back" onclick="showMain()">이전으로</button>
       </div>
       <div class="memoedit" id="nameEdit">
@@ -558,6 +575,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     </div>
   </div>
 
+  <div class="ask-dim" id="askDim"></div>
+  <div class="askbox" id="askBox" role="dialog" aria-modal="true">
+    <p id="askMsg"></p><small id="askSub"></small>
+    <div class="askbtns"><button class="press no" id="askNo">아니요</button><button class="press yes" id="askYes">예</button></div>
+  </div>
   <div class="toast" id="toast"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><span id="toastText"></span></div>
   <div class="loading" id="loading"><div class="spin"></div></div>
 </div>
@@ -638,8 +660,9 @@ async function doChangePw(){
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) $('perr').textContent = '연결이 원활하지 않아요'; }
   finally { busy(false); }
 }
-function logout(msg){ const pt = store.get('dbc_push'); if (pt && token) { api('removePush', {pushToken: pt}).catch(()=>{}); store.set('dbc_push', null); } token = null; user = null; leads = []; store.set('dbc_token', null); show('login'); if (msg) $('lerr').textContent = msg; }
+function logout(msg){ const pt = store.get('dbc_push'); if (pt && token) { api('removePush', {pushToken: pt}).catch(()=>{}); store.set('dbc_push', null); } token = null; user = null; leads = []; store.set('dbc_token', null); clearCaches(); show('login'); if (msg) $('lerr').textContent = msg; }
 function afterLogin(){
+  try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
   $('adminBtn').style.display = user.admin ? '' : 'none';
   if (!user.sites.length && user.admin) { openAdmin(); return; }
   if (!user.sites.length) { logout('연결된 현장이 없어요. 담당자에게 문의해 주세요'); return; }
@@ -649,25 +672,36 @@ function afterLogin(){
 }
 
 /* ───── 데이터 ───── */
-async function load(force){
+// 마지막으로 받은 목록을 폰에 잠시 보관 → 다음에 열 때 바로 보여 주고 뒤에서 새로 받아옴
+const cacheKey = () => 'dbc_cache_' + site;
+function saveCache(siteInfo){ try { if (site && leads.length) localStorage.setItem(cacheKey(), JSON.stringify({site: siteInfo || {code: site, name: $('siteName').textContent}, leads: leads.map(l => { const c = Object.assign({}, l); delete c.t; return c; }), at: Date.now()})); } catch(e) {} }
+function readCache(){ try { const c = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); return c && c.leads ? c : null; } catch(e) { return null; } }
+function clearCaches(){ try { Object.keys(localStorage).filter(k => k.indexOf('dbc_cache_') === 0 || k === 'dbc_user').forEach(k => localStorage.removeItem(k)); } catch(e) {} }
+function applyLeads(j, fromCache){
+  leads = j.leads.map(l => Object.assign(l, { t: l.time ? new Date(l.time) : null }));
+  $('siteName').innerHTML = esc(j.site.name) + (user && user.sites.length > 1 ? ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' : '');
+  $('siteName').classList.toggle('sw', user && user.sites.length > 1);
+  if (!fromCache) loadedAt = Date.now();
+  if (fromCache) shown = 120;
+  renderAll(); drawPushUI();
+  $('testBar').style.display = user && user.test ? '' : 'none';
+  if (!fromCache) { saveCache(j.site); openFromLink(); takeShared(); }
+}
+function syncing(on){ const b = document.querySelector('#home .acts .icon-btn[aria-label="새로고침"]'); if (b) b.classList.toggle('spinning', on); }
+async function load(force, quiet){
   if (!token || !site) return;
-  busy(true);
+  if (quiet) syncing(true); else busy(true);
   try {
     const j = await api('leads', {site});
     if (!j.ok) { toast(j.error); return; }
-    leads = j.leads.map(l => Object.assign(l, { t: l.time ? new Date(l.time) : null }));
-    $('siteName').innerHTML = esc(j.site.name) + (user && user.sites.length > 1 ? ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' : '');
-    $('siteName').classList.toggle('sw', user && user.sites.length > 1);
-    loadedAt = Date.now(); shown = 120;
-    renderAll(); drawPushUI(); openFromLink(); takeShared();
-    $('testBar').style.display = user && user.test ? '' : 'none';
+    applyLeads(j);
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('불러오지 못했어요. 새로고침을 눌러 주세요'); }
-  finally { busy(false); }
+  finally { busy(false); syncing(false); }
 }
 function byKey(k){ return leads.find(l => l.key === k); }
 
 /* ───── 고객 목록 ───── */
-function renderAll(){ renderHead(); renderChips(); renderList(); renderCal(); renderStats(); }
+function renderAll(){ renderHead(); renderChips(); renderList(); renderCal(); renderStats(); if (loadedAt) saveCache(); }
 function renderHead(){
   const now = new Date(); $('today').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${WD[now.getDay()]}요일`;
   const d14 = Date.now() - 14*86400000, today = ymd(now), mon = now.getFullYear()+'-'+pad(now.getMonth()+1);
@@ -795,6 +829,7 @@ function showPick(){
   const l = byKey(curKey), t0 = new Date();
   pickD = l.visit ? l.visit.date : ymd(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()+1));
   pickT = l.visit ? l.visit.time : '14:00';
+  $('resvCancel').style.display = l.status === '방문예약' ? '' : 'none';
   $('main').style.display = 'none'; $('pick').classList.add('on'); drawPick();
 }
 function drawPick(){
@@ -809,19 +844,36 @@ async function save(status, visitDate, visitTime){
   const prev = {status: l.status, visit: l.visit};
   l.status = status;
   if (status === '방문예약') l.visit = {date: visitDate, time: visitTime};
-  else if (status === '통화완료' || status === '허수') delete l.visit;
+  else if (status === '' || status === '통화완료' || status === '허수') delete l.visit;
   closeSheet(); renderAll();
   try {
     const j = await api('setStatus', {site, key: l.key, status, visitDate, visitTime});
     if (!j.ok) throw new Error(j.error);
     if (status === '방문예약') { const d = parseYmd(visitDate); toast(`${l.name}님 방문예약 · ${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]}) ${visitTime}`); }
+    else if (!status) toast(`${l.name}님 상태를 취소했어요 (미처리)`);
     else toast(`${l.name}님을 ${status}${ro(status)} 저장했어요`);
   } catch(e) {
     l.status = prev.status; if (prev.visit) l.visit = prev.visit; else delete l.visit; renderAll();
     if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('저장하지 못했어요: ' + (e.message || '연결 오류'));
   }
 }
-function pick(k){ if (k === '방문예약') { showPick(); return; } save(k); }
+async function cancelResv(){ if (await askYesNo('설정이 잘못되셨나요?', '방문예약을 취소하고 미처리로 돌려요')) save(''); }
+function askYesNo(msg, sub){
+  return new Promise(res => {
+    $('askMsg').textContent = msg; $('askSub').textContent = sub || '';
+    $('askDim').classList.add('on'); $('askBox').classList.add('on');
+    const done = v => { $('askDim').classList.remove('on'); $('askBox').classList.remove('on'); $('askYes').onclick = $('askNo').onclick = $('askDim').onclick = null; res(v); };
+    $('askYes').onclick = () => done(true); $('askNo').onclick = () => done(false); $('askDim').onclick = () => done(false);
+  });
+}
+// 이미 선택된 상태를 한 번 더 누르면 취소 (방문예약은 날짜 화면에서 취소)
+async function pick(k){
+  const l = byKey(curKey);
+  if (k === '방문예약') { showPick(); return; }
+  if (l && l.status === k) { if (await askYesNo('설정이 잘못되셨나요?', '"' + k + '" 선택을 취소하고 미처리로 돌려요')) save(''); return; }
+  if (k === '방문' && !(await askYesNo(`${l ? l.name + '님이 ' : ''}정말로 방문하셨습니까?`, '모델하우스에 실제로 오신 경우에만 "예"를 눌러 주세요'))) return;
+  save(k);
+}
 function saveResv(){ save('방문예약', pickD, pickT); selDate = pickD; }
 
 /* ───── 대표번호 전화 고객 ───── */
@@ -1358,15 +1410,26 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && to
 (async function init(){
   drawInstallUI();
   if (!token) { show('login'); return; }
-  busy(true);
+  // 1) 폰에 보관된 목록이 있으면 바로 보여 줌
+  let cachedUser = null; try { cachedUser = JSON.parse(localStorage.getItem('dbc_user') || 'null'); } catch(e) {}
+  const cached = cachedUser && site ? readCache() : null;
+  if (cached) {
+    user = cachedUser;
+    $('adminBtn').style.display = user.admin ? '' : 'none';
+    show('home'); applyLeads(cached, true); syncing(true);
+  } else busy(true);
+  // 2) 로그인 확인 + 최신 목록을 한 번에 받아옴
   try {
-    const j = await api('me');
+    const j = await api('boot', {site});
     if (!j.ok) { logout(); return; }
-    user = j.user;
+    user = j.user; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
     if (j.mustChange) { show('pwchange'); return; }
-    afterLogin();
-  } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) { show('login'); $('lerr').textContent = '연결이 원활하지 않아요'; } }
-  finally { busy(false); }
+    $('adminBtn').style.display = user.admin ? '' : 'none';
+    if (!user.sites.length) { afterLogin(); return; }
+    if (j.site) { site = j.site.code; store.set('dbc_site', site); show('home'); applyLeads(j); refreshPush(); }
+    else afterLogin();
+  } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) { if (cached) toast('연결이 원활하지 않아 마지막으로 받은 목록을 보여 드려요'); else { show('login'); $('lerr').textContent = '연결이 원활하지 않아요'; } } }
+  finally { busy(false); syncing(false); }
 })();
 </script>
 
