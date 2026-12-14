@@ -284,6 +284,44 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pushsteps:empty{display:none}
 .pushsteps ol{padding-left:20px}
 .pushsteps b{color:var(--t1)}
+.adminbtn{color:var(--blue)}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 16px 0;width:calc(100% - 32px);height:52px;border-radius:16px;background:var(--blue);color:#fff;font-size:16px;font-weight:700}
+.admlist{margin:12px 16px 0;background:#fff;border-radius:22px;overflow:hidden}
+.arow{display:flex;align-items:center;gap:12px;padding:16px 18px;width:100%;text-align:left;cursor:pointer}
+.arow + .arow{border-top:1px solid var(--line)}
+.arow .info{flex:1;min-width:0}
+.arow b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow small{display:block;font-size:13px;color:var(--t3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips2{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip2{font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px;background:var(--bg);color:var(--t3)}
+.chip2.blue{background:var(--blue-soft);color:var(--blue)}
+.chip2.green{background:var(--green-soft);color:var(--green)}
+.chip2.red{background:#FFEEF0;color:var(--red)}
+.chip2.orange{background:var(--orange-soft);color:#E28800}
+.ff{margin-top:16px}
+.ff label{display:block;font-size:14px;font-weight:600;color:var(--t2);margin-bottom:6px}
+.ff input,.ff select{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:16px;color:var(--t1);background:#fff;outline:none;-webkit-appearance:none;appearance:none}
+.ff select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238B95A1' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.ff input:focus,.ff select:focus{border-color:var(--blue)}
+.ff input:disabled{background:var(--bg);color:var(--t3)}
+.ffrow{display:flex;gap:8px}
+.ffrow input{flex:1;min-width:0}
+.ffrow button{flex:none;height:50px;padding:0 16px;border-radius:14px;background:var(--blue-soft);color:var(--blue);font-size:15px;font-weight:700}
+.ffhint{font-size:13px;color:var(--t3);margin-top:6px;line-height:1.45}
+.check{margin-top:10px;background:var(--bg);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6}
+.check .ok{color:var(--green);font-weight:600}
+.check .no{color:var(--red);font-weight:600}
+.pick2{display:flex;flex-wrap:wrap;gap:6px}
+.pick2 button{height:40px;padding:0 14px;border-radius:12px;background:var(--bg);font-size:15px;font-weight:600;color:var(--t2);border:1.5px solid transparent}
+.pick2 button.on{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.tgl{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:16px;font-weight:600}
+.tgl input{width:48px;height:28px;-webkit-appearance:none;appearance:none;background:#D1D6DB;border-radius:14px;position:relative;transition:background .2s;cursor:pointer}
+.tgl input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tgl input:checked{background:var(--blue)}
+.tgl input:checked::after{left:23px}
+.btn-sub{width:100%;height:50px;border-radius:14px;background:var(--bg);color:var(--t1);font-size:16px;font-weight:600;margin-top:10px}
+.btn-sub.warn{color:var(--red)}
+.result{margin-top:16px;background:var(--bg);border-radius:16px;padding:16px;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-all}
 .installbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:28px 0 4px;background:var(--blue-soft);border-radius:16px;padding:12px 14px;flex:none}
 .installbar i{flex:none;width:38px;height:38px;border-radius:11px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
 .installbar span{flex:1;min-width:0}
@@ -376,7 +414,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <!-- 현황 -->
   <section class="screen" id="stats">
-    <div class="top"><div class="site">상담 현황</div><button class="logout" onclick="logout()">로그아웃</button></div>
+    <div class="top"><div class="site">상담 현황</div><div class="acts"><button class="logout adminbtn" id="adminBtn" style="display:none" onclick="openAdmin()">관리자</button><button class="logout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
       <div class="seg" id="seg">
         <button data-p="today" onclick="setPeriod('today')">오늘</button>
@@ -398,6 +436,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <div id="srcTable"></div>
       </div>
       <div class="note">구글(클릭ID 있는 DB)과 인스타 DB의 상담 결과는 광고 학습에 반영되고, 그 밖의 매체는 기록용으로 쌓여요.</div>
+    </div>
+  </section>
+
+  <section class="screen" id="admin">
+    <div class="top">
+      <button class="icon-btn" aria-label="뒤로" onclick="closeAdmin()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="site" style="flex:1;margin-left:4px">관리자</div>
+      <button class="icon-btn" aria-label="새로고침" onclick="loadAdmin()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+    </div>
+    <div class="scroll" style="padding-bottom:calc(40px + env(safe-area-inset-bottom))">
+      <div class="seg" id="admSeg">
+        <button data-a="site" onclick="admTab='site';renderAdmin()">현장</button>
+        <button data-a="acc" onclick="admTab='acc';renderAdmin()">계정</button>
+      </div>
+      <button class="addbtn press" id="admAdd" onclick="admTab==='site'?siteForm():accForm()"></button>
+      <div class="admlist" id="admList"></div>
     </div>
   </section>
 
@@ -453,6 +507,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <button class="btn-primary press" id="pushBtn" style="margin-top:20px" onclick="enablePush()">알림 켜기</button>
       <button class="back" id="pushOff" style="display:none" onclick="disablePush()">이 폰 알림 끄기</button>
     </div>
+    <div id="sheetForm" style="display:none"></div>
     <div id="sheetSites" style="display:none">
       <h2>현장 선택</h2>
       <div class="opts sitelist" id="siteOpts" style="grid-template-columns:1fr;margin-top:16px"></div>
@@ -541,6 +596,8 @@ async function doChangePw(){
 }
 function logout(msg){ const pt = store.get('dbc_push'); if (pt && token) { api('removePush', {pushToken: pt}).catch(()=>{}); store.set('dbc_push', null); } token = null; user = null; leads = []; store.set('dbc_token', null); show('login'); if (msg) $('lerr').textContent = msg; }
 function afterLogin(){
+  $('adminBtn').style.display = user.admin ? '' : 'none';
+  if (!user.sites.length && user.admin) { openAdmin(); return; }
   if (!user.sites.length) { logout('연결된 현장이 없어요. 분양타이밍에 문의해 주세요'); return; }
   if (!site || !user.sites.some(s => s.code === site)) site = user.sites[0].code;
   store.set('dbc_site', site);
@@ -611,7 +668,7 @@ function renderList(){
 /* ───── 결과 선택 ───── */
 function openSheet(key){
   const l = byKey(key); if (!l) return; curKey = key;
-  $('sheetSites').style.display = 'none'; $('sheetPush').style.display = 'none'; $('sheetLead').style.display = '';
+  panel('sheetLead');
   $('shName').textContent = l.name; $('shPhone').textContent = l.phone;
   $('shSrc').textContent = l.src + (l.medium ? ' · ' + l.medium : '');
   $('shType').textContent = l.type || '-';
@@ -693,6 +750,168 @@ async function save(status, visitDate, visitTime){
 function pick(k){ if (k === '방문예약') { showPick(); return; } save(k); }
 function saveResv(){ save('방문예약', pickD, pickT); selDate = pickD; }
 
+/* ───── 관리자 화면 ───── */
+let adm = {sites: [], accounts: []}, admTab = 'site', admInsp = null;
+const APP_LINK = 'https://fnbn1220.github.io/db/';
+const fmtPhone = id => id.length === 11 ? `${id.slice(0,3)}-${id.slice(3,7)}-${id.slice(7)}` : id;
+function openAdmin(){ closeSheet(); show('admin'); loadAdmin(); }
+function closeAdmin(){ if (user && user.sites.length) { go('stats'); } else logout(); }
+async function loadAdmin(){
+  busy(true);
+  try { const j = await api('adminData'); if (!j.ok) throw new Error(j.error); adm = j; renderAdmin(); }
+  catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('불러오지 못했어요: ' + (e.message || '연결 오류')); }
+  finally { busy(false); }
+}
+function siteName(c){ const x = adm.sites.find(s => s.code === c); return x ? x.name : c; }
+function renderAdmin(){
+  document.querySelectorAll('#admSeg button').forEach(b => b.classList.toggle('on', b.dataset.a === admTab));
+  $('admAdd').textContent = admTab === 'site' ? '+ 현장 추가' : '+ 계정 발급';
+  if (admTab === 'site') {
+    $('admList').innerHTML = adm.sites.length ? adm.sites.map(st => {
+      const n = adm.accounts.filter(a => a.sites.includes(st.code)).length;
+      const tabs = [st.homeTab && '홈페이지: ' + st.homeTab, st.instaTab && '인스타: ' + st.instaTab].filter(Boolean).join(' · ');
+      return `<div class="arow" onclick="siteForm('${esc(st.code)}')"><div class="info"><b>${esc(st.name)}</b><small>${esc(tabs)}</small>
+        <div class="chips2">${st.active ? '<span class="chip2 green">사용 중</span>' : '<span class="chip2">중지</span>'}<span class="chip2">계정 ${n}개</span><span class="chip2">첫 비번 ${esc(st.initPw)}</span></div></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`; }).join('')
+      : '<div class="empty">아직 등록된 현장이 없어요</div>';
+  } else {
+    $('admList').innerHTML = adm.accounts.length ? adm.accounts.map(a => {
+      const chips = [];
+      if (a.admin) chips.push('<span class="chip2 blue">관리자</span>');
+      if (!a.active) chips.push('<span class="chip2">중지</span>');
+      if (a.locked) chips.push('<span class="chip2 red">잠김</span>');
+      chips.push(a.mustChange ? '<span class="chip2 orange">첫 로그인 전</span>' : '<span class="chip2 green">사용 중</span>');
+      if (a.push) chips.push(`<span class="chip2">알림 ${a.push}대</span>`);
+      return `<div class="arow" onclick="accForm('${a.id}')"><div class="info"><b>${esc(a.name)} <span style="font-weight:500;color:var(--t3);font-size:14px">${fmtPhone(a.id)}</span></b><small>${esc(a.sites.map(siteName).join(', ') || '연결된 현장 없음')}</small><div class="chips2">${chips.join('')}</div></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`; }).join('')
+      : '<div class="empty">아직 발급한 계정이 없어요</div>';
+  }
+}
+
+/* 현장 추가·수정 */
+function siteForm(code){
+  const st = code ? adm.sites.find(s => s.code === code) : null;
+  admInsp = null;
+  $('sheetForm').innerHTML = `
+    <h2 style="padding-right:48px">${st ? '현장 수정' : '현장 추가'}</h2>
+    <div class="ff"><label>현장명</label><input id="fName" value="${esc(st ? st.name : '')}" placeholder="예) 북청라 푸르지오 트레시엘"></div>
+    <div class="ff"><label>DB 구글시트 주소</label><div class="ffrow"><input id="fFile" value="${esc(st ? 'https://docs.google.com/spreadsheets/d/' + st.fileId + '/edit' : '')}" placeholder="시트 주소를 붙여넣어 주세요" autocapitalize="off" autocorrect="off" spellcheck="false"><button onclick="inspectSite()">확인</button></div>
+      <p class="ffhint">geun43p@gmail.com 계정이 열 수 있는 시트여야 해요</p></div>
+    <div id="fTabs"></div>
+    <div class="ff"><label>첫 비밀번호 (보통 현장명 줄임)</label><input id="fPw" value="${esc(st ? st.initPw : '')}" placeholder="예) 트레시엘" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <label class="tgl">사용<input type="checkbox" id="fActive" ${!st || st.active ? 'checked' : ''}></label>
+    <p class="err" id="fErr"></p>
+    <button class="btn-primary press" onclick="saveSite('${st ? esc(st.code) : ''}')">저장</button>`;
+  openPanel('sheetForm');
+  if (st) inspectSite(st.homeTab, st.instaTab);
+}
+async function inspectSite(homeSel, instaSel){
+  const file = $('fFile').value.trim();
+  if (!file) { $('fErr').textContent = '시트 주소를 넣어 주세요'; return; }
+  $('fErr').textContent = ''; $('fTabs').innerHTML = '<div class="check">시트를 확인하고 있어요…</div>';
+  try {
+    const j = await api('adminInspect', {file});
+    if (!j.ok) { $('fTabs').innerHTML = ''; $('fErr').textContent = j.error; return; }
+    admInsp = j;
+    const homeDef = homeSel !== undefined ? homeSel : (j.tabs.find(t => t.kind === 'home') || {}).name || '';
+    const instaDef = instaSel !== undefined ? instaSel : (j.tabs.find(t => t.kind === 'insta') || {}).name || '';
+    const opts = sel => '<option value="">없음</option>' + j.tabs.map(t => `<option value="${esc(t.name)}" ${t.name === sel ? 'selected' : ''}>${esc(t.name)} (${t.rows}줄${t.kind === 'home' ? ' · 홈페이지 형식' : t.kind === 'insta' ? ' · 인스타 형식' : ''})</option>`).join('');
+    $('fTabs').innerHTML = `<p class="ffhint" style="margin-top:10px">시트: <b>${esc(j.title)}</b></p>
+      <div class="ff"><label>홈페이지 DB 탭</label><select id="fHome" onchange="drawCheck()">${opts(homeDef)}</select></div>
+      <div class="ff"><label>인스타 DB 탭</label><select id="fInsta" onchange="drawCheck()">${opts(instaDef)}</select></div>
+      <div class="check" id="fCheck"></div>`;
+    if (!$('fName').value.trim()) $('fName').value = j.title.replace(/_?DB$/i, '').trim();
+    drawCheck();
+  } catch(e) { $('fTabs').innerHTML = ''; if (!['AUTH','CHANGE_PW'].includes(e.message)) $('fErr').textContent = '확인하지 못했어요: ' + (e.message || '연결 오류'); }
+}
+function drawCheck(){
+  if (!admInsp) return;
+  const line = (label, name, need) => {
+    if (!name) return `<div>${label}: <span style="color:var(--t3)">사용 안 함</span></div>`;
+    const t = admInsp.tabs.find(x => x.name === name);
+    const miss = t.missing.slice();
+    if (need === 'home' && t.kind === 'insta') miss.unshift('홈페이지 형식이 아니에요');
+    if (need === 'insta' && t.kind === 'home') miss.unshift('인스타 형식이 아니에요');
+    if (!t.kind) miss.unshift(need === 'home' ? '성함·연락처·상담결과 칸을 못 찾았어요' : 'lead_status 칸을 못 찾았어요');
+    return `<div>${label}: ${miss.length ? `<span class="no">✕ ${esc(miss.join(', '))}</span>` : `<span class="ok">✓ 정상 (${t.rows}명)</span>`}</div>`;
+  };
+  $('fCheck').innerHTML = line('홈페이지', $('fHome').value, 'home') + line('인스타', $('fInsta').value, 'insta');
+}
+async function saveSite(code){
+  if (!admInsp) { await inspectSite(); if (!admInsp) return; }
+  const body = {code, name: $('fName').value.trim(), file: $('fFile').value.trim(), homeTab: $('fHome') ? $('fHome').value : '', instaTab: $('fInsta') ? $('fInsta').value : '', initPw: $('fPw').value.trim(), active: $('fActive').checked};
+  busy(true);
+  try {
+    const j = await api('adminSaveSite', body);
+    if (!j.ok) { $('fErr').textContent = j.error; return; }
+    closeSheet(); toast(code ? '현장 정보를 저장했어요' : '현장을 추가했어요'); await loadAdmin();
+    const me = await api('me'); if (me.ok) user = me.user;
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) $('fErr').textContent = '저장하지 못했어요: ' + (e.message || '연결 오류'); }
+  finally { busy(false); }
+}
+
+/* 계정 발급·수정 */
+let accSites = [];
+function accForm(id){
+  const a = id ? adm.accounts.find(x => x.id === id) : null;
+  accSites = a ? a.sites.slice() : (adm.sites.length === 1 ? [adm.sites[0].code] : []);
+  $('sheetForm').innerHTML = `
+    <h2 style="padding-right:48px">${a ? '계정 관리' : '계정 발급'}</h2>
+    <div class="ff"><label>아이디 (핸드폰번호)</label><input id="aId" type="tel" inputmode="numeric" value="${a ? fmtPhone(a.id) : ''}" ${a ? 'disabled' : ''} placeholder="01012345678"></div>
+    <div class="ff"><label>이름 (담당자·팀)</label><input id="aName" value="${esc(a ? a.name : '')}" placeholder="예) 홍길동 팀장"></div>
+    <div class="ff"><label>볼 수 있는 현장</label><div class="pick2" id="aSites"></div></div>
+    <label class="tgl">사용<input type="checkbox" id="aActive" ${!a || a.active ? 'checked' : ''}></label>
+    <p class="err" id="aErr"></p>
+    <button class="btn-primary press" onclick="saveAcc(${a ? "'" + a.id + "'" : ''})">${a ? '저장' : '계정 만들기'}</button>
+    ${a ? `<button class="btn-sub warn press" id="aReset" onclick="resetAcc('${a.id}')">비밀번호 초기화</button>${a.locked ? `<button class="btn-sub press" onclick="unlockAcc('${a.id}')">잠금 풀기</button>` : ''}
+      <button class="btn-sub press" onclick="shareAcc('${a.id}')">안내 문구 복사</button>` : ''}
+    <div id="aResult"></div>`;
+  drawAccSites(); openPanel('sheetForm');
+}
+function drawAccSites(){
+  $('aSites').innerHTML = adm.sites.length ? adm.sites.map(s => `<button class="${accSites.includes(s.code) ? 'on' : ''}" onclick="toggleAccSite('${esc(s.code)}')">${esc(s.name)}</button>`).join('') : '<span class="ffhint">먼저 현장을 추가해 주세요</span>';
+}
+function toggleAccSite(c){ const i = accSites.indexOf(c); if (i >= 0) accSites.splice(i, 1); else accSites.push(c); drawAccSites(); }
+function guideText(id, pw){
+  return `[DB 상담관리 앱 안내]\n주소: ${APP_LINK}\n아이디: ${id}\n${pw ? '첫 비밀번호: ' + pw + '\n처음 로그인하면 새 비밀번호를 정하게 돼요.\n' : ''}접속 후 '앱으로 설치하기'를 눌러 홈 화면에 추가하고, 알림을 켜 두면 새 고객이 들어올 때 바로 알려 드려요.`;
+}
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch(e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(_) {} ta.remove(); return ok; }
+}
+function showResult(text){ $('aResult').innerHTML = `<div class="result">${esc(text)}</div><button class="btn-sub press" id="aCopy">이 문구 복사하기</button>`; $('aCopy').onclick = async () => toast(await copyText(text) ? '복사했어요. 카톡에 붙여넣어 보내 주세요' : '복사가 안 돼요. 길게 눌러 복사해 주세요'); }
+async function saveAcc(id){
+  const body = {id: id || $('aId').value.replace(/\D/g, ''), name: $('aName').value.trim(), sites: accSites, active: $('aActive').checked, isNew: !id};
+  busy(true);
+  try {
+    const j = await api('adminSaveAccount', body);
+    if (!j.ok) { $('aErr').textContent = j.error; return; }
+    await loadAdmin(); admTab = 'acc'; renderAdmin();
+    if (!id) { accForm(j.id); showResult(guideText(fmtPhone(j.id), j.initPw)); toast('계정을 만들었어요'); }
+    else { closeSheet(); toast('저장했어요'); }
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) $('aErr').textContent = '저장하지 못했어요: ' + (e.message || '연결 오류'); }
+  finally { busy(false); }
+}
+let resetArm = null;
+async function resetAcc(id){
+  const b = $('aReset');
+  if (resetArm !== id) { resetArm = id; b.textContent = '한 번 더 누르면 초기화돼요'; setTimeout(() => { if (resetArm === id && $('aReset')) { resetArm = null; $('aReset').textContent = '비밀번호 초기화'; } }, 4000); return; }
+  resetArm = null; busy(true);
+  try {
+    const j = await api('adminAccount', {id, kind: 'reset'});
+    if (!j.ok) throw new Error(j.error);
+    await loadAdmin(); accForm(id); showResult(guideText(fmtPhone(id), j.initPw)); toast('비밀번호를 초기화했어요');
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('초기화하지 못했어요: ' + (e.message || '오류')); }
+  finally { busy(false); }
+}
+async function unlockAcc(id){
+  busy(true);
+  try { const j = await api('adminAccount', {id, kind: 'unlock'}); if (!j.ok) throw new Error(j.error); await loadAdmin(); accForm(id); toast('잠금을 풀었어요'); }
+  catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('풀지 못했어요: ' + (e.message || '오류')); }
+  finally { busy(false); }
+}
+function shareAcc(id){ const a = adm.accounts.find(x => x.id === id); showResult(guideText(fmtPhone(id), a && a.mustChange ? (adm.sites.find(s => s.code === a.sites[0]) || {}).initPw : '')); }
+
 /* ───── 앱 설치 (홈 화면에 추가) ───── */
 const UA = navigator.userAgent;
 const inKakao = /KAKAOTALK/i.test(UA), inApp = inKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(UA);
@@ -709,7 +928,7 @@ function drawInstallUI(){
   if ($('home').classList.contains('on')) drawPushUI();
 }
 function openGuide(title, desc, steps, btnText, btnFn){
-  $('sheetLead').style.display = 'none'; $('sheetSites').style.display = 'none'; $('sheetPush').style.display = '';
+  panel('sheetPush');
   $('pushTitle').textContent = title; $('pushDesc').textContent = desc; $('pushSteps').innerHTML = steps || '';
   const btn = $('pushBtn'); btn.style.display = btnText ? '' : 'none'; btn.textContent = btnText || ''; btn.onclick = btnFn || null;
   $('pushOff').style.display = 'none';
@@ -723,11 +942,14 @@ async function openInstall(){
   return openGuide('앱으로 설치하기', '크롬에서 앱으로 설치할 수 있어요.', '<ol><li>오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li></ol>');
 }
 
+function panel(id){ ['sheetLead','sheetSites','sheetPush','sheetForm'].forEach(p => $(p).style.display = p === id ? '' : 'none'); }
+function openPanel(id){ panel(id); $('dim').classList.add('on'); $('sheet').classList.add('on'); }
+
 function togglePw(b){ const i = b.previousElementSibling; i.classList.toggle('show'); b.classList.toggle('on', i.classList.contains('show')); i.focus(); }
 
 /* ───── 새 고객 알림 (Firebase) ───── */
-const FB_CONFIG = /*FBCFG*/null/*FBCFG*/;
-const FB_VAPID = '/*FBVAPID*/';
+const FB_CONFIG = /*FBCFG*/{apiKey:"AIzaSyDwzeWDWOVjtqCHYiUAA25Rfki-j4xzDfA",authDomain:"db-sangdam.firebaseapp.com",projectId:"db-sangdam",storageBucket:"db-sangdam.firebasestorage.app",messagingSenderId:"347171448420",appId:"1:347171448420:web:4a3cb28b4514f095b3e171"}/*FBCFG*/;
+const FB_VAPID = 'BJxcR3vgv4_OL94UPrGka8vw38EtY0-Acbgu2jEJjIvVW5PCtTo8UrOc7CsJxn-GT5zZCttmGoN6qEXHkl6FcVI';
 const FB_VER = '10.12.2';
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -756,7 +978,7 @@ function drawPushUI(){
 }
 function openPush(){
   const st = pushState();
-  $('sheetLead').style.display = 'none'; $('sheetSites').style.display = 'none'; $('sheetPush').style.display = '';
+  panel('sheetPush');
   $('pushTitle').textContent = '새 고객 알림';
   const steps = $('pushSteps'), btn = $('pushBtn'), off = $('pushOff');
   btn.style.display = ''; off.style.display = 'none'; steps.innerHTML = '';
@@ -834,7 +1056,7 @@ function openFromLink(){
 /* ───── 현장 선택 ───── */
 function openSites(){
   if (!user || user.sites.length < 2) return;
-  $('sheetLead').style.display = 'none'; $('sheetPush').style.display = 'none'; $('sheetSites').style.display = '';
+  panel('sheetSites');
   $('siteOpts').innerHTML = user.sites.map(s => `<button class="opt press ${s.code===site?'sel':''}" onclick="switchSite('${esc(s.code)}')">${esc(s.name)}</button>`).join('');
   $('dim').classList.add('on'); $('sheet').classList.add('on');
 }

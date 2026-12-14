@@ -1,5 +1,5 @@
 /* DB 상담관리 — 서비스워커 (앱 설치 + 새 고객 알림) */
-const FB_CONFIG = /*FBCFG*/null/*FBCFG*/;
+const FB_CONFIG = /*FBCFG*/{apiKey:"AIzaSyDwzeWDWOVjtqCHYiUAA25Rfki-j4xzDfA",authDomain:"db-sangdam.firebaseapp.com",projectId:"db-sangdam",storageBucket:"db-sangdam.firebasestorage.app",messagingSenderId:"347171448420",appId:"1:347171448420:web:4a3cb28b4514f095b3e171"}/*FBCFG*/;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', () => {}); // 설치 가능 조건용 (캐시하지 않음: 항상 최신 화면)
