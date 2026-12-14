@@ -280,6 +280,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .memoedit textarea:focus{border-color:var(--blue)}
 .memoedit .cnt{text-align:right;font-size:12px;color:var(--t3);margin:6px 2px 14px}
 .mi{display:inline-flex;color:#E0A800}
+#shName{cursor:pointer}
+.penbtn{flex:none;width:32px;height:32px;border-radius:10px;color:var(--t3);display:flex;align-items:center;justify-content:center;margin-left:-4px}
+.orig{font-size:13px;color:var(--t3);margin-top:4px}
+.orig:empty{display:none}
 .bell{position:relative}
 .bell.on::after{content:'';position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--green,#03B26C);border:2px solid var(--bg)}
 .pushcard{margin:0 16px 12px;background:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -476,7 +480,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="grab"></div>
     <button class="sheet-x press" onclick="closeSheet()" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="sheetLead">
-      <div class="nmrow"><h2 id="shName"></h2><button class="memobtn press" id="shMemoBtn" onclick="showMemo()" aria-label="메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></button></div>
+      <div class="nmrow"><h2 id="shName" onclick="showNameEdit()"></h2><button class="penbtn press" onclick="showNameEdit()" aria-label="이름 고치기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="memobtn press" id="shMemoBtn" onclick="showMemo()" aria-label="메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></button></div>
+      <p class="orig" id="shOrig"></p>
       <div class="meta">
         <div><span>연락처</span><b id="shPhone"></b></div>
         <div><span>유입</span><b id="shSrc"></b></div>
@@ -497,6 +502,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <h4>방문 시간</h4>
         <div class="times" id="times"></div>
         <button class="btn-primary press" onclick="saveResv()">방문예약 저장</button>
+        <button class="back" onclick="showMain()">이전으로</button>
+      </div>
+      <div class="memoedit" id="nameEdit">
+        <h4>고객 이름</h4>
+        <div class="ff" style="margin-top:0"><input id="nameText" maxlength="30" placeholder="실제 이름을 입력해 주세요" autocomplete="off"></div>
+        <p class="ffhint" id="nameHint"></p>
+        <button class="btn-primary press" style="margin-top:16px" onclick="saveName()">이름 저장</button>
         <button class="back" onclick="showMain()">이전으로</button>
       </div>
       <div class="memoedit" id="memoEdit">
@@ -663,7 +675,7 @@ function leadRow(l, i){
 function renderList(){
   const q = ($('q').value || '').trim().replace(/-/g,'');
   let arr = leads.filter(l => filter === 'all' || (l.status||'') === filter);
-  if (q) arr = arr.filter(l => (l.name||'').includes(q) || l.phone.replace(/-/g,'').includes(q) || (l.memo||'').includes(q));
+  if (q) arr = arr.filter(l => (l.name||'').includes(q) || (l.origName||'').includes(q) || l.phone.replace(/-/g,'').includes(q) || (l.memo||'').includes(q));
   const total = arr.length; arr = arr.slice(0, shown);
   const groups = [];
   arr.forEach((l, i) => { const g = l.t ? dayLabel(l.t) : '날짜 없음'; let G = groups.find(x => x.g === g); if (!G) groups.push(G = {g, items:[]}); G.items.push([l, i]); });
@@ -677,6 +689,7 @@ function openSheet(key){
   const l = byKey(key); if (!l) return; curKey = key;
   panel('sheetLead');
   $('shName').textContent = l.name; $('shPhone').textContent = l.phone;
+  $('shOrig').textContent = l.origName ? `${l.ch === '인스타' ? '인스타 이름' : '처음 이름'}: ${l.origName}` : '';
   $('shSrc').textContent = l.src + (l.medium ? ' · ' + l.medium : '');
   $('shType').textContent = l.type || '-';
   $('shTime').textContent = l.t ? `${dayLabel(l.t)} ${hm(l.t)}` : '-';
@@ -697,7 +710,35 @@ function renderOpts(){
     : `<div class="learn off" style="grid-column:span 2">이 시트에는 상태를 저장할 칸이 없어요. 담당자에게 문의해 주세요.</div>`;
 }
 function closeSheet(){ $('dim').classList.remove('on'); $('sheet').classList.remove('on'); }
-function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); }
+function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); }
+function showNameEdit(){
+  const l = byKey(curKey); if (!l) return;
+  $('main').style.display = 'none'; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.add('on');
+  $('nameText').value = l.name || '';
+  const orig = l.origName || l.name;
+  $('nameHint').textContent = `${l.ch === '인스타' ? '인스타 이름' : '처음 들어온 이름'}: ${orig} · DB 시트에는 처음 이름이 그대로 남고, 앱에서만 바뀐 이름으로 보여요`;
+  setTimeout(() => { $('nameText').focus(); $('nameText').select(); }, 300);
+}
+async function saveName(){
+  const l = byKey(curKey); if (!l) return;
+  const orig = l.origName || l.name, name = $('nameText').value.trim();
+  if (!name) { $('nameText').value = orig; }
+  const nv = name || orig;
+  if (nv === l.name) { showMain(); return; }
+  const prev = {name: l.name, origName: l.origName};
+  if (nv === orig) { l.name = orig; delete l.origName; } else { l.origName = orig; l.name = nv; }
+  $('shName').textContent = l.name; $('shOrig').textContent = l.origName ? `${l.ch === '인스타' ? '인스타 이름' : '처음 이름'}: ${l.origName}` : '';
+  showMain(); renderAll();
+  try {
+    const j = await api('setName', {site, key: l.key, name: nv, origName: orig});
+    if (!j.ok) throw new Error(j.error);
+    toast(`이름을 ${l.name}${ro(l.name)} 저장했어요`);
+  } catch(e) {
+    l.name = prev.name; if (prev.origName) l.origName = prev.origName; else delete l.origName;
+    $('shName').textContent = l.name; renderAll();
+    if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('이름을 저장하지 못했어요: ' + (e.message || '연결 오류'));
+  }
+}
 function drawMemo(l){
   $('shMemoBtn').classList.toggle('has', !!l.memo);
   const v = $('shMemo');
@@ -705,7 +746,7 @@ function drawMemo(l){
 }
 function showMemo(){
   const l = byKey(curKey); if (!l) return;
-  $('main').style.display = 'none'; $('pick').classList.remove('on'); $('memoEdit').classList.add('on');
+  $('main').style.display = 'none'; $('pick').classList.remove('on'); $('nameEdit').classList.remove('on'); $('memoEdit').classList.add('on');
   $('memoText').value = l.memo || ''; $('memoCnt').textContent = (l.memo || '').length + ' / 1000';
   setTimeout(() => $('memoText').focus(), 300);
 }
@@ -995,11 +1036,13 @@ function drawPushUI(){
   if (!isStandalone()) {
     card.style.display = ''; card.onclick = openInstall;
     card.querySelector('b').textContent = '앱으로 설치하기';
+    card.querySelector('i').innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>';
     $('pushCardSub').textContent = '홈 화면 아이콘으로 바로 열고, 새 고객 알림도 받아요';
     return;
   }
   card.onclick = openPush;
   card.querySelector('b').textContent = '새 고객 알림 받기';
+  card.querySelector('i').innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg>';
   card.style.display = (st === 'on' || st === 'unsupported') ? 'none' : '';
   $('pushCardSub').textContent = st === 'denied' ? '알림이 차단돼 있어요. 눌러서 방법 보기' : '디비가 들어오면 바로 알려 드려요';
 }
