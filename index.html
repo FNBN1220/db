@@ -193,8 +193,14 @@ button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit
 .day.dim b{color:var(--line)}
 .day.today b{box-shadow:inset 0 0 0 2px var(--blue);color:var(--blue)}
 .day.sel b{background:var(--blue);color:#fff;box-shadow:none}
-.day .cnt{position:absolute;bottom:2px;font-size:10px;font-weight:700;color:var(--purple);background:var(--purple-soft);border-radius:6px;padding:0 5px;line-height:15px}
+.day{height:58px}
+.cnts{position:absolute;bottom:2px;display:flex;gap:2px}
+.day .cnt{font-size:10px;font-weight:700;color:var(--purple);background:var(--purple-soft);border-radius:6px;padding:0 5px;line-height:15px}
 .day.sel .cnt{background:var(--purple);color:#fff}
+.day .cnt2{font-size:10px;font-weight:700;color:var(--t2);background:var(--bg);border-radius:6px;padding:0 4px;line-height:15px}
+.day.sel .cnt2{background:var(--t2);color:#fff}
+.legend i.g{background:var(--bg);border:1px solid var(--line)}
+.testbar{margin:0 16px 12px;background:#FFF3E0;color:#B35C00;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;line-height:1.45}
 .legend{display:flex;gap:14px;justify-content:flex-end;padding:8px 6px 0;font-size:12px;color:var(--t3);font-weight:500}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--purple-soft);margin-right:4px;vertical-align:0}
 .dayhead{padding:22px 22px 10px;display:flex;justify-content:space-between;align-items:baseline}
@@ -394,6 +400,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       </div>
     </div>
     <div class="scroll" id="homeScroll">
+      <div class="testbar" id="testBar" style="display:none">테스트 계정이에요. 상태·메모·이름을 바꿔도 실제 DB 시트에는 저장되지 않아요 (새로고침하면 원래대로 돌아가요)</div>
       <div class="hero">
         <p id="today"></p>
         <h2>연락 안 한 고객이<br><b id="todoCount">0명</b> 있어요</h2>
@@ -416,7 +423,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <!-- 달력 -->
   <section class="screen" id="cal">
-    <div class="top"><div class="site">방문 일정</div></div>
+    <div class="top"><div class="site">달력</div></div>
     <div class="scroll">
       <div class="cal">
         <div class="calhead">
@@ -426,11 +433,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         </div>
         <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="days" id="days"></div>
-        <div class="legend"><span><i></i>방문 인원</span></div>
+        <div class="legend"><span><i></i>방문 예약</span><span><i class="g"></i>들어온 고객</span></div>
       </div>
       <div class="group" style="margin-top:12px">
         <div class="dayhead"><b id="selTitle"></b><span id="selCount"></span></div>
         <div id="selList"></div>
+      </div>
+      <div class="group" style="margin-top:12px">
+        <div class="dayhead"><b>이날 들어온 고객</b><span id="selInCount"></span></div>
+        <div id="selInList"></div>
       </div>
     </div>
   </section>
@@ -648,6 +659,7 @@ async function load(force){
     $('siteName').classList.toggle('sw', user && user.sites.length > 1);
     loadedAt = Date.now(); shown = 120;
     renderAll(); drawPushUI(); openFromLink(); takeShared();
+    $('testBar').style.display = user && user.test ? '' : 'none';
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('불러오지 못했어요. 새로고침을 눌러 주세요'); }
   finally { busy(false); }
 }
@@ -909,6 +921,10 @@ async function saveCall(){
     } else {
       const j = await api('addCall', {site, phone, name, type, summary: memo, time: when.toISOString(), via: callVia});
       if (!j.ok) throw new Error(j.error);
+      if (j.test) {
+        leads.unshift({key: j.key, src: '대표번호', medium: '전화', learn: '', ch: '대표번호', name: name || '이름 미확인', phone: phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'), type, time: when.toISOString(), t: when, status: '', canEdit: true, memo: memo || undefined});
+        closeSheet(); renderAll(); toast('테스트 계정이라 시트에는 저장되지 않았어요'); openSheet(j.key); return;
+      }
       closeSheet(); toast('전화 고객을 등록했어요'); await load(); if (byKey(j.key)) openSheet(j.key);
     }
   } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) $('cErr').textContent = '저장하지 못했어요: ' + (e.message || '연결 오류'); }
@@ -971,6 +987,7 @@ function renderAdmin(){
     $('admList').innerHTML = adm.accounts.length ? adm.accounts.map(a => {
       const chips = [];
       if (a.admin) chips.push('<span class="chip2 blue">관리자</span>');
+      if (a.test) chips.push('<span class="chip2 orange">테스트</span>');
       if (!a.active) chips.push('<span class="chip2">중지</span>');
       if (a.locked) chips.push('<span class="chip2 red">잠김</span>');
       chips.push(a.mustChange ? '<span class="chip2 orange">첫 로그인 전</span>' : '<span class="chip2 green">사용 중</span>');
@@ -1285,13 +1302,14 @@ function renderCal(){
   if (!selDate) selDate = ymd(now);
   $('calTitle').textContent = `${calY}년 ${calM+1}월`;
   const first = new Date(calY, calM, 1), last = new Date(calY, calM+1, 0).getDate(), lead0 = first.getDay();
-  const byDate = {};
+  const byDate = {}, inDate = {};
   leads.forEach(l => { if (l.visit && l.status !== '허수') (byDate[l.visit.date] = byDate[l.visit.date] || []).push(l); });
+  leads.forEach(l => { if (l.t) (inDate[ymd(l.t)] = inDate[ymd(l.t)] || []).push(l); });
   const cells = [];
   for (let i = 0; i < lead0; i++) cells.push('<div class="day dim"><b></b></div>');
   for (let d = 1; d <= last; d++) {
-    const key = `${calY}-${pad(calM+1)}-${pad(d)}`, n = (byDate[key]||[]).length, wd = (lead0 + d - 1) % 7;
-    cells.push(`<div class="day ${wd===0?'sun':''} ${key===ymd(now)?'today':''} ${key===selDate?'sel':''}" onclick="selDate='${key}';renderCal()" role="button"><b>${d}</b>${n?`<span class="cnt">${n}명</span>`:''}</div>`);
+    const key = `${calY}-${pad(calM+1)}-${pad(d)}`, n = (byDate[key]||[]).length, m = (inDate[key]||[]).length, wd = (lead0 + d - 1) % 7;
+    cells.push(`<div class="day ${wd===0?'sun':''} ${key===ymd(now)?'today':''} ${key===selDate?'sel':''}" onclick="selDate='${key}';renderCal()" role="button"><b>${d}</b>${n||m?`<div class="cnts">${n?`<span class="cnt">${n}</span>`:''}${m?`<span class="cnt2">${m}</span>`:''}</div>`:''}</div>`);
   }
   $('days').innerHTML = cells.join('');
   const sd = parseYmd(selDate), arr = (byDate[selDate]||[]).slice().sort((a,b) => a.visit.time.localeCompare(b.visit.time));
@@ -1299,6 +1317,9 @@ function renderCal(){
   $('selCount').textContent = arr.length ? `방문 ${arr.length}명` : '';
   $('selList').innerHTML = arr.length ? arr.map(l => `<div class="rsv lead" onclick="openSheet('${esc(l.key)}')" role="button"><div class="tm">${esc(l.visit.time)}</div><div class="info"><div class="nm">${esc(l.name)} <span class="tag ${ST[l.status||''].cls}" style="margin-left:4px">${ST[l.status||''].label}</span></div><div class="sub">${esc(l.src)} · ${esc(l.type||'')} · ${esc(l.phone)}</div></div><a class="call press" aria-label="전화" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a></div>`).join('')
     : '<div class="empty">예약된 방문이 없어요</div>';
+  const ins = (inDate[selDate]||[]).slice().sort((a,b) => b.t - a.t);
+  $('selInCount').textContent = ins.length ? `${ins.length}명` : '';
+  $('selInList').innerHTML = ins.length ? ins.map((l,i) => leadRow(l,i)).join('') : '<div class="empty">이날 들어온 고객이 없어요</div>';
 }
 
 /* ───── 현황 ───── */
