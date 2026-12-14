@@ -1,0 +1,25 @@
+/* DB 상담관리 — 서비스워커 (앱 설치 + 새 고객 알림) */
+const FB_CONFIG = /*FBCFG*/null/*FBCFG*/;
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', () => {}); // 설치 가능 조건용 (캐시하지 않음: 항상 최신 화면)
+
+if (FB_CONFIG) {
+  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+  firebase.initializeApp(FB_CONFIG);
+  firebase.messaging();
+}
+
+// 알림을 누르면 앱을 열고 해당 고객 화면으로 이동
+self.addEventListener('notificationclick', e => {
+  const n = e.notification.data || {};
+  const d = n.FCM_MSG ? (n.FCM_MSG.data || {}) : n;
+  const url = d.link || self.registration.scope;
+  e.notification.close();
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) { if (c.url.startsWith(self.registration.scope) && 'navigate' in c) { await c.focus(); return c.navigate(url); } }
+    return self.clients.openWindow(url);
+  })());
+});

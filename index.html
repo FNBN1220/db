@@ -216,7 +216,16 @@ html,body{background:var(--bg)}
 .cta{bottom:calc(28px + env(safe-area-inset-bottom))}
 .sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom));max-height:92%;overflow-y:auto}
 .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
-#login,#pwchange{background:#fff;padding-left:24px;padding-right:24px}
+#login,#pwchange{background:#fff;padding-left:24px;padding-right:24px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* 키보드가 올라와도 버튼이 입력칸을 덮지 않게: 버튼을 바닥 고정 대신 흐름 안에 둠 */
+#login .cta,#pwchange .cta{position:static;margin-top:auto;padding:24px 0 calc(28px + env(safe-area-inset-bottom));flex:none}
+.pwwrap{position:relative}
+.pwwrap input{padding-right:44px}
+.pw{-webkit-text-security:disc;text-security:disc}
+.pw.show{-webkit-text-security:none;text-security:none}
+.eye{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--t3)}
+.eye.on{color:var(--blue)}
+#login .field,#pwchange .field,#login .login-top,#pwchange .login-top{flex:none}
 .err{color:var(--red);font-size:14px;font-weight:500;margin-top:16px;min-height:20px}
 .sub2{font-size:15px;color:var(--t2);margin-top:10px;line-height:1.5}
 .top{min-height:52px}
@@ -264,6 +273,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .memoedit textarea:focus{border-color:var(--blue)}
 .memoedit .cnt{text-align:right;font-size:12px;color:var(--t3);margin:6px 2px 14px}
 .mi{display:inline-flex;color:#E0A800}
+.bell{position:relative}
+.bell.on::after{content:'';position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--green,#03B26C);border:2px solid var(--bg)}
+.pushcard{margin:0 16px 12px;background:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.pushcard i{flex:none;width:40px;height:40px;border-radius:12px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center}
+.pushcard div{flex:1;min-width:0}
+.pushcard b{display:block;font-size:16px;font-weight:700}
+.pushcard span{display:block;font-size:13px;color:var(--t3);margin-top:2px}
+.pushsteps{margin-top:16px;background:var(--bg);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.6;color:var(--t2)}
+.pushsteps:empty{display:none}
+.pushsteps ol{padding-left:20px}
+.pushsteps b{color:var(--t1)}
+.installbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:28px 0 4px;background:var(--blue-soft);border-radius:16px;padding:12px 14px;flex:none}
+.installbar i{flex:none;width:38px;height:38px;border-radius:11px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
+.installbar span{flex:1;min-width:0}
+.installbar b{display:block;font-size:15px;font-weight:700;color:var(--blue)}
+.installbar small{display:block;font-size:13px;color:var(--t2);margin-top:1px}
 </style>
 </head>
 <body>
@@ -275,8 +300,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="mark"><i style="font-size:11px;letter-spacing:-0.04em">DB</i>DB 상담관리</div>
       <h1>현장 계정으로<br>로그인해 주세요</h1>
     </div>
+    <button class="installbar press" id="installBar" style="display:none" onclick="openInstall()"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></i><span><b>앱으로 설치하기</b><small>홈 화면 아이콘으로 바로 열려요</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="field"><label for="lid">아이디 (핸드폰번호)</label><input id="lid" type="tel" inputmode="numeric" autocomplete="username" placeholder="01012345678"></div>
-    <div class="field"><label for="lpw">비밀번호</label><input id="lpw" type="password" autocomplete="current-password" placeholder="처음이면 현장명"></div>
+    <div class="field"><label for="lpw">비밀번호</label><div class="pwwrap"><input id="lpw" type="text" class="pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="처음이면 현장명"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <p class="err" id="lerr"></p>
     <div class="cta">
       <p class="hint">계정은 분양타이밍에서 발급해 드려요</p>
@@ -291,8 +317,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <h1>처음 오셨네요<br>새 비밀번호를 정해 주세요</h1>
       <p class="sub2">현장명·핸드폰번호와 다르게, 6자 이상으로 정해 주세요.</p>
     </div>
-    <div class="field"><label for="np1">새 비밀번호</label><input id="np1" type="password" autocomplete="new-password"></div>
-    <div class="field"><label for="np2">한 번 더 입력</label><input id="np2" type="password" autocomplete="new-password"></div>
+    <div class="field"><label for="np1">새 비밀번호</label><div class="pwwrap"><input id="np1" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <div class="field"><label for="np2">한 번 더 입력</label><div class="pwwrap"><input id="np2" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <p class="err" id="perr"></p>
     <div class="cta"><button class="btn-primary press" onclick="doChangePw()">비밀번호 저장</button></div>
   </section>
@@ -302,6 +328,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="top">
       <div class="site" id="siteName" onclick="openSites()"></div>
       <div class="acts">
+        <button class="icon-btn bell" id="bellBtn" aria-label="알림 설정" onclick="openPush()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></button>
         <button class="icon-btn" aria-label="새로고침" onclick="load(true)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
       </div>
     </div>
@@ -310,6 +337,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <p id="today"></p>
         <h2>연락 안 한 고객이<br><b id="todoCount">0명</b> 있어요</h2>
         <p style="font-size:13px;color:var(--t3);margin-top:6px">최근 14일 접수 기준</p>
+      </div>
+      <div class="pushcard" id="pushCard" style="display:none" onclick="openPush()">
+        <i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></i><div><b>새 고객 알림 받기</b><span id="pushCardSub">디비가 들어오면 바로 알려 드려요</span></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
       </div>
       <div class="summary">
         <div><span>오늘 신규</span><strong id="sumNew">0</strong></div>
@@ -415,6 +446,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <button class="back" onclick="showMain()">이전으로</button>
       </div>
     </div>
+    <div id="sheetPush" style="display:none">
+      <h2 style="padding-right:48px" id="pushTitle">새 고객 알림</h2>
+      <p class="sub2" id="pushDesc"></p>
+      <div class="pushsteps" id="pushSteps"></div>
+      <button class="btn-primary press" id="pushBtn" style="margin-top:20px" onclick="enablePush()">알림 켜기</button>
+      <button class="back" id="pushOff" style="display:none" onclick="disablePush()">이 폰 알림 끄기</button>
+    </div>
     <div id="sheetSites" style="display:none">
       <h2>현장 선택</h2>
       <div class="opts sitelist" id="siteOpts" style="grid-template-columns:1fr;margin-top:16px"></div>
@@ -445,7 +483,7 @@ const store = {
   set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} }
 };
 
-let token = store.get('dbc_token'), user = null, site = store.get('dbc_site');
+let token = store.get('dbc_token'), user = null, site = new URLSearchParams(location.search).get('site') || store.get('dbc_site');
 let leads = [], filter = 'all', curKey = null, pickD = null, pickT = null, shown = 120;
 let calY, calM, selDate, period = 'week', loadedAt = 0;
 
@@ -501,12 +539,12 @@ async function doChangePw(){
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) $('perr').textContent = '연결이 원활하지 않아요'; }
   finally { busy(false); }
 }
-function logout(msg){ token = null; user = null; leads = []; store.set('dbc_token', null); show('login'); if (msg) $('lerr').textContent = msg; }
+function logout(msg){ const pt = store.get('dbc_push'); if (pt && token) { api('removePush', {pushToken: pt}).catch(()=>{}); store.set('dbc_push', null); } token = null; user = null; leads = []; store.set('dbc_token', null); show('login'); if (msg) $('lerr').textContent = msg; }
 function afterLogin(){
   if (!user.sites.length) { logout('연결된 현장이 없어요. 분양타이밍에 문의해 주세요'); return; }
   if (!site || !user.sites.some(s => s.code === site)) site = user.sites[0].code;
   store.set('dbc_site', site);
-  show('home'); load(true);
+  show('home'); load(true); refreshPush();
 }
 
 /* ───── 데이터 ───── */
@@ -520,8 +558,7 @@ async function load(force){
     $('siteName').innerHTML = esc(j.site.name) + (user && user.sites.length > 1 ? ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' : '');
     $('siteName').classList.toggle('sw', user && user.sites.length > 1);
     loadedAt = Date.now(); shown = 120;
-    renderAll();
-    if (force === true && loadedAt) {}
+    renderAll(); drawPushUI(); openFromLink();
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('불러오지 못했어요. 새로고침을 눌러 주세요'); }
   finally { busy(false); }
 }
@@ -574,7 +611,7 @@ function renderList(){
 /* ───── 결과 선택 ───── */
 function openSheet(key){
   const l = byKey(key); if (!l) return; curKey = key;
-  $('sheetSites').style.display = 'none'; $('sheetLead').style.display = '';
+  $('sheetSites').style.display = 'none'; $('sheetPush').style.display = 'none'; $('sheetLead').style.display = '';
   $('shName').textContent = l.name; $('shPhone').textContent = l.phone;
   $('shSrc').textContent = l.src + (l.medium ? ' · ' + l.medium : '');
   $('shType').textContent = l.type || '-';
@@ -656,10 +693,148 @@ async function save(status, visitDate, visitTime){
 function pick(k){ if (k === '방문예약') { showPick(); return; } save(k); }
 function saveResv(){ save('방문예약', pickD, pickT); selDate = pickD; }
 
+/* ───── 앱 설치 (홈 화면에 추가) ───── */
+const UA = navigator.userAgent;
+const inKakao = /KAKAOTALK/i.test(UA), inApp = inKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(UA);
+const isSamsung = /SamsungBrowser/i.test(UA);
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; drawInstallUI(); });
+window.addEventListener('appinstalled', () => { installEvt = null; drawInstallUI(); toast('앱이 설치됐어요. 홈 화면에서 열어 주세요'); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// 카카오톡 안에서 열면 바깥 브라우저(크롬·사파리)로 다시 열기 — 카톡 안에서는 설치·알림이 안 됨
+if (inKakao && !sessionStorage.getItem('dbc_ext')) { try { sessionStorage.setItem('dbc_ext', '1'); } catch(e) {} location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }
+function drawInstallUI(){
+  const show = !isStandalone();
+  $('installBar').style.display = show ? '' : 'none';
+  if ($('home').classList.contains('on')) drawPushUI();
+}
+function openGuide(title, desc, steps, btnText, btnFn){
+  $('sheetLead').style.display = 'none'; $('sheetSites').style.display = 'none'; $('sheetPush').style.display = '';
+  $('pushTitle').textContent = title; $('pushDesc').textContent = desc; $('pushSteps').innerHTML = steps || '';
+  const btn = $('pushBtn'); btn.style.display = btnText ? '' : 'none'; btn.textContent = btnText || ''; btn.onclick = btnFn || null;
+  $('pushOff').style.display = 'none';
+  $('dim').classList.add('on'); $('sheet').classList.add('on');
+}
+async function openInstall(){
+  if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; if (r.outcome === 'accepted') installEvt = null; return; }
+  if (inApp) return openGuide('앱으로 설치하기', '지금은 카카오톡·인스타 같은 앱 안의 화면이라 설치가 안 돼요.', isIOS ? '<ol><li>오른쪽 아래 <b>나침반(사파리) 아이콘</b> 또는 <b>⋯ → 다른 브라우저로 열기</b></li><li>사파리에서 <b>공유 버튼 → 홈 화면에 추가</b></li></ol>' : '<ol><li>오른쪽 위 <b>⋮ 메뉴 → 다른 브라우저로 열기</b>(크롬)</li><li>크롬에서 <b>⋮ 메뉴 → 앱 설치</b></li></ol>', '바깥 브라우저로 열기', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); });
+  if (isIOS) return openGuide('앱으로 설치하기', '아이폰은 사파리에서 홈 화면에 추가하면 앱처럼 쓸 수 있어요.', '<ol><li>사파리 아래쪽 <b>공유 버튼</b>(네모에 위쪽 화살표)을 눌러요</li><li>아래로 내려 <b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝이에요</li></ol>');
+  if (isSamsung) return openGuide('앱으로 설치하기', '삼성 인터넷에서 홈 화면에 추가할 수 있어요.', '<ol><li>아래쪽 <b>≡ 메뉴</b>를 눌러요</li><li><b>현재 페이지 추가 → 홈 화면</b>을 눌러요</li></ol>');
+  return openGuide('앱으로 설치하기', '크롬에서 앱으로 설치할 수 있어요.', '<ol><li>오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li></ol>');
+}
+
+function togglePw(b){ const i = b.previousElementSibling; i.classList.toggle('show'); b.classList.toggle('on', i.classList.contains('show')); i.focus(); }
+
+/* ───── 새 고객 알림 (Firebase) ───── */
+const FB_CONFIG = /*FBCFG*/null/*FBCFG*/;
+const FB_VAPID = '/*FBVAPID*/';
+const FB_VER = '10.12.2';
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushSupported = () => !!FB_CONFIG && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function pushState(){
+  if (pushSupported() && Notification.permission === 'granted' && store.get('dbc_push')) return 'on';
+  if (isIOS && !isStandalone()) return 'needHome';
+  if (!pushSupported()) return 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  return 'off';
+}
+function drawPushUI(){
+  const st = pushState();
+  $('bellBtn').classList.toggle('on', st === 'on');
+  const card = $('pushCard');
+  if (!isStandalone()) {
+    card.style.display = ''; card.onclick = openInstall;
+    card.querySelector('b').textContent = '앱으로 설치하기';
+    $('pushCardSub').textContent = '홈 화면 아이콘으로 바로 열고, 새 고객 알림도 받아요';
+    return;
+  }
+  card.onclick = openPush;
+  card.querySelector('b').textContent = '새 고객 알림 받기';
+  card.style.display = (st === 'on' || st === 'unsupported') ? 'none' : '';
+  $('pushCardSub').textContent = st === 'denied' ? '알림이 차단돼 있어요. 눌러서 방법 보기' : '디비가 들어오면 바로 알려 드려요';
+}
+function openPush(){
+  const st = pushState();
+  $('sheetLead').style.display = 'none'; $('sheetSites').style.display = 'none'; $('sheetPush').style.display = '';
+  $('pushTitle').textContent = '새 고객 알림';
+  const steps = $('pushSteps'), btn = $('pushBtn'), off = $('pushOff');
+  btn.style.display = ''; off.style.display = 'none'; steps.innerHTML = '';
+  if (st === 'on') {
+    $('pushDesc').textContent = '이 폰에서 새 고객 알림을 받고 있어요. 디비가 들어오면 1분 안에 알려 드려요.';
+    btn.textContent = '테스트 알림 보내기'; btn.onclick = testPush; off.style.display = '';
+  } else if (st === 'needHome') {
+    return openInstall();
+  } else if (st === 'unsupported') {
+    $('pushDesc').textContent = '이 브라우저는 알림을 지원하지 않아요. 갤럭시는 크롬, 아이폰은 사파리에서 홈 화면에 추가해 주세요.';
+    btn.style.display = 'none';
+  } else if (st === 'denied') {
+    $('pushDesc').textContent = '이 폰에서 알림이 차단돼 있어요. 설정에서 허용해 주세요.';
+    steps.innerHTML = isIOS ? '<ol><li>아이폰 <b>설정 → 알림</b></li><li><b>DB 상담관리</b>를 찾아 알림 허용을 켜요</li></ol>' : '<ol><li>주소창 왼쪽 <b>자물쇠(설정) 아이콘</b>을 눌러요</li><li><b>권한 → 알림</b>을 허용으로 바꿔요</li></ol>';
+    btn.style.display = 'none';
+  } else {
+    $('pushDesc').textContent = '새 디비가 들어오면 이 폰으로 바로 알려 드려요. 알림을 누르면 그 고객 화면이 열려요.';
+    btn.textContent = '알림 켜기'; btn.onclick = enablePush;
+  }
+  $('dim').classList.add('on'); $('sheet').classList.add('on');
+}
+let fbReady = null;
+function loadScript(src){ return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+function fb(){
+  if (!fbReady) fbReady = (async () => {
+    await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-messaging-compat.js`);
+    if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+    const reg = await navigator.serviceWorker.register('sw.js');
+    const msg = firebase.messaging();
+    msg.onMessage(p => { const n = p.notification || {}; toast(n.body ? `${n.title} · ${n.body}` : '새 고객이 들어왔어요'); load(); });
+    return {msg, reg};
+  })();
+  fbReady.catch(() => { fbReady = null; });
+  return fbReady;
+}
+async function getPushToken(){
+  const {msg, reg} = await fb();
+  return msg.getToken({vapidKey: FB_VAPID, serviceWorkerRegistration: reg});
+}
+function deviceName(){ const u = navigator.userAgent; return (isIOS ? 'iPhone' : /Android/.test(u) ? 'Android' : 'PC') + (isStandalone() ? ' 앱' : ' 브라우저'); }
+async function enablePush(){
+  busy(true);
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { closeSheet(); drawPushUI(); toast('알림이 허용되지 않았어요'); return; }
+    const t = await getPushToken();
+    if (!t) throw new Error('토큰 없음');
+    const j = await api('savePush', {pushToken: t, device: deviceName()});
+    if (!j.ok) throw new Error(j.error);
+    store.set('dbc_push', t); closeSheet(); drawPushUI(); toast('새 고객 알림을 켰어요');
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('알림을 켜지 못했어요: ' + (e.message || '오류')); }
+  finally { busy(false); }
+}
+async function disablePush(){
+  const t = store.get('dbc_push');
+  try { if (t) await api('removePush', {pushToken: t}); const {msg} = await fb(); await msg.deleteToken(); } catch(e) {}
+  store.set('dbc_push', null); closeSheet(); drawPushUI(); toast('이 폰 알림을 껐어요');
+}
+async function testPush(){
+  try { const j = await api('testPush', {pushToken: store.get('dbc_push')}); if (!j.ok) throw new Error(j.error); closeSheet(); toast('테스트 알림을 보냈어요. 잠시 후 도착해요'); }
+  catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('보내지 못했어요: ' + (e.message || '오류')); }
+}
+async function refreshPush(){
+  if (pushState() !== 'on') return;
+  try { const t = await getPushToken(); if (t && t !== store.get('dbc_push')) { const j = await api('savePush', {pushToken: t, device: deviceName(), old: store.get('dbc_push')}); if (j.ok) store.set('dbc_push', t); } } catch(e) {}
+}
+function openFromLink(){
+  const q = new URLSearchParams(location.search), k = q.get('lead');
+  if (!k) return;
+  history.replaceState(null, '', location.pathname);
+  if (byKey(k)) openSheet(k);
+}
+
 /* ───── 현장 선택 ───── */
 function openSites(){
   if (!user || user.sites.length < 2) return;
-  $('sheetLead').style.display = 'none'; $('sheetSites').style.display = '';
+  $('sheetLead').style.display = 'none'; $('sheetPush').style.display = 'none'; $('sheetSites').style.display = '';
   $('siteOpts').innerHTML = user.sites.map(s => `<button class="opt press ${s.code===site?'sel':''}" onclick="switchSite('${esc(s.code)}')">${esc(s.name)}</button>`).join('');
   $('dim').classList.add('on'); $('sheet').classList.add('on');
 }
@@ -718,9 +893,11 @@ function renderStats(){
 }
 
 /* ───── 시작 ───── */
+document.addEventListener('focusin', e => { if (e.target.matches('#login input,#pwchange input')) setTimeout(() => { const sc = e.target.closest('.screen'); $('app').scrollTop = 0; const d = e.target.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight / 3; if (d > 0) sc.scrollTop += d; }, 300); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter') { if ($('login').classList.contains('on')) doLogin(); else if ($('pwchange').classList.contains('on')) doChangePw(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token && Date.now() - loadedAt > 5*60000 && $('home').classList.contains('on')) load(); });
 (async function init(){
+  drawInstallUI();
   if (!token) { show('login'); return; }
   busy(true);
   try {
