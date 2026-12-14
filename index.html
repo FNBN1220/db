@@ -1313,13 +1313,16 @@ function shareAcc(id){ const a = adm.accounts.find(x => x.id === id); showResult
 /* ───── 앱 설치 (홈 화면에 추가) ───── */
 const UA = navigator.userAgent;
 const inKakao = /KAKAOTALK/i.test(UA), inApp = inKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(UA);
-const isSamsung = /SamsungBrowser/i.test(UA);
+const isSamsung = /SamsungBrowser/i.test(UA), isAndroid = /Android/i.test(UA);
+// 안드로이드는 크롬으로 바로 열기 (크롬이 없으면 기본 브라우저로)
+const chromeIntent = () => 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
+const openOutside = () => { location.href = isAndroid ? chromeIntent() : 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; drawInstallUI(); });
 window.addEventListener('appinstalled', () => { installEvt = null; drawInstallUI(); toast('앱이 설치됐어요. 홈 화면에서 열어 주세요'); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // 카카오톡 안에서 열면 바깥 브라우저(크롬·사파리)로 다시 열기 — 카톡 안에서는 설치·알림이 안 됨
-if (inKakao && !sessionStorage.getItem('dbc_ext')) { try { sessionStorage.setItem('dbc_ext', '1'); } catch(e) {} location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }
+if (inKakao && !sessionStorage.getItem('dbc_ext')) { try { sessionStorage.setItem('dbc_ext', '1'); } catch(e) {} openOutside(); }
 function drawInstallUI(){
   const show = !isStandalone();
   $('installBar').style.display = show ? '' : 'none';
@@ -1333,10 +1336,11 @@ function openGuide(title, desc, steps, btnText, btnFn){
   $('dim').classList.add('on'); $('sheet').classList.add('on');
 }
 async function openInstall(){
+  // 삼성 인터넷은 설치(다운로드)가 실패하는 경우가 있어 크롬으로 안내
+  if (isSamsung && !inApp) return openGuide('크롬에서 설치해 주세요', '삼성 인터넷에서는 앱 설치가 실패할 수 있어요. 크롬에서 설치하면 바로 돼요.', '<ol><li>아래 <b>크롬으로 열기</b>를 눌러요</li><li>크롬에서 <b>앱으로 설치하기</b>를 다시 눌러요</li></ol><p style="margin-top:10px;font-size:13px;color:#8B95A1">크롬이 없으면: 아래쪽 ≡ 메뉴 → 현재 페이지 추가 → 홈 화면</p>', '크롬으로 열기', () => { location.href = chromeIntent(); });
   if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; if (r.outcome === 'accepted') installEvt = null; return; }
-  if (inApp) return openGuide('앱으로 설치하기', '지금은 카카오톡·인스타 같은 앱 안의 화면이라 설치가 안 돼요.', isIOS ? '<ol><li>오른쪽 아래 <b>나침반(사파리) 아이콘</b> 또는 <b>⋯ → 다른 브라우저로 열기</b></li><li>사파리에서 <b>공유 버튼 → 홈 화면에 추가</b></li></ol>' : '<ol><li>오른쪽 위 <b>⋮ 메뉴 → 다른 브라우저로 열기</b>(크롬)</li><li>크롬에서 <b>⋮ 메뉴 → 앱 설치</b></li></ol>', '바깥 브라우저로 열기', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); });
+  if (inApp) return openGuide('앱으로 설치하기', '지금은 카카오톡·인스타 같은 앱 안의 화면이라 설치가 안 돼요.', isIOS ? '<ol><li>오른쪽 아래 <b>나침반(사파리) 아이콘</b> 또는 <b>⋯ → 다른 브라우저로 열기</b></li><li>사파리에서 <b>공유 버튼 → 홈 화면에 추가</b></li></ol>' : '<ol><li>아래 <b>크롬으로 열기</b>를 눌러요</li><li>크롬에서 <b>앱으로 설치하기</b>를 다시 눌러요</li></ol>', isAndroid ? '크롬으로 열기' : '바깥 브라우저로 열기', openOutside);
   if (isIOS) return openGuide('앱으로 설치하기', '아이폰은 사파리에서 홈 화면에 추가하면 앱처럼 쓸 수 있어요.', '<ol><li>사파리 아래쪽 <b>공유 버튼</b>(네모에 위쪽 화살표)을 눌러요</li><li>아래로 내려 <b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝이에요</li></ol>');
-  if (isSamsung) return openGuide('앱으로 설치하기', '삼성 인터넷에서 홈 화면에 추가할 수 있어요.', '<ol><li>아래쪽 <b>≡ 메뉴</b>를 눌러요</li><li><b>현재 페이지 추가 → 홈 화면</b>을 눌러요</li></ol>');
   return openGuide('앱으로 설치하기', '크롬에서 앱으로 설치할 수 있어요.', '<ol><li>오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li></ol>');
 }
 
