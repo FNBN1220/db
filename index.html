@@ -280,6 +280,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .memoedit textarea:focus{border-color:var(--blue)}
 .memoedit .cnt{text-align:right;font-size:12px;color:var(--t3);margin:6px 2px 14px}
 .mi{display:inline-flex;color:#E0A800}
+.recbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:14px;background:var(--blue-soft);color:var(--blue);font-size:15px;font-weight:700;margin-bottom:10px;cursor:pointer}
+.recbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;padding:20px 12px;border-radius:18px;background:var(--blue-soft);color:var(--blue);font-size:16px;font-weight:700;margin-top:16px;cursor:pointer;text-align:center}
+.recbig small{font-size:13px;font-weight:500;color:var(--t2);line-height:1.45}
+.recbig.busy{pointer-events:none;opacity:.7}
+.ff textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;line-height:1.55;color:var(--t1);outline:none;resize:none;-webkit-appearance:none}
+.ff textarea:focus{border-color:var(--blue)}
+.match{margin-top:10px;background:#FFF9E6;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:#7A5A00}
+.match b{color:var(--t1)}
+.match:empty{display:none}
+.dots::after{content:'';animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 #shName{cursor:pointer}
 .penbtn{flex:none;width:32px;height:32px;border-radius:10px;color:var(--t3);display:flex;align-items:center;justify-content:center;margin-left:-4px}
 .orig{font-size:13px;color:var(--t3);margin-top:4px}
@@ -377,6 +388,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="top">
       <div class="site" id="siteName" onclick="openSites()"></div>
       <div class="acts">
+        <button class="icon-btn" id="callBtn" aria-label="전화 고객 추가" onclick="callForm()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2v6M15 5h6"/><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></button>
         <button class="icon-btn bell" id="bellBtn" aria-label="알림 설정" onclick="openPush()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></button>
         <button class="icon-btn" aria-label="새로고침" onclick="load(true)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
       </div>
@@ -515,6 +527,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <h4>이 고객 메모</h4>
         <textarea id="memoText" maxlength="1000" placeholder="예) 30평대 희망, 주말 통화 선호, 배우자와 함께 방문 예정" oninput="$('memoCnt').textContent=this.value.length+' / 1000'"></textarea>
         <div class="cnt" id="memoCnt">0 / 1000</div>
+        <label class="recbtn press"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>통화 녹음 올려서 요약 넣기<input type="file" accept="audio/*,.m4a,.amr,.3gp,.mp3,.wav,.aac,.ogg" hidden onchange="memoFromRec(this)"></label>
         <button class="btn-primary press" onclick="saveMemo()">메모 저장</button>
         <button class="back" onclick="showMain()">이전으로</button>
       </div>
@@ -634,7 +647,7 @@ async function load(force){
     $('siteName').innerHTML = esc(j.site.name) + (user && user.sites.length > 1 ? ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' : '');
     $('siteName').classList.toggle('sw', user && user.sites.length > 1);
     loadedAt = Date.now(); shown = 120;
-    renderAll(); drawPushUI(); openFromLink();
+    renderAll(); drawPushUI(); openFromLink(); takeShared();
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('불러오지 못했어요. 새로고침을 눌러 주세요'); }
   finally { busy(false); }
 }
@@ -798,9 +811,141 @@ async function save(status, visitDate, visitTime){
 function pick(k){ if (k === '방문예약') { showPick(); return; } save(k); }
 function saveResv(){ save('방문예약', pickD, pickT); selDate = pickD; }
 
+/* ───── 대표번호 전화 고객 ───── */
+let callFile = null, callVia = 'direct';
+const digits = s => String(s || '').replace(/\D/g, '');
+const pad2 = n => String(n).padStart(2, '0');
+const toLocalInput = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+function findByPhone(p){ const d = digits(p); return d.length >= 9 ? leads.find(l => digits(l.phone) === d) : null; }
+// 갤럭시 통화녹음 파일 이름에서 번호·이름·시각 읽기 (예: 통화 녹음 010-1234-5678_241215_143012.m4a)
+function parseRecName(fn){
+  const out = {};
+  const base = String(fn || '').replace(/\.[a-z0-9]+$/i, '');
+  const m = base.match(/(0\d{1,2})[-\s.]?(\d{3,4})[-\s.]?(\d{4})/);
+  if (m) out.phone = m[1] + m[2] + m[3];
+  const t = base.match(/(20)?(\d{2})(\d{2})(\d{2})[_\s-]?(\d{2})(\d{2})(\d{2})/);
+  if (t) { const d = new Date(2000 + Number(t[2]), Number(t[3]) - 1, Number(t[4]), Number(t[5]), Number(t[6]), Number(t[7])); if (!isNaN(d) && d.getFullYear() > 2020) out.time = d; }
+  if (!out.phone) {
+    const n = base.replace(/^(통화\s*녹음|call\s*recording|recording)\s*/i, '').replace(/[_\s-]*(20)?\d{6}[_\s-]?\d{6}.*$/, '').trim();
+    if (n && !/\d{5,}/.test(n) && n.length <= 20) out.name = n;
+  }
+  return out;
+}
+function callForm(file){
+  callFile = null; callVia = 'direct';
+  $('sheetForm').innerHTML = `
+    <h2 style="padding-right:48px">전화 고객 추가</h2>
+    <p class="sub2" style="margin-top:6px">대표번호로 걸려온 고객을 등록해요. 녹음을 올리면 AI가 통화 내용을 메모로 정리해요.</p>
+    <label class="recbig press" id="cRecBtn">${'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>'}<span id="cRecLabel">통화 녹음 올리기</span><small id="cRecSub">갤럭시는 번호·통화 시각이 자동으로 채워져요</small>
+      <input type="file" accept="audio/*,.m4a,.amr,.3gp,.mp3,.wav,.aac,.ogg" hidden onchange="callPick(this.files[0])"></label>
+    <div class="ff"><label>연락처</label><input id="cPhone" type="tel" inputmode="numeric" placeholder="01012345678" oninput="drawCallMatch()"></div>
+    <div class="match" id="cMatch"></div>
+    <div class="ff"><label>이름</label><input id="cName" maxlength="30" placeholder="모르면 비워 두세요"></div>
+    <div class="ff"><label>문의</label><div class="pick2" id="cType">${['분양','전세','월세','매매','상가','기타'].map(t => `<button type="button" onclick="pickCallType(this)">${t}</button>`).join('')}</div></div>
+    <div class="ff"><label>통화 시각</label><input id="cTime" type="datetime-local" value="${toLocalInput(new Date())}"></div>
+    <div class="ff"><label>통화 메모</label><textarea id="cMemo" maxlength="1000" placeholder="녹음을 올리면 자동으로 채워져요. 직접 적어도 돼요."></textarea></div>
+    <p class="err" id="cErr"></p>
+    <button class="btn-primary press" id="cSave" onclick="saveCall()">저장</button>`;
+  openPanel('sheetForm');
+  if (file) callPick(file);
+}
+function pickCallType(b){ const on = b.classList.contains('on'); document.querySelectorAll('#cType button').forEach(x => x.classList.remove('on')); if (!on) b.classList.add('on'); }
+function setCallType(t){ document.querySelectorAll('#cType button').forEach(x => x.classList.toggle('on', x.textContent === t)); }
+function drawCallMatch(){
+  const l = findByPhone($('cPhone').value);
+  $('cMatch').innerHTML = l ? `이미 있는 고객이에요: <b>${esc(l.name)}</b> (${esc(l.src)}${l.t ? ' · ' + (l.t.getMonth()+1) + '/' + l.t.getDate() + ' 접수' : ''})<br>저장하면 새로 만들지 않고 이 고객 메모에 덧붙여요.` : '';
+  $('cSave').textContent = l ? '기존 고객 메모에 저장' : '저장';
+}
+function fileToB64(f){ return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); }); }
+async function summarizeFile(f){
+  if (f.size > 15 * 1024 * 1024) throw new Error('녹음 파일이 너무 커요 (15MB까지)');
+  const audio = await fileToB64(f);
+  const j = await api('summarize', {site, audio, mime: f.type || '', fileName: f.name || ''});
+  if (!j.ok) throw new Error(j.error);
+  return j;
+}
+async function callPick(f){
+  if (!f) return;
+  callFile = f; callVia = 'rec';
+  const info = parseRecName(f.name);
+  if (info.phone && !$('cPhone').value) { $('cPhone').value = info.phone; drawCallMatch(); }
+  if (info.name && !$('cName').value) $('cName').value = info.name;
+  $('cTime').value = toLocalInput(info.time || (f.lastModified ? new Date(f.lastModified) : new Date()));
+  const btn = $('cRecBtn'); btn.classList.add('busy');
+  $('cRecLabel').innerHTML = '<span class="dots">AI가 통화 내용을 정리하고 있어요</span>'; $('cRecSub').textContent = f.name || '녹음 파일';
+  $('cErr').textContent = '';
+  try {
+    const r = await summarizeFile(f);
+    if (r.name && !$('cName').value && !findByPhone($('cPhone').value)) $('cName').value = r.name;
+    if (r.type) setCallType(r.type);
+    $('cMemo').value = r.summary || $('cMemo').value;
+    $('cRecLabel').textContent = '✓ 정리했어요 · 다른 녹음 올리기'; $('cRecSub').textContent = '내용 확인하고 고칠 부분은 고친 뒤 저장해 주세요';
+    if (!$('cPhone').value) { $('cErr').textContent = '파일에 번호가 없어서 연락처는 직접 넣어 주세요'; $('cPhone').focus(); }
+  } catch(e) {
+    if (['AUTH','CHANGE_PW'].includes(e.message)) return;
+    $('cRecLabel').textContent = '통화 녹음 다시 올리기'; $('cRecSub').textContent = '요약 없이 메모를 직접 적어 저장해도 돼요';
+    $('cErr').textContent = e.message || '요약하지 못했어요';
+  } finally { btn.classList.remove('busy'); }
+}
+function stamp(d){ return `${d.getMonth()+1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+async function saveCall(){
+  const phone = digits($('cPhone').value);
+  if (!/^0\d{8,10}$/.test(phone)) { $('cErr').textContent = '연락처를 확인해 주세요'; return; }
+  const name = $('cName').value.trim(), memo = $('cMemo').value.trim();
+  const typeBtn = document.querySelector('#cType button.on'), type = typeBtn ? typeBtn.textContent : '';
+  const when = $('cTime').value ? new Date($('cTime').value) : new Date();
+  const hit = findByPhone(phone);
+  busy(true);
+  try {
+    if (hit) {
+      if (memo) {
+        const add = `[${stamp(when)} 대표번호 통화]\n${memo}`;
+        const nm = (hit.memo ? hit.memo + '\n\n' : '') + add;
+        const j = await api('setMemo', {site, key: hit.key, memo: nm.slice(-1000)});
+        if (!j.ok) throw new Error(j.error);
+        hit.memo = nm.slice(-1000);
+      }
+      closeSheet(); renderAll(); toast(`${hit.name}님 메모에 통화 내용을 붙였어요`);
+    } else {
+      const j = await api('addCall', {site, phone, name, type, summary: memo, time: when.toISOString(), via: callVia});
+      if (!j.ok) throw new Error(j.error);
+      closeSheet(); toast('전화 고객을 등록했어요'); await load(); if (byKey(j.key)) openSheet(j.key);
+    }
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) $('cErr').textContent = '저장하지 못했어요: ' + (e.message || '연결 오류'); }
+  finally { busy(false); }
+}
+// 기존 고객 메모 화면에서 녹음 올리기
+async function memoFromRec(inp){
+  const f = inp.files[0]; inp.value = ''; if (!f) return;
+  const lb = inp.parentElement, old = lb.innerHTML;
+  lb.classList.add('busy'); lb.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = ''; });
+  const span = document.createElement('span'); span.className = 'dots'; span.textContent = 'AI가 통화 내용을 정리하고 있어요'; lb.insertBefore(span, lb.querySelector('input'));
+  try {
+    const r = await summarizeFile(f);
+    const info = parseRecName(f.name), d = info.time || (f.lastModified ? new Date(f.lastModified) : new Date());
+    const ta = $('memoText');
+    ta.value = ((ta.value.trim() ? ta.value.trim() + '\n\n' : '') + `[${stamp(d)} 통화]\n${r.summary}`).slice(-1000);
+    $('memoCnt').textContent = ta.value.length + ' / 1000';
+    toast('통화 요약을 넣었어요. 확인 후 저장해 주세요');
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast(e.message || '요약하지 못했어요'); }
+  finally { span.remove(); lb.classList.remove('busy'); lb.innerHTML = old; }
+}
+// 갤럭시: 녹음 앱에서 "공유 → DB 상담관리"로 받은 파일
+async function takeShared(){
+  if (new URLSearchParams(location.search).get('share') !== '1' || !('caches' in window)) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const c = await caches.open('share'), res = await c.match('shared-audio');
+    if (!res) return;
+    const blob = await res.blob(), name = decodeURIComponent(res.headers.get('x-name') || 'recording.m4a');
+    await c.delete('shared-audio');
+    callForm(new File([blob], name, {type: blob.type || 'audio/mp4'}));
+  } catch(e) {}
+}
+
 /* ───── 관리자 화면 ───── */
 let adm = {sites: [], accounts: []}, admTab = 'site', admInsp = null;
-const APP_LINK = 'https://fnbn1220.github.io/db/';
+const APP_LINK = 'https://dbcare.ai.kr/';
 const fmtPhone = id => id.length === 11 ? `${id.slice(0,3)}-${id.slice(3,7)}-${id.slice(7)}` : id;
 function openAdmin(){ closeSheet(); show('admin'); loadAdmin(); }
 function closeAdmin(){ if (user && user.sites.length) { go('stats'); } else logout(); }
