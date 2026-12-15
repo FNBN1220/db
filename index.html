@@ -804,7 +804,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-20'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-21'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -998,10 +998,9 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
 /* 휴대폰 뒤로 가기: 열린 창 닫기 → 고객 화면으로 → 마지막에 "앱을 종료할까요?" */
 (function(){
   let armed = false;
-  // 크롬은 사용자가 화면을 만진 뒤 넣은 기록만 뒤로 가기에 써서, 터치할 때마다 한 칸 채워 둠
+  // 크롬은 '사용자 동작으로 인정된 뒤' 넣은 기록만 뒤로 가기에 씀 → 손을 뗄 때(터치 끝·클릭) 한 칸 채워 둠
   const arm = () => { if (armed) return; try { history.pushState({dbcBack: 1}, ''); armed = true; } catch(e) {} };
-  document.addEventListener('pointerdown', arm, true);
-  document.addEventListener('touchstart', arm, {capture: true, passive: true});
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, arm, {capture: true, passive: true}));
   window.addEventListener('popstate', async () => {
     armed = false;
     if ($('askBox').classList.contains('on')) { $('askNo').click(); return; }
