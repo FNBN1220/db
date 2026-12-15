@@ -582,7 +582,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <!-- 현황 -->
   <section class="screen" id="stats">
-    <div class="top"><div class="site">상담 현황</div><div class="acts"><button class="logout adminbtn" id="adminBtn" style="display:none" onclick="openAdmin()">관리자</button><button class="logout" onclick="openTut()">사용 안내</button><button class="logout ver" id="verBtn" onclick="checkUpdate(true)"></button><button class="logout" onclick="logout()">로그아웃</button></div></div>
+    <div class="top"><div class="site">상담 현황</div><div class="acts"><button class="logout adminbtn" id="adminBtn" style="display:none" onclick="openAdmin()">관리자</button><button class="logout ver" id="verBtn" onclick="checkUpdate(true)"></button><button class="logout" onclick="openTut()">사용 안내</button><button class="logout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
       <div class="seg" id="seg">
         <button data-p="today" onclick="setPeriod('today')">오늘</button>
@@ -702,7 +702,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 
 <script>
-const APP_VER = '20261215-2'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-3'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
