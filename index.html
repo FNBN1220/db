@@ -444,6 +444,17 @@ html,body{overscroll-behavior-y:contain}
 .ptr.go svg{animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 
+/* 칸이 있는 달력 (폰) */
+.cal{padding:16px 12px 12px}
+.days{border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:10px;overflow:hidden}
+.day{height:66px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);align-items:flex-start;justify-content:space-between;padding:5px 4px 5px 5px;gap:0;cursor:pointer}
+.day.blank{background:#FAFBFC;cursor:default}
+.day b{width:auto;height:auto;min-width:24px;padding:1px 5px;border-radius:7px;font-size:16px;font-weight:800;justify-content:flex-start}
+.day.today b{box-shadow:none;background:var(--blue-soft);color:var(--blue);justify-content:center}
+.day.sel{background:#F3F8FF}
+.day.sel b{background:var(--blue);color:#fff;justify-content:center}
+.cnts{position:static;gap:2px;flex-wrap:wrap}
+.day .cnt,.day .cnt2{padding:0 4px}
 /* ───── PC 화면 (마우스 쓰는 넓은 화면에서만, 폰·태블릿은 그대로) ───── */
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){
   .app{max-width:none}
@@ -662,14 +673,14 @@ html,body{overscroll-behavior-y:contain}
         </div>
         <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="days" id="days"></div>
-        <div class="legend"><span><i></i>방문 예약</span><span><i class="g"></i>들어온 고객</span></div>
+        <div class="legend"><span><i></i>방문 예약</span><span><i class="g"></i>DB 인입</span></div>
       </div>
       <div class="group" style="margin-top:12px">
         <div class="dayhead"><b id="selTitle"></b><span id="selCount"></span></div>
         <div id="selList"></div>
       </div>
       <div class="group" style="margin-top:12px">
-        <div class="dayhead"><b>이날 들어온 고객</b><span id="selInCount"></span></div>
+        <div class="dayhead"><b>이날 DB 인입</b><span id="selInCount"></span></div>
         <div id="selInList"></div>
       </div>
     </div>
@@ -689,7 +700,7 @@ html,body{overscroll-behavior-y:contain}
         <button data-p="month" onclick="setPeriod('month')">이번 달</button>
       </div>
       <div class="big">
-        <p id="stTitle">들어온 고객</p>
+        <p id="stTitle">DB 인입</p>
         <h2 id="stTotal">0명</h2>
         <div class="funnel" id="funnel"></div>
       </div>
@@ -813,7 +824,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-23'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-24'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1880,7 +1891,7 @@ function renderCal(){
     : '<div class="empty">예약된 방문이 없어요</div>';
   const ins = (inDate[selDate]||[]).slice().sort((a,b) => b.t - a.t);
   $('selInCount').textContent = ins.length ? `${ins.length}명` : '';
-  $('selInList').innerHTML = ins.length ? ins.map((l,i) => leadRow(l,i)).join('') : '<div class="empty">이날 들어온 고객이 없어요</div>';
+  $('selInList').innerHTML = ins.length ? ins.map((l,i) => leadRow(l,i)).join('') : '<div class="empty">이날 DB 인입이 없어요</div>';
 }
 
 /* ───── 현황 ───── */
@@ -1898,7 +1909,7 @@ function renderStats(){
   const c1 = arr.filter(l => reached(l.status,1)).length, c2 = arr.filter(l => reached(l.status,2)).length,
         c3 = arr.filter(l => reached(l.status,3)).length, c4 = arr.filter(l => reached(l.status,4)).length,
         cj = arr.filter(l => l.status === '허수').length;
-  $('stTitle').textContent = {today:'오늘', week:'최근 7일', month:'이번 달'}[period] + ' 들어온 고객';
+  $('stTitle').textContent = {today:'오늘', week:'최근 7일', month:'이번 달'}[period] + ' DB 인입';
   $('stTotal').textContent = n + '명';
   const row = (lb, v, col) => `<div class="frow"><span>${lb}</span><div class="bar"><i style="width:${n?Math.max(v?3:0, v/n*100):0}%;background:${col}"></i></div><b>${v}</b></div>`;
   $('funnel').innerHTML = row('전체', n, '#B0B8C1') + row('통화', c1, '#3182F6') + row('방문예약', c2, '#7C5CFA') + row('방문', c3, '#FE9800') + row('계약', c4, '#03B26C') + row('허수', cj, '#D1D6DB');
