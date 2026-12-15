@@ -865,7 +865,7 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261215-32'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261216-33'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1550,12 +1550,13 @@ function renderAdmin(){
     $('admList').innerHTML = adm.accounts.length ? adm.accounts.map(a => {
       const chips = [];
       if (a.admin) chips.push('<span class="chip2 blue">관리자</span>');
+      if (a.viewer) chips.push('<span class="chip2 blue">관리자 보기</span>');
       if (a.test) chips.push('<span class="chip2 orange">테스트</span>');
       if (!a.active) chips.push('<span class="chip2">중지</span>');
       if (a.locked) chips.push('<span class="chip2 red">잠김</span>');
       chips.push(a.mustChange ? '<span class="chip2 orange">첫 로그인 전</span>' : '<span class="chip2 green">사용 중</span>');
       if (a.push) chips.push(`<span class="chip2">알림 ${a.push}대</span>`);
-      return `<div class="arow" onclick="accForm('${a.id}')"><div class="info"><b>${esc(a.name)} <span style="font-weight:500;color:var(--t3);font-size:14px">${fmtPhone(a.id)}</span></b><small>${esc(a.sites.map(siteName).join(', ') || '연결된 현장 없음')}</small><div class="chips2">${chips.join('')}</div></div>
+      return `<div class="arow" onclick="accForm('${a.id}')"><div class="info"><b>${esc(a.name)} <span style="font-weight:500;color:var(--t3);font-size:14px">${fmtPhone(a.id)}</span></b><small>${esc(a.sites.map(siteName).join(', ') || (a.viewer ? '전체 현장' : '연결된 현장 없음'))}</small><div class="chips2">${chips.join('')}</div></div>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`; }).join('')
       : '<div class="empty">아직 발급한 계정이 없어요</div>';
   }
@@ -1624,15 +1625,19 @@ async function saveSite(code){
 }
 
 /* 계정 발급·수정 */
-let accSites = [];
-function accForm(id){
+let accSites = [], accViewer = false;
+function accForm(id, asViewer){
   const a = id ? adm.accounts.find(x => x.id === id) : null;
-  accSites = a ? a.sites.slice() : (adm.sites.length === 1 ? [adm.sites[0].code] : []);
+  accViewer = a ? !!a.viewer : !!asViewer;
+  accSites = a ? a.sites.slice() : (!accViewer && adm.sites.length === 1 ? [adm.sites[0].code] : []);
   $('sheetForm').innerHTML = `
-    <h2 style="padding-right:48px">${a ? '계정 관리' : '계정 발급'}</h2>
+    <h2 style="padding-right:48px">${a ? (accViewer ? '관리자 계정 관리' : '계정 관리') : '계정 발급'}</h2>
+    ${a ? '' : `<div class="seg" style="margin:4px 0 14px"><button class="${accViewer ? '' : 'on'}" onclick="accForm(null,false)">상담사 계정</button><button class="${accViewer ? 'on' : ''}" onclick="accForm(null,true)">관리자 (읽기 전용)</button></div>`}
+    ${accViewer ? '<p class="ffhint" style="margin:-4px 0 12px">체크한 현장의 고객·달력·현황·계정 정보만 볼 수 있고, 상담결과·메모는 바꿀 수 없어요</p>' : ''}
     <div class="ff"><label>아이디 (핸드폰번호)</label><input id="aId" type="tel" inputmode="numeric" value="${a ? fmtPhone(a.id) : ''}" ${a ? 'disabled' : ''} placeholder="01012345678"></div>
     <div class="ff"><label>이름 (담당자·팀)</label><input id="aName" value="${esc(a ? a.name : '')}" placeholder="예) 홍길동 팀장"></div>
-    <div class="ff"><label>볼 수 있는 현장</label><div class="pick2" id="aSites"></div></div>
+    <div class="ff"><label>${accViewer ? '이 관리자에게 보여 줄 현장' : '볼 수 있는 현장'}</label><div class="pick2" id="aSites"></div>${accViewer && a && !a.sites.length ? '<p class="ffhint">지금은 전체 현장을 보고 있어요. 저장하려면 보여 줄 현장을 골라 주세요</p>' : ''}</div>
+    ${accViewer ? `<div class="ff"><label>${a ? '새 첫 비밀번호 (비밀번호 초기화할 때만)' : '첫 비밀번호'}</label><input id="aPw" placeholder="4자 이상" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="ffhint">처음 로그인하면 본인이 새 비밀번호로 바꾸게 돼요</p></div>` : ''}
     <label class="tgl">사용<input type="checkbox" id="aActive" ${!a || a.active ? 'checked' : ''}></label>
     <p class="err" id="aErr"></p>
     <button class="btn-primary press" onclick="saveAcc(${a ? "'" + a.id + "'" : ''})">${a ? '저장' : '계정 만들기'}</button>
@@ -1654,7 +1659,8 @@ async function copyText(t){
 }
 function showResult(text){ $('aResult').innerHTML = `<div class="result">${esc(text)}</div><button class="btn-sub press" id="aCopy">이 문구 복사하기</button>`; $('aCopy').onclick = async () => toast(await copyText(text) ? '복사했어요. 카톡에 붙여넣어 보내 주세요' : '복사가 안 돼요. 길게 눌러 복사해 주세요'); }
 async function saveAcc(id){
-  const body = {id: id || $('aId').value.replace(/\D/g, ''), name: $('aName').value.trim(), sites: accSites, active: $('aActive').checked, isNew: !id};
+  const body = {id: id || $('aId').value.replace(/\D/g, ''), name: $('aName').value.trim(), sites: accSites, active: $('aActive').checked, isNew: !id, viewer: accViewer};
+  if (accViewer && !id) body.pw = $('aPw').value.trim();
   busy(true);
   try {
     const j = await api('adminSaveAccount', body);
@@ -1669,9 +1675,12 @@ let resetArm = null;
 async function resetAcc(id){
   const b = $('aReset');
   if (resetArm !== id) { resetArm = id; b.textContent = '한 번 더 누르면 초기화돼요'; setTimeout(() => { if (resetArm === id && $('aReset')) { resetArm = null; $('aReset').textContent = '비밀번호 초기화'; } }, 4000); return; }
+  const ra = adm.accounts.find(x => x.id === id);
+  const rpw = ra && ra.viewer && $('aPw') ? $('aPw').value.trim() : '';
+  if (ra && ra.viewer && ra.sites.length && rpw.length < 4) { resetArm = null; b.textContent = '비밀번호 초기화'; $('aErr').textContent = '새 첫 비밀번호를 4자 이상 넣고 다시 눌러 주세요'; return; }
   resetArm = null; busy(true);
   try {
-    const j = await api('adminAccount', {id, kind: 'reset'});
+    const j = await api('adminAccount', {id, kind: 'reset', pw: rpw});
     if (!j.ok) throw new Error(j.error);
     await loadAdmin(); accForm(id); showResult(guideText(fmtPhone(id), j.initPw)); toast('비밀번호를 초기화했어요');
   } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('초기화하지 못했어요: ' + (e.message || '오류')); }
@@ -1683,7 +1692,7 @@ async function unlockAcc(id){
   catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('풀지 못했어요: ' + (e.message || '오류')); }
   finally { busy(false); }
 }
-function shareAcc(id){ const a = adm.accounts.find(x => x.id === id); showResult(guideText(fmtPhone(id), a && a.mustChange ? (adm.sites.find(s => s.code === a.sites[0]) || {}).initPw : '')); }
+function shareAcc(id){ const a = adm.accounts.find(x => x.id === id); showResult(guideText(fmtPhone(id), a && a.mustChange && !a.viewer ? (adm.sites.find(s => s.code === a.sites[0]) || {}).initPw : '')); }
 
 /* ───── 앱 설치 (홈 화면에 추가) ───── */
 const UA = navigator.userAgent;
