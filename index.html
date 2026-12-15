@@ -437,10 +437,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .uadd{display:flex;gap:8px;margin-top:10px}.uadd button{flex:none}.uadd input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px;font-family:inherit}
 .uadd button{height:44px;padding:0 16px;border-radius:12px;background:var(--gray-soft);font-weight:600}
 html,body{overscroll-behavior-y:contain}
-.ptr{position:absolute;left:50%;top:52px;z-index:30;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;color:var(--blue);opacity:0;transform:translateY(-30px);pointer-events:none;transition:opacity .15s}
+.ptr{position:absolute;left:50%;top:52px;z-index:30;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;color:var(--blue);opacity:0;transform:translateY(-30px);pointer-events:none;transition:opacity .15s}
 .ptr.on{opacity:1}
-.ptr svg{transition:transform .1s linear}
-.ptr.spin svg{animation:ptrspin .8s linear infinite}
+.ptr.spin svg{transform:none!important;animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 </style>
 </head>
@@ -736,7 +735,7 @@ html,body{overscroll-behavior-y:contain}
     </div>
   </div>
 
-  <div class="ptr" id="ptr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></div>
+  <div class="ptr" id="ptr"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></div>
   <div class="ask-dim" id="askDim"></div>
   <div class="askbox" id="askBox" role="dialog" aria-modal="true">
     <p id="askMsg"></p><small id="askSub"></small>
@@ -747,7 +746,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-12'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-13'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -884,7 +883,8 @@ function applyLeads(j, fromCache){
   $('siteName').classList.toggle('sw', user && user.sites.length > 1);
   if (!fromCache) loadedAt = Date.now();
   if (fromCache) shown = 120;
-  renderAll(); drawPushUI();
+  renderAll(); drawPushUI(); drawUserCard();
+  if ($('sheetUser').style.display !== 'none' && $('sheet').classList.contains('on')) drawUserPanel();
   $('testBar').style.display = user && user.test ? '' : 'none';
   if (!fromCache) { saveCache(j.site); openFromLink(); takeShared(); }
 }
@@ -919,14 +919,15 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     if (sc.scrollTop > 0 || dy <= 0) { $('ptr').classList.remove('on'); return; }
     const d = Math.min(dy * 0.5, 80);
     $('ptr').classList.add('on'); $('ptr').style.transform = `translateY(${d - 30}px)`;
-    $('ptr').querySelector('svg').style.transform = `rotate(${d * 4}deg)`;
+    $('ptr').querySelector('svg').style.transform = `rotate(${Math.min(d / 60, 1) * 360}deg)`;
   }, {passive:true});
   document.addEventListener('touchend', async () => {
     if (y0 === null) return; y0 = null;
     const go = dy * 0.5 >= 60;
     if (!go) { $('ptr').classList.remove('on'); return; }
     busyPull = true; $('ptr').classList.add('spin'); $('ptr').style.transform = 'translateY(26px)';
-    try { await load(true, true); checkUpdate(); } finally {
+    const t0 = Date.now();
+    try { await load(true, true); checkUpdate(); await new Promise(r => setTimeout(r, Math.max(0, 900 - (Date.now() - t0)))); } finally {
       busyPull = false; $('ptr').classList.remove('spin', 'on'); $('ptr').style.transform = '';
     }
   }, {passive:true});
@@ -936,8 +937,15 @@ async function load(force, quiet){
   if (!token || !site) return;
   if (quiet) syncing(true); else busy(true);
   try {
-    const j = await api('leads', {site});
+    const j = await api('boot', {site});
     if (!j.ok) { toast(j.error); return; }
+    if (j.mustChange) { showPwChange(); return; }
+    if (j.user) {
+      user = j.user; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
+      $('adminBtn').style.display = user.admin ? '' : 'none';
+    }
+    if (!j.site) { afterLogin(); return; }
+    if (j.site.code !== site) { site = j.site.code; store.set('dbc_site', site); }
     applyLeads(j);
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('불러오지 못했어요. 새로고침을 눌러 주세요'); }
   finally { busy(false); syncing(false); }
