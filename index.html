@@ -682,7 +682,7 @@ html,body{overscroll-behavior-y:contain}
         <div id="selList"></div>
       </div>
       <div class="group" style="margin-top:12px">
-        <div class="dayhead"><b>이날 DB 인입</b><span id="selInCount"></span></div>
+        <div class="dayhead"><b>DB 인입</b><span id="selInCount"></span></div>
         <div id="selInList"></div>
       </div>
     </div>
@@ -826,7 +826,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-26'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-27'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1895,7 +1895,7 @@ function renderCal(){
     : '<div class="empty">예약된 방문이 없어요</div>';
   const ins = (inDate[selDate]||[]).slice().sort((a,b) => b.t - a.t);
   $('selInCount').textContent = ins.length ? `${ins.length}명` : '';
-  $('selInList').innerHTML = ins.length ? ins.map((l,i) => leadRow(l,i)).join('') : '<div class="empty">이날 DB 인입이 없어요</div>';
+  $('selInList').innerHTML = ins.length ? ins.map((l,i) => leadRow(l,i)).join('') : '<div class="empty">DB 인입이 없어요</div>';
 }
 
 /* ───── 현황 ───── */
