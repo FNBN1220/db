@@ -804,7 +804,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-21'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-22'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -995,28 +995,39 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     }
   }, {passive:true});
 })();
-/* 휴대폰 뒤로 가기: 열린 창 닫기 → 고객 화면으로 → 마지막에 "앱을 종료할까요?" */
+/* 휴대폰 뒤로 가기: 열린 창 닫기 → 고객 화면으로 → 마지막에 "앱을 종료할까요?"
+   최신 크롬은 CloseWatcher(뒤로 버튼 전용 신호)로, 그 밖에는 방문 기록 한 칸으로 가로챔 */
 (function(){
-  let armed = false;
-  // 크롬은 '사용자 동작으로 인정된 뒤' 넣은 기록만 뒤로 가기에 씀 → 손을 뗄 때(터치 끝·클릭) 한 칸 채워 둠
-  const arm = () => { if (armed) return; try { history.pushState({dbcBack: 1}, ''); armed = true; } catch(e) {} };
+  const CW = 'CloseWatcher' in window;
+  let cw = null, armed = false, hold = false;
+  const arm = () => {
+    if (hold) return;
+    if (CW) { if (cw) return; try { cw = new CloseWatcher(); cw.onclose = () => { cw = null; onBack(); }; } catch(e) {} return; }
+    if (armed) return; try { history.pushState({dbcBack: 1}, ''); armed = true; } catch(e) {}
+  };
+  // 크롬은 '사용자 동작으로 인정된 뒤' 만든 것만 뒤로 버튼에 써서, 손을 뗄 때(터치 끝·클릭)마다 다시 채워 둠
   ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, arm, {capture: true, passive: true}));
-  window.addEventListener('popstate', async () => {
-    armed = false;
-    if ($('askBox').classList.contains('on')) { $('askNo').click(); return; }
+  if (!CW) window.addEventListener('popstate', () => { armed = false; onBack(); });
+  if (CW) arm(); // CloseWatcher는 처음 한 번은 화면을 안 만져도 동작
+  const again = () => { if (CW) setTimeout(arm, 0); }; // CloseWatcher는 화면을 안 만져도 바로 다시 걸 수 있음
+  async function onBack(){
+    if ($('askBox').classList.contains('on')) { $('askNo').click(); again(); return; }
     if ($('sheet').classList.contains('on')) {
       const sub = $('pick').classList.contains('on') || $('memoEdit').classList.contains('on') || $('nameEdit').classList.contains('on');
       if (sub && $('sheetLead').style.display !== 'none') showMain(); else closeSheet();
-      return;
+      again(); return;
     }
     const cur = document.querySelector('.screen.on'), id = cur ? cur.id : '';
-    if (id === 'cal' || id === 'stats') { go('home'); return; }
-    if (id === 'admin' || id === 'tut') { return; }
-    if (await askYesNo('앱을 종료할까요?', '', {yes: '종료', no: '취소'})) {
-      history.back();
-      setTimeout(() => { try { window.close(); } catch(e) {} }, 300);
-    }
-  });
+    if (id === 'cal' || id === 'stats') { go('home'); again(); return; }
+    if (id === 'admin' || id === 'tut') { again(); return; }
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) { again(); return; } // PC(Esc 키)에서는 종료 확인 안 띄움
+    hold = true; // 확인창이 떠 있는 동안 뒤로 버튼을 또 누르면 그대로 닫히게
+    const yes = await askYesNo('앱을 종료할까요?', '', {yes: '종료', no: '취소'});
+    if (!yes) { hold = false; arm(); return; }
+    try { history.back(); } catch(e) {}
+    setTimeout(() => { try { window.close(); } catch(e) {} }, 150);
+    setTimeout(() => { if (!document.hidden) { toast('뒤로 버튼을 한 번 더 누르면 앱이 닫혀요'); hold = false; } }, 600);
+  }
 })();
 function syncing(on){ const b = document.querySelector('#home .acts .icon-btn[aria-label="새로고침"]'); if (b) b.classList.toggle('spinning', on); }
 async function load(force, quiet){
