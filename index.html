@@ -421,9 +421,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ucard em{font-style:normal;font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:7px 10px;border-radius:10px}
 .umanage{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 .umanage h3{font-size:14px;color:var(--t2);margin-bottom:8px}
-.urow{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
-.urow button{font-size:13px;color:var(--red);padding:4px 8px}
-.uadd{display:flex;gap:8px;margin-top:10px}.uadd input{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px;font-family:inherit}
+.urow{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--line);font-size:16px}
+.urow .un{display:flex;align-items:center;gap:8px}.urow .ub{display:flex;align-items:center;gap:6px}
+.urow em.role{font-style:normal;font-size:12px;font-weight:600;padding:3px 7px;border-radius:7px;background:var(--gray-soft);color:var(--t2)}
+.urow em.role.own{background:var(--blue-soft);color:var(--blue)}
+.urow .using{font-size:13px;font-weight:600;color:var(--blue)}
+.urow button.sw{font-size:13px;font-weight:600;color:var(--t1);background:var(--gray-soft);padding:7px 10px;border-radius:10px}
+.urow button.x{font-size:13px;font-weight:600;color:var(--red);padding:7px 6px}
+.uhint{font-size:12px;color:var(--t3);margin-top:10px;line-height:1.5}
+.uadd{display:flex;gap:8px;margin-top:10px}.uadd button{flex:none}.uadd input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px;font-family:inherit}
 .uadd button{height:44px;padding:0 16px;border-radius:12px;background:var(--gray-soft);font-weight:600}
 </style>
 </head>
@@ -708,12 +714,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div id="sheetUser" style="display:none">
       <h2 style="padding-right:48px">누가 쓰고 계세요?</h2>
       <p class="sub2">이 계정을 파트너와 같이 쓰면, 지금 이 폰을 쓰는 분을 골라 주세요. 상태·메모를 바꾸면 이 이름으로 남아요.</p>
-      <div class="opts sitelist" id="userOpts" style="grid-template-columns:1fr;margin-top:16px"></div>
+      <div id="uList" style="margin-top:14px"></div>
       <div class="umanage" id="uManage">
-        <h3>이 계정을 쓰는 사람</h3>
-        <div id="uList"></div>
-        <div class="uadd"><input id="uNew" type="text" maxlength="20" placeholder="파트너 이름 추가"><button class="press" onclick="addUserName()">추가</button></div>
-        <button class="btn-primary press" style="margin-top:14px" onclick="saveUserNames()">저장</button>
+        <h3>파트너 추가</h3>
+        <div class="uadd"><input id="uNew" type="text" maxlength="20" placeholder="파트너 이름"><button class="press" onclick="addUserName()">추가</button></div>
+        <p class="uhint">처음 등록한 분이 본주, 추가한 분은 서브예요. 서브는 본주만 제외할 수 있고, 제외하면 그분 폰에서 로그아웃돼요.</p>
       </div>
     </div>
     <div id="sheetSites" style="display:none">
@@ -732,7 +737,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 
 <script>
-const APP_VER = '20261215-7'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-8'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -761,11 +766,13 @@ let calY, calM, selDate, period = 'week', loadedAt = 0;
 const actorKey = () => 'dbc_actor_' + (user ? user.id : '');
 function userNames(){ return user && user.names && user.names.length ? user.names : (user && user.name ? [user.name] : []); }
 function curActor(){ const n = userNames(); let a = null; try { a = localStorage.getItem(actorKey()); } catch(e) {} return n.indexOf(a) >= 0 ? a : (n[0] || ''); }
+function rawActor(){ let a = null; try { a = localStorage.getItem(actorKey()); } catch(e) {} return a || (userNames()[0] || ''); }
 function setActor(n){ try { localStorage.setItem(actorKey(), n); } catch(e) {} drawUserCard(); }
 async function api(action, data){
-  const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token, actor: user ? curActor() : ''}, data||{})) });
+  const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token, actor: user ? rawActor() : ''}, data||{})) });
   const j = await res.json();
   if (!j.ok && j.error === 'AUTH') { logout('다시 로그인해 주세요'); throw new Error('AUTH'); }
+  if (!j.ok && j.error === 'ACTOR') { try { localStorage.removeItem(actorKey()); } catch(e) {} logout('본주가 파트너 등록을 해제해 로그아웃됐어요'); throw new Error('AUTH'); }
   if (!j.ok && j.error === 'CHANGE_PW') { showPwChange(); throw new Error('CHANGE_PW'); }
   return j;
 }
@@ -870,6 +877,7 @@ function saveCache(siteInfo){ try { if (site && leads.length) localStorage.setIt
 function readCache(){ try { const c = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); return c && c.leads ? c : null; } catch(e) { return null; } }
 function clearCaches(){ try { Object.keys(localStorage).filter(k => k.indexOf('dbc_cache_') === 0 || k === 'dbc_user').forEach(k => localStorage.removeItem(k)); } catch(e) {} }
 function applyLeads(j, fromCache){
+  if (!fromCache && j.names && user) { user.names = j.names; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {} }
   leads = j.leads.map(l => Object.assign(l, { t: l.time ? new Date(l.time) : null }));
   $('siteName').innerHTML = esc(j.site.name) + (user && user.sites.length > 1 ? ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' : '');
   $('siteName').classList.toggle('sw', user && user.sites.length > 1);
@@ -1609,7 +1617,6 @@ function openFromLink(){
 
 /* ───── 현장 선택 ───── */
 /* ───── 사용자(파트너) ───── */
-let uEdit = [];
 function drawUserCard(){
   if (!$('ucName')) return;
   const n = curActor();
@@ -1619,35 +1626,39 @@ function drawUserCard(){
 }
 function openUser(first){
   if (!user) return;
-  uEdit = userNames().slice();
   drawUserPanel();
   $('uManage').style.display = first ? 'none' : '';
   panel('sheetUser'); $('dim').classList.add('on'); $('sheet').classList.add('on');
 }
 function drawUserPanel(){
-  const cur = curActor(), saved = userNames();
-  $('userOpts').innerHTML = saved.map(n => `<button class="opt press ${n===cur?'sel':''}" onclick="pickUser('${esc(n)}')">${esc(n)}${n===cur?' · 사용 중':''}</button>`).join('');
-  $('uList').innerHTML = uEdit.map((n, i) => `<div class="urow"><span>${esc(n)}</span>${uEdit.length > 1 ? `<button class="press" onclick="uEdit.splice(${i},1);drawUserPanel()">빼기</button>` : ''}</div>`).join('');
+  const cur = curActor(), names = userNames(), owner = cur === names[0];
+  $('uList').innerHTML = names.map((n, i) => `<div class="urow ${n===cur?'on':''}">
+    <div class="un"><b>${esc(n)}</b><em class="role ${i===0?'own':''}">${i===0?'본주':'서브'}</em></div>
+    <div class="ub">${n===cur ? '<span class="using">사용 중</span>' : `<button class="press sw" onclick="pickUser('${esc(n)}')">사용자 전환</button>`}${owner && i>0 ? `<button class="press x" onclick="removeUser('${esc(n)}')">제외</button>` : ''}</div>
+  </div>`).join('');
 }
-function pickUser(n){ setActor(n); closeSheet(); toast(`${n}님으로 바꿨어요`); }
-function addUserName(){
+function pickUser(n){ setActor(n); drawUserPanel(); closeSheet(); toast(`${n}님으로 전환했어요`); }
+async function addUserName(){
   const v = $('uNew').value.trim().replace(/[,·]/g, '');
-  if (!v) return;
-  if (uEdit.length >= 4) { toast('4명까지 등록할 수 있어요'); return; }
-  if (uEdit.indexOf(v) < 0) uEdit.push(v);
-  $('uNew').value = ''; drawUserPanel();
+  if (!v) { $('uNew').focus(); return; }
+  const names = userNames();
+  if (names.indexOf(v) >= 0) { toast('이미 등록된 이름이에요'); return; }
+  if (names.length >= 4) { toast('4명까지 등록할 수 있어요'); return; }
+  if (!(await askYesNo('정말로 파트너를 등록하시겠습니까?', `"${v}"님을 이 계정의 서브 사용자로 등록해요`))) return;
+  if (await saveNames(names.concat(v))) { $('uNew').value = ''; toast(`${v}님을 파트너로 등록했어요`); }
 }
-async function saveUserNames(){
-  const v = $('uNew').value.trim(); if (v) addUserName();
-  if (!uEdit.length) { toast('이름을 한 명 이상 적어 주세요'); return; }
+async function removeUser(n){
+  if (!(await askYesNo(`${n}님을 제외할까요?`, `제외하면 ${n}님 폰에서 바로 로그아웃돼요`))) return;
+  if (await saveNames(userNames().filter(x => x !== n))) toast(`${n}님을 제외했어요`);
+}
+async function saveNames(list){
   busy(true);
   try {
-    const j = await api('setNames', {names: uEdit});
-    if (!j.ok) { toast(j.error); return; }
+    const j = await api('setNames', {names: list});
+    if (!j.ok) { toast(j.error); return false; }
     user = j.user; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
-    if (userNames().indexOf(curActor()) < 0) setActor(userNames()[0]);
-    drawUserCard(); drawUserPanel(); toast('저장했어요');
-  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('저장하지 못했어요'); }
+    drawUserCard(); drawUserPanel(); return true;
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('저장하지 못했어요'); return false; }
   finally { busy(false); }
 }
 
