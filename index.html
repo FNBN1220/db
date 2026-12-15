@@ -428,6 +428,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .urow .using{font-size:13px;font-weight:600;color:var(--blue)}
 .urow button.sw{font-size:13px;font-weight:600;color:var(--t1);background:var(--gray-soft);padding:7px 10px;border-radius:10px}
 .urow button.x{font-size:13px;font-weight:600;color:var(--red);padding:7px 6px}
+.ulink{margin-top:12px;padding:14px;border-radius:14px;background:var(--blue-soft)}
+.ulink p{font-size:13px;color:var(--t2);line-height:1.5;margin-bottom:10px;word-break:break-all}
+.ulink button{display:block;width:100%;height:44px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:15px}
+.ulink button.g{margin-top:8px;background:#fff;color:var(--t1)}
+.urow .me{font-size:13px;font-weight:600;color:var(--blue)}
 .uhint{font-size:12px;color:var(--t3);margin-top:10px;line-height:1.5}
 .uadd{display:flex;gap:8px;margin-top:10px}.uadd button{flex:none}.uadd input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px;font-family:inherit}
 .uadd button{height:44px;padding:0 16px;border-radius:12px;background:var(--gray-soft);font-weight:600}
@@ -466,8 +471,6 @@ html,body{overscroll-behavior-y:contain}
       <p class="sub2">비밀번호는 현장명·핸드폰번호와 다르게, 6자 이상으로 정해 주세요.</p>
     </div>
     <div class="field"><label for="pname">상담사 이름</label><input id="pname" type="text" maxlength="20" autocomplete="name" placeholder="예) 홍길동"></div>
-    <div class="field" id="pname2Wrap" style="display:none"><label for="pname2">파트너 이름 (같이 쓰는 분)</label><input id="pname2" type="text" maxlength="20" placeholder="예) 김파트너"></div>
-    <button type="button" class="addmate" id="addMateBtn" onclick="$('pname2Wrap').style.display='';this.style.display='none';$('pname2').focus()">+ 파트너 이름 추가 (이 계정을 둘이 같이 쓸 때)</button>
     <div class="field"><label for="np1">새 비밀번호</label><div class="pwwrap"><div class="pwmask" aria-hidden="true"></div><input id="np1" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <div class="field"><label for="np2">한 번 더 입력</label><div class="pwwrap"><div class="pwmask" aria-hidden="true"></div><input id="np2" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <p class="err" id="perr"></p>
@@ -611,8 +614,8 @@ html,body{overscroll-behavior-y:contain}
     <div class="top sttop"><div class="site">상담 현황</div><small class="ver" id="verBtn" onclick="checkUpdate(true)"></small><div class="acts"><button class="logout adminbtn" id="adminBtn" style="display:none" onclick="openAdmin()">관리자</button><button class="logout" onclick="openTut()">사용 안내</button><button class="logout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
       <div class="ucard" onclick="openUser()" role="button">
-        <i id="ucAv"></i><div><span>지금 사용하는 사람</span><b id="ucName"></b></div>
-        <em id="ucBtn">사용자 바꾸기</em>
+        <i id="ucAv"></i><div><span id="ucLbl">이 폰을 쓰는 사람</span><b id="ucName"></b></div>
+        <em id="ucBtn">파트너 초대</em>
       </div>
       <div class="seg" id="seg">
         <button data-p="today" onclick="setPeriod('today')">오늘</button>
@@ -718,13 +721,13 @@ html,body{overscroll-behavior-y:contain}
     </div>
     <div id="sheetForm" style="display:none"></div>
     <div id="sheetUser" style="display:none">
-      <h2 style="padding-right:48px">누가 쓰고 계세요?</h2>
-      <p class="sub2">이 계정을 파트너와 같이 쓰면, 지금 이 폰을 쓰는 분을 골라 주세요. 상태·메모를 바꾸면 이 이름으로 남아요.</p>
+      <h2 style="padding-right:48px">같이 쓰는 사람</h2>
+      <p class="sub2" id="uSub">상태·메모를 바꾸면 바꾼 사람 이름이 남아요.</p>
       <div id="uList" style="margin-top:14px"></div>
       <div class="umanage" id="uManage">
-        <h3>파트너 추가</h3>
-        <div class="uadd"><input id="uNew" type="text" maxlength="20" placeholder="파트너 이름"><button class="press" onclick="addUserName()">추가</button></div>
-        <p class="uhint">대행사에서 아이디를 받으신 분이 메인, 추가한 분은 서브예요.<br>서브는 메인만 제외할 수 있고, 제외하면 그분 폰에서 로그아웃돼요.</p>
+        <h3>파트너 초대</h3>
+        <div class="uadd"><input id="uNew" type="text" maxlength="20" placeholder="파트너 이름"><button class="press" onclick="invitePartner()">초대</button></div>
+        <div class="ulink" id="uLink" style="display:none"><p id="uLinkTxt"></p><button class="press" onclick="shareInvite()">카카오톡으로 보내기</button><button class="press g" onclick="copyInvite()">링크 복사</button></div>
       </div>
     </div>
     <div id="sheetSites" style="display:none">
@@ -744,7 +747,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-11'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-12'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -769,17 +772,15 @@ let leads = [], filter = 'all', curKey = null, pickD = null, pickT = null, shown
 let calY, calM, selDate, period = 'week', loadedAt = 0;
 
 /* ───── 공통 ───── */
-// 한 계정을 파트너가 같이 쓰면 폰마다 "지금 쓰는 사람"을 기억해 두고, 처리 기록에 이 이름을 남김
-const actorKey = () => 'dbc_actor_' + (user ? user.id : '');
+// 메인 폰은 메인 이름, 초대 링크로 들어온 파트너 폰은 그 파트너 이름으로 고정 (처리 기록에 남는 이름)
 function userNames(){ return user && user.names && user.names.length ? user.names : (user && user.name ? [user.name] : []); }
-function curActor(){ const n = userNames(); let a = null; try { a = localStorage.getItem(actorKey()); } catch(e) {} return n.indexOf(a) >= 0 ? a : (n[0] || ''); }
-function rawActor(){ let a = null; try { a = localStorage.getItem(actorKey()); } catch(e) {} return a || (userNames()[0] || ''); }
-function setActor(n){ try { localStorage.setItem(actorKey(), n); } catch(e) {} drawUserCard(); }
+function isSub(){ return !!(user && user.sub); }
+function curActor(){ return isSub() ? user.sub : (userNames()[0] || ''); }
 async function api(action, data){
-  const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token, actor: user ? rawActor() : ''}, data||{})) });
+  const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token, actor: user ? curActor() : ''}, data||{})) });
   const j = await res.json();
-  if (!j.ok && j.error === 'AUTH') { logout('다시 로그인해 주세요'); throw new Error('AUTH'); }
-  if (!j.ok && j.error === 'ACTOR') { try { localStorage.removeItem(actorKey()); } catch(e) {} logout('메인 사용자가 파트너 등록을 해제해 로그아웃됐어요'); throw new Error('AUTH'); }
+  if (!j.ok && j.error === 'AUTH') { logout(isSub() ? '메인 사용자가 비밀번호를 바꿔 로그아웃됐어요. 메인 사용자에게 초대 링크를 다시 받아 주세요' : '다시 로그인해 주세요'); throw new Error('AUTH'); }
+  if (!j.ok && j.error === 'ACTOR') { logout('메인 사용자가 파트너 등록을 해제해 로그아웃됐어요'); throw new Error('AUTH'); }
   if (!j.ok && j.error === 'CHANGE_PW') { showPwChange(); throw new Error('CHANGE_PW'); }
   return j;
 }
@@ -817,17 +818,16 @@ async function doLogin(){
 }
 function showPwChange(){
   const n = user && user.names && !/테스트|test/i.test(user.name || '') ? user.names : [];
-  $('pname').value = n[0] || ''; $('pname2').value = n[1] || '';
-  $('pname2Wrap').style.display = n[1] ? '' : 'none'; $('addMateBtn').style.display = n[1] ? 'none' : '';
+  $('pname').value = n[0] || '';
   show('pwchange');
 }
 async function doChangePw(){
-  const a = $('np1').value, b = $('np2').value, nm = $('pname').value.trim(), nm2 = $('pname2').value.trim(); $('perr').textContent = '';
+  const a = $('np1').value, b = $('np2').value, nm = $('pname').value.trim(); $('perr').textContent = '';
   if (!nm) { $('perr').textContent = '상담사 이름을 적어 주세요'; return; }
   if (a !== b) { $('perr').textContent = '두 비밀번호가 서로 달라요'; return; }
   busy(true);
   try {
-    const j = await api('changePw', {newPw:a, name:nm, names: nm2 ? [nm, nm2] : [nm]});
+    const j = await api('changePw', {newPw:a, name:nm});
     if (!j.ok) { $('perr').textContent = j.error; return; }
     token = j.token; store.set('dbc_token', token); user = j.user; $('np1').value = $('np2').value = ''; maskPw($('np1')); maskPw($('np2'));
     openTut(afterLogin);
@@ -843,12 +843,6 @@ function afterLogin(){
   if (!site || !user.sites.some(s => s.code === site)) site = user.sites[0].code;
   store.set('dbc_site', site);
   show('home'); load(true); refreshPush();
-  askActorIfNeeded();
-}
-// 파트너가 같이 쓰는 계정인데 이 폰에서 아직 사용자를 안 골랐으면 한 번 물어봄
-function askActorIfNeeded(){
-  let picked = null; try { picked = localStorage.getItem(actorKey()); } catch(e) {}
-  if (userNames().length > 1 && userNames().indexOf(picked) < 0) setTimeout(() => openUser(true), 600);
 }
 
 
@@ -1655,35 +1649,59 @@ function openFromLink(){
 function drawUserCard(){
   if (!$('ucName')) return;
   const n = curActor();
-  $('ucName').textContent = n ? n + '님' : '-';
+  $('ucName').textContent = n ? n + '님' + (isSub() ? ' · 파트너' : ' · 메인') : '-';
   $('ucAv').textContent = (n || '?')[0];
-  $('ucBtn').textContent = userNames().length > 1 ? '사용자 바꾸기' : '파트너 추가';
+  $('ucBtn').textContent = isSub() ? '같이 쓰는 사람' : (userNames().length > 1 ? '파트너 관리' : '파트너 초대');
 }
-function openUser(first){
+function openUser(){
   if (!user) return;
   drawUserPanel();
-  $('uManage').style.display = first ? 'none' : '';
+  $('uManage').style.display = isSub() ? 'none' : '';
+  $('uSub').textContent = isSub() ? `${userNames()[0] || '메인'}님이 초대해 주셔서 같이 쓰고 있어요. 상태·메모를 바꾸면 ${curActor()}님 이름으로 남아요.` : '상태·메모를 바꾸면 바꾼 사람 이름이 남아요.';
   panel('sheetUser'); $('dim').classList.add('on'); $('sheet').classList.add('on');
 }
 function drawUserPanel(){
-  const cur = curActor(), names = userNames(), owner = cur === names[0];
+  const cur = curActor(), names = userNames(), main = !isSub();
   $('uList').innerHTML = names.map((n, i) => `<div class="urow ${n===cur?'on':''}">
-    <div class="un"><b>${esc(n)}</b><em class="role ${i===0?'own':''}">${i===0?'메인':'서브'}</em></div>
-    <div class="ub">${n===cur ? '<span class="using">사용 중</span>' : `<button class="press sw" onclick="pickUser('${esc(n)}')">사용자 전환</button>`}${owner && i>0 ? `<button class="press x" onclick="removeUser('${esc(n)}')">제외</button>` : ''}</div>
+    <div class="un"><b>${esc(n)}</b><em class="role ${i===0?'own':''}">${i===0?'메인':'파트너'}</em></div>
+    <div class="ub">${n===cur ? '<span class="me">이 폰</span>' : ''}${main && i>0 ? `<button class="press x" onclick="removeUser('${esc(n)}')">제외</button>` : ''}</div>
   </div>`).join('');
 }
-function pickUser(n){ setActor(n); drawUserPanel(); closeSheet(); toast(`${n}님으로 전환했어요`); }
-async function addUserName(){
+let invUrl = '', invName = '';
+async function invitePartner(){
   const v = $('uNew').value.trim().replace(/[,·]/g, '');
   if (!v) { $('uNew').focus(); return; }
   const names = userNames();
   if (names.indexOf(v) >= 0) { toast('이미 등록된 이름이에요'); return; }
-  if (names.length >= 4) { toast('4명까지 등록할 수 있어요'); return; }
-  if (!(await askYesNo('정말로 파트너를 등록하시겠습니까?', `"${v}"님을 이 계정의 서브 사용자로 등록해요`))) return;
-  if (await saveNames(names.concat(v))) { $('uNew').value = ''; toast(`${v}님을 파트너로 등록했어요`); }
+  if (names.length >= 4) { toast('파트너는 3명까지 초대할 수 있어요'); return; }
+  if (!(await askYesNo('정말로 파트너를 등록하시겠습니까?', `"${v}"님에게 보낼 초대 링크를 만들어요. 링크는 24시간 안에 한 번만 쓸 수 있어요`))) return;
+  busy(true);
+  try {
+    const j = await api('invite', {name: v});
+    if (!j.ok) { toast(j.error); return; }
+    user = j.user; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
+    invUrl = j.url; invName = v; $('uNew').value = '';
+    $('uLinkTxt').textContent = `${v}님 초대 링크를 만들었어요. 카카오톡으로 ${v}님께 보내 주세요.\n${invUrl}`;
+    $('uLink').style.display = '';
+    drawUserCard(); drawUserPanel();
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('초대 링크를 만들지 못했어요'); return; }
+  finally { busy(false); }
+  shareInvite();
+}
+function inviteText(){ return `[DB 상담관리] ${userNames()[0] || ''}님이 ${invName}님을 파트너로 초대했어요.\n아래 링크를 누르면 아이디·비밀번호 없이 바로 시작돼요. (24시간 안에 한 번만 쓸 수 있어요)`; }
+async function shareInvite(){
+  if (!invUrl) return;
+  if (navigator.share) { try { await navigator.share({ title: 'DB 상담관리 파트너 초대', text: inviteText(), url: invUrl }); return; } catch(e) { if (e && e.name === 'AbortError') return; } }
+  copyInvite();
+}
+async function copyInvite(){
+  if (!invUrl) return;
+  const t = inviteText() + '\n' + invUrl;
+  try { await navigator.clipboard.writeText(t); toast('링크를 복사했어요. 카카오톡에 붙여 넣어 보내 주세요'); }
+  catch(e) { toast('링크를 길게 눌러 복사해 주세요'); }
 }
 async function removeUser(n){
-  if (!(await askYesNo(`${n}님을 제외할까요?`, `제외하면 ${n}님 폰에서 바로 로그아웃돼요`))) return;
+  if (!(await askYesNo(`${n}님을 제외할까요?`, `제외하면 ${n}님 폰에서 바로 로그아웃되고, 안 쓴 초대 링크도 취소돼요`))) return;
   if (await saveNames(userNames().filter(x => x !== n))) toast(`${n}님을 제외했어요`);
 }
 async function saveNames(list){
@@ -1765,8 +1783,32 @@ function renderStats(){
 document.addEventListener('focusin', e => { if (e.target.matches('#login input,#pwchange input')) setTimeout(() => { const sc = e.target.closest('.screen'); $('app').scrollTop = 0; const d = e.target.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight / 3; if (d > 0) sc.scrollTop += d; }, 300); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter') { if ($('login').classList.contains('on')) doLogin(); else if ($('pwchange').classList.contains('on')) doChangePw(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token && Date.now() - loadedAt > 5*60000 && $('home').classList.contains('on')) load(); });
+// 초대 링크(?invite=코드)로 열면 아이디·비밀번호 없이 파트너로 로그인
+async function handleInvite(code){
+  try { history.replaceState(null, '', location.pathname); } catch(e) {}
+  busy(true);
+  let info;
+  try { info = await api('inviteInfo', {code}); } catch(e) { info = { ok:false, error:'연결이 원활하지 않아요. 잠시 후 링크를 다시 눌러 주세요' }; }
+  finally { busy(false); }
+  if (!info.ok) { if (token) { toast(info.error); return false; } show('login'); $('lerr').textContent = info.error; return true; }
+  if (!token) show('login');
+  const ok = await askYesNo(`${info.name}님, 환영해요`, `${info.main}님이 ${info.site ? info.site + ' ' : ''}상담을 같이 보자고 초대했어요.` + (token ? ' 이 폰에 로그인된 계정은 로그아웃돼요.' : ''), {yes:'시작하기', no:'취소'});
+  if (!ok) return !token;
+  busy(true);
+  try {
+    const j = await api('redeem', {code});
+    if (!j.ok) { toast(j.error); return !token; }
+    const pt = store.get('dbc_push'); if (pt && token) { api('removePush', {pushToken: pt}).catch(()=>{}); store.set('dbc_push', null); }
+    clearCaches(); leads = [];
+    token = j.token; store.set('dbc_token', token); user = j.user; site = null;
+    openTut(afterLogin); return true;
+  } catch(e) { toast('연결이 원활하지 않아요. 링크를 다시 눌러 주세요'); return !token; }
+  finally { busy(false); }
+}
 (async function init(){
   drawInstallUI();
+  const inv = new URLSearchParams(location.search).get('invite');
+  if (inv && await handleInvite(inv)) return;
   if (!token) { show('login'); return; }
   // 1) 폰에 보관된 목록이 있으면 바로 보여 줌
   let cachedUser = null; try { cachedUser = JSON.parse(localStorage.getItem('dbc_user') || 'null'); } catch(e) {}
@@ -1790,7 +1832,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && to
     const onApp = ['home','cal','stats'].some(id => $(id).classList.contains('on'));
     if (j.site) { site = j.site.code; store.set('dbc_site', site); if (!onApp) show('home'); applyLeads(j); refreshPush(); }
     else afterLogin();
-    askActorIfNeeded();
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) { if (cached) toast('연결이 원활하지 않아 마지막으로 받은 목록을 보여 드려요'); else { show('login'); $('lerr').textContent = '연결이 원활하지 않아요'; } } }
   finally { busy(false); syncing(false); }
 })();
