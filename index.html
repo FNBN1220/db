@@ -465,7 +465,34 @@ html,body{overscroll-behavior-y:contain}
 .vsite i{width:42px;height:42px;border-radius:14px;background:var(--blue-soft);color:var(--blue);font-style:normal;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
 .vsite div{flex:1;min-width:0}.vsite b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vsite span{display:block;font-size:13px;color:var(--t3);margin-top:3px}
 .vback{display:none;margin-left:-8px}
-body.viewer .vback{display:flex}
+body.viewer .vback,body.hub .vback{display:flex}
+body.hub #home .top{justify-content:flex-start;gap:2px}
+body.hub #home .top .acts{margin-left:auto}
+body.hub #home .site{max-width:52vw}
+body.hub #siteName svg{display:none}
+/* 관리자 첫 화면 */
+.hubsum{margin:6px 16px 14px;background:#fff;border-radius:22px;padding:20px 20px 18px;cursor:pointer}
+.hubsum .hl{font-size:15px;font-weight:700;color:var(--t2);display:flex;align-items:center;gap:6px}
+.hubsum .hl small{margin-left:auto;font-size:12px;font-weight:500;color:var(--t3)}
+.hubsum .hn{display:flex;align-items:baseline;gap:4px;margin-top:10px}
+.hubsum .hn b{font-size:40px;font-weight:800;color:var(--red);letter-spacing:-0.03em}
+.hubsum .hn span{font-size:17px;font-weight:700;color:var(--t2)}
+.hubsum .hs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hubsum .hs span{font-size:13px;font-weight:600;border-radius:9px;padding:5px 9px;background:var(--gray-soft);color:var(--t2)}
+.hubsum .hs span.g{background:var(--green-soft);color:var(--green)}
+.hubsum .hs span.r{background:#FFEEF0;color:var(--red)}
+.hubsec{font-size:13px;font-weight:700;color:var(--t3);margin:6px 22px 8px}
+.vsite i.ic{background:var(--gray-soft);color:var(--t2)}
+.vsite .bdg{display:flex;gap:5px;flex:none}
+.vsite .bdg em{font-style:normal;min-width:26px;height:26px;border-radius:13px;padding:0 8px;font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center}
+.vsite .bdg em.r{background:var(--red)}.vsite .bdg em.g{background:var(--green)}
+.vlegend{display:flex;gap:12px;margin:0 20px 12px;font-size:13px;color:var(--t3)}
+.vlegend span{display:flex;align-items:center;gap:5px}.vlegend span::before{content:"";width:10px;height:10px;border-radius:5px;background:var(--red)}
+.vlegend span.g::before{background:var(--green)}
+.hubback{display:none;margin-left:-8px}
+body.hub .hubback{display:flex}
+body.hub #vsites .top{justify-content:flex-start;gap:2px}
+body.hub #vsites .top .acts{margin-left:auto}
 body.viewer #home .top{justify-content:flex-start;gap:2px}
 body.viewer #home .top .acts{margin-left:auto}
 body.viewer #home .site{max-width:60vw}
@@ -544,7 +571,7 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
   .askbox{left:50%;right:auto;width:420px;margin-left:-210px}
   /* 로그인·비밀번호·사용 안내·관리자: 가운데 카드 */
   #login,#pwchange,#tut{left:50%;right:auto;width:480px;margin-left:-240px;top:40px;bottom:40px;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.08)}
-  #admin,#vsites{left:50%;right:auto;width:760px;margin-left:-380px}
+  #admin,#vsites,#hub{left:50%;right:auto;width:760px;margin-left:-380px}
   .vsite:hover{background:#F9FAFB}
   body.viewer #home .site{max-width:none}
 }
@@ -654,11 +681,26 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
     <div class="tut-cta"><button class="btn-primary press" id="tutNext" onclick="nextTut()">다음</button></div>
   </section>
 
+  <!-- 관리자 첫 화면 -->
+  <section class="screen" id="hub">
+    <div class="top"><div class="site">관리자</div><div class="acts"><button class="icon-btn" aria-label="새로고침" onclick="loadHub(true)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button class="logout" onclick="logout()">로그아웃</button></div></div>
+    <div class="scroll">
+      <div class="hubsum press" onclick="showVSites()">
+        <div class="hl">오늘 현장 종합 DB 인입<small id="hubAt">0시부터</small></div>
+        <div class="hn"><b id="hubIn">–</b><span>건</span></div>
+        <div class="hs"><span class="g" id="hubCall">대표번호 전화 –건</span><span class="r" id="hubSites">인입 현장 –곳</span></div>
+      </div>
+      <div class="vsite press" onclick="showVSites()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></i><div><b>현장 관리</b><span id="hubSiteSub">현장별 오늘 인입 수를 볼 수 있어요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="vsite press" onclick="newAdminAcc()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0114 0"/><path d="M19 8v6M16 11h6"/></svg></i><div><b>관리자 계정 생성</b><span>보여 줄 현장을 골라 읽기 전용 관리자 계정을 만들어요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="vsite press" onclick="openAdmin()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i><div><b>현장 설정 · 상담사 계정</b><span>현장 추가, 상담사 계정 발급·비밀번호 초기화</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+  </section>
+
   <!-- 관리자 보기: 연결된 현장 -->
   <section class="screen" id="vsites">
-    <div class="top"><div class="site">연결된 현장</div><div class="acts"><button class="logout" onclick="logout()">로그아웃</button></div></div>
+    <div class="top"><button class="icon-btn hubback" aria-label="관리자 첫 화면" onclick="showHub()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site" id="vTitle">연결된 현장</div><div class="acts"><button class="logout" id="vLogout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
-      <p class="vhint">관리자 보기 계정이에요. 현장을 누르면 고객·달력·현황과 계정 정보를 볼 수 있어요 (수정은 안 돼요)</p>
+      <p class="vhint" id="vHint">관리자 보기 계정이에요. 현장을 누르면 고객·달력·현황과 계정 정보를 볼 수 있어요 (수정은 안 돼요)</p>
       <div id="vList"></div>
     </div>
   </section>
@@ -865,7 +907,7 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261216-33'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261216-34'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -894,7 +936,8 @@ let calY, calM, selDate, period = 'month', loadedAt = 0;
 function userNames(){ return user && user.names && user.names.length ? user.names : (user && user.name ? [user.name] : []); }
 function isSub(){ return !!(user && user.sub); }
 function isViewer(){ return !!(user && user.viewer); }
-function roleUI(){ $('adminBtn').style.display = user && user.admin ? '' : 'none'; document.body.classList.toggle('viewer', isViewer()); }
+function isHub(){ return !!(user && user.admin && !user.viewer && !user.sub); }
+function roleUI(){ $('adminBtn').style.display = user && user.admin && !isHub() ? '' : 'none'; document.body.classList.toggle('viewer', isViewer()); document.body.classList.toggle('hub', isHub()); }
 function roBlock(){ if (isViewer()) { toast('관리자 보기 계정은 읽기만 할 수 있어요'); return true; } return false; }
 function curActor(){ return isSub() ? user.sub : (userNames()[0] || ''); }
 async function api(action, data){
@@ -955,11 +998,12 @@ async function doChangePw(){
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) $('perr').textContent = '연결이 원활하지 않아요'; }
   finally { busy(false); }
 }
-function logout(msg){ document.body.classList.remove('viewer'); const pt = store.get('dbc_push'); if (pt && token) { api('removePush', {pushToken: pt}).catch(()=>{}); store.set('dbc_push', null); } token = null; user = null; leads = []; store.set('dbc_token', null); clearCaches(); show('login'); if (msg) $('lerr').textContent = msg; }
+function logout(msg){ document.body.classList.remove('viewer', 'hub'); hubCnt = null; const pt = store.get('dbc_push'); if (pt && token) { api('removePush', {pushToken: pt}).catch(()=>{}); store.set('dbc_push', null); } token = null; user = null; leads = []; store.set('dbc_token', null); clearCaches(); show('login'); if (msg) $('lerr').textContent = msg; }
 function afterLogin(){
   try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
   roleUI();
   if (isViewer()) { showVSites(); return; }
+  if (isHub()) { showHub(); refreshPush(); return; }
   if (!user.sites.length && user.admin) { openAdmin(); return; }
   if (!user.sites.length) { logout('연결된 현장이 없어요. 담당자에게 문의해 주세요'); return; }
   if (!site || !user.sites.some(s => s.code === site)) site = user.sites[0].code;
@@ -1084,8 +1128,10 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     }
     const cur = document.querySelector('.screen.on'), id = cur ? cur.id : '';
     if (id === 'cal' || id === 'stats') { go('home'); again(); return; }
+    if (id === 'admin' && isHub()) { closeAdmin(); again(); return; }
     if (id === 'admin' || id === 'tut') { again(); return; }
-    if (id === 'home' && isViewer()) { showVSites(); again(); return; }
+    if (id === 'home' && (isViewer() || isHub())) { showVSites(); again(); return; }
+    if (id === 'vsites' && isHub()) { showHub(); again(); return; }
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) { again(); return; } // PC(Esc 키)에서는 종료 확인 안 띄움
     hold = true; // 확인창이 떠 있는 동안 뒤로 버튼을 또 누르면 그대로 닫히게
     const yes = await askYesNo('앱을 종료할까요?', '', {yes: '종료', no: '취소'});
@@ -1527,7 +1573,34 @@ let adm = {sites: [], accounts: []}, admTab = 'site', admInsp = null;
 const APP_LINK = 'https://dbcare.ai.kr/';
 const fmtPhone = id => id.length === 11 ? `${id.slice(0,3)}-${id.slice(3,7)}-${id.slice(7)}` : id;
 function openAdmin(){ closeSheet(); show('admin'); loadAdmin(); }
-function closeAdmin(){ if (user && user.sites.length) { go('stats'); } else logout(); }
+function closeAdmin(){ if (isHub()) { closeSheet(); showHub(); return; } if (user && user.sites.length) { go('stats'); } else logout(); }
+async function newAdminAcc(){ closeSheet(); admTab = 'acc'; show('admin'); await loadAdmin(); accForm(null, true); }
+
+/* ───── 관리자 첫 화면 (오늘 0시부터 현장별 인입) ───── */
+let hubCnt = null, hubAt = 0, hubBusy = false;
+function showHub(){ closeSheet(); show('hub'); drawHub(); if (!hubCnt || Date.now() - hubAt > 60000) loadHub(); }
+async function loadHub(force){
+  if (hubBusy) return; hubBusy = true;
+  if (force || !hubCnt) busy(true);
+  try {
+    const j = await api('adminToday', force ? {force: true} : {});
+    if (!j.ok) throw new Error(j.error);
+    hubCnt = {}; (j.sites || []).forEach(x => hubCnt[x.code] = x); hubAt = Date.now(); hubCnt._at = j.at;
+    drawHub(); if ($('vsites').classList.contains('on')) showVSites(true);
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('오늘 인입 수를 불러오지 못했어요'); }
+  finally { hubBusy = false; busy(false); }
+}
+function drawHub(){
+  const ss = (user && user.sites) || [], c = hubCnt || {};
+  let inN = 0, callN = 0, on = 0;
+  ss.forEach(x => { const v = c[x.code]; if (v) { inN += v.inN; callN += v.callN; if (v.inN) on++; } });
+  const ok = !!hubCnt;
+  $('hubIn').textContent = ok ? inN : '–';
+  $('hubCall').textContent = `대표번호 전화 ${ok ? callN : '–'}건`;
+  $('hubSites').textContent = `인입 현장 ${ok ? on : '–'}곳`;
+  $('hubAt').textContent = ok && c._at ? `0시부터 · ${hm(new Date(c._at))} 기준` : '0시부터';
+  $('hubSiteSub').textContent = `${ss.length}개 현장 · 현장별 오늘 인입 수`;
+}
 async function loadAdmin(){
   busy(true);
   try { const j = await api('adminData'); if (!j.ok) throw new Error(j.error); adm = j; renderAdmin(); }
@@ -1550,7 +1623,7 @@ function renderAdmin(){
     $('admList').innerHTML = adm.accounts.length ? adm.accounts.map(a => {
       const chips = [];
       if (a.admin) chips.push('<span class="chip2 blue">관리자</span>');
-      if (a.viewer) chips.push('<span class="chip2 blue">관리자 보기</span>');
+      if (a.viewer && !a.admin) chips.push('<span class="chip2 blue">관리자 보기</span>');
       if (a.test) chips.push('<span class="chip2 orange">테스트</span>');
       if (!a.active) chips.push('<span class="chip2">중지</span>');
       if (a.locked) chips.push('<span class="chip2 red">잠김</span>');
@@ -1936,17 +2009,25 @@ async function saveNames(list){
 }
 
 function openSites(){
-  if (isViewer()) { showVSites(); return; }
+  if (isViewer() || isHub()) { showVSites(); return; }
   if (!user || user.sites.length < 2) return;
   panel('sheetSites');
   $('siteOpts').innerHTML = user.sites.map(s => `<button class="opt press ${s.code===site?'sel':''}" onclick="switchSite('${esc(s.code)}')">${esc(s.name)}</button>`).join('');
   $('dim').classList.add('on'); $('sheet').classList.add('on');
 }
-function showVSites(){
+function showVSites(noLoad){
   closeSheet(); show('vsites');
-  const ss = (user && user.sites) || [];
-  $('vList').innerHTML = ss.length ? ss.map(x => `<div class="vsite press" onclick="openVSite('${esc(x.code)}')"><i>${esc((x.name || '?')[0])}</i><div><b>${esc(x.name)}</b><span>고객 · 달력 · 현황 · 계정 정보</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`).join('')
+  const ss = (user && user.sites) || [], hub = isHub(), c = hubCnt || {};
+  $('vTitle').textContent = hub ? '현장 관리' : '연결된 현장';
+  $('vLogout').style.display = hub ? 'none' : '';
+  $('vHint').outerHTML = hub ? '<div class="vlegend" id="vHint"><span>오늘 0시부터 들어온 DB</span><span class="g">대표번호 전화 고객</span></div>'
+    : '<p class="vhint" id="vHint">관리자 보기 계정이에요. 현장을 누르면 고객·달력·현황과 계정 정보를 볼 수 있어요 (수정은 안 돼요)</p>';
+  const badge = x => { const v = c[x.code]; if (!v) return ''; if (v.err) return '<div class="bdg"><span style="font-size:12px;color:var(--t3)">확인 필요</span></div>';
+    return (v.inN || v.callN) ? `<div class="bdg">${v.inN ? `<em class="r">${v.inN}</em>` : ''}${v.callN ? `<em class="g">${v.callN}</em>` : ''}</div>` : ''; };
+  const order = hub && hubCnt ? ss.slice().sort((a, b) => ((c[b.code] || {}).inN || 0) + ((c[b.code] || {}).callN || 0) - ((c[a.code] || {}).inN || 0) - ((c[a.code] || {}).callN || 0)) : ss;
+  $('vList').innerHTML = order.length ? order.map(x => `<div class="vsite press" onclick="openVSite('${esc(x.code)}')"><i>${esc((x.name || '?')[0])}</i><div><b>${esc(x.name)}</b><span>${hub ? '고객 · 달력 · 현황' : '고객 · 달력 · 현황 · 계정 정보'}</span></div>${hub ? badge(x) : ''}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`).join('')
     : '<p class="vhint">연결된 현장이 없어요</p>';
+  if (hub && !noLoad && (!hubCnt || Date.now() - hubAt > 60000)) loadHub();
 }
 function openVSite(code){
   go('home'); enterSite(code); loadVAcc();
@@ -2062,7 +2143,9 @@ async function handleInvite(code){
   // 1) 폰에 보관된 목록이 있으면 바로 보여 줌
   let cachedUser = null; try { cachedUser = JSON.parse(localStorage.getItem('dbc_user') || 'null'); } catch(e) {}
   if (cachedUser && cachedUser.viewer) { user = cachedUser; roleUI(); showVSites(); }
-  const cached = cachedUser && site && !cachedUser.viewer ? readCache() : null;
+  const hub0 = cachedUser && cachedUser.admin && !cachedUser.viewer && !cachedUser.sub;
+  if (hub0) { user = cachedUser; roleUI(); show('hub'); drawHub(); }
+  const cached = cachedUser && site && !cachedUser.viewer && !hub0 ? readCache() : null;
   if (cached) {
     user = cachedUser;
     roleUI();
@@ -2078,6 +2161,7 @@ async function handleInvite(code){
     if (j.mustChange) { showPwChange(); return; }
     roleUI();
     if (isViewer()) { showVSites(); return; }
+    if (isHub()) { if (!['home','cal','stats','admin','vsites'].some(id => $(id).classList.contains('on'))) showHub(); else loadHub(); refreshPush(); return; }
     if (!user.sites.length) { afterLogin(); return; }
     // 그사이 달력·현황으로 옮겨 갔으면 그 화면 그대로 둠 (고객 화면으로 되돌리지 않음)
     const onApp = ['home','cal','stats'].some(id => $(id).classList.contains('on'));
