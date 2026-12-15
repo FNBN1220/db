@@ -412,7 +412,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tag.s-req{background:#F0EDFF;color:#7C5CFA}
 .pushcard.vcheck i{background:#FFF3E0;color:#E28800}
 .pushcard.vcheck b em{font-style:normal;color:#E28800;margin-left:4px}
-.site.sttl{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.site.sttl small.ver{font-size:11px;font-weight:500;color:var(--t4);letter-spacing:0;cursor:pointer}
+.top.sttop{position:relative}.top.sttop small.ver{position:absolute;left:21px;top:38px;font-size:11px;font-weight:500;color:var(--t4);letter-spacing:0;cursor:pointer;white-space:nowrap;line-height:1.2}
 .sitelist .opt.sel::after{content:none;display:none}
 .addmate{display:block;margin:2px 0 0;font-size:14px;font-weight:600;color:var(--blue);padding:8px 0}
 .ucard{margin:12px 16px 0;background:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px}
@@ -596,7 +596,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <!-- 현황 -->
   <section class="screen" id="stats">
-    <div class="top"><div class="site sttl">상담 현황<small class="ver" id="verBtn" onclick="checkUpdate(true)"></small></div><div class="acts"><button class="logout adminbtn" id="adminBtn" style="display:none" onclick="openAdmin()">관리자</button><button class="logout" onclick="openTut()">사용 안내</button><button class="logout" onclick="logout()">로그아웃</button></div></div>
+    <div class="top sttop"><div class="site">상담 현황</div><small class="ver" id="verBtn" onclick="checkUpdate(true)"></small><div class="acts"><button class="logout adminbtn" id="adminBtn" style="display:none" onclick="openAdmin()">관리자</button><button class="logout" onclick="openTut()">사용 안내</button><button class="logout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
       <div class="ucard" onclick="openUser()" role="button">
         <i id="ucAv"></i><div><span>지금 사용하는 사람</span><b id="ucName"></b></div>
@@ -732,7 +732,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 
 <script>
-const APP_VER = '20261215-4'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-5'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
