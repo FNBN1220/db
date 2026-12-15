@@ -454,8 +454,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <p class="sub2">비밀번호는 현장명·핸드폰번호와 다르게, 6자 이상으로 정해 주세요.</p>
     </div>
     <div class="field"><label for="pname">상담사 이름</label><input id="pname" type="text" maxlength="20" autocomplete="name" placeholder="예) 홍길동"></div>
-    <div class="field" id="pname2Wrap" style="display:none"><label for="pname2">동패 이름 (같이 쓰는 분)</label><input id="pname2" type="text" maxlength="20" placeholder="예) 김동패"></div>
-    <button type="button" class="addmate" id="addMateBtn" onclick="$('pname2Wrap').style.display='';this.style.display='none';$('pname2').focus()">+ 동패 이름 추가 (이 계정을 둘이 같이 쓸 때)</button>
+    <div class="field" id="pname2Wrap" style="display:none"><label for="pname2">파트너 이름 (같이 쓰는 분)</label><input id="pname2" type="text" maxlength="20" placeholder="예) 김파트너"></div>
+    <button type="button" class="addmate" id="addMateBtn" onclick="$('pname2Wrap').style.display='';this.style.display='none';$('pname2').focus()">+ 파트너 이름 추가 (이 계정을 둘이 같이 쓸 때)</button>
     <div class="field"><label for="np1">새 비밀번호</label><div class="pwwrap"><div class="pwmask" aria-hidden="true"></div><input id="np1" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <div class="field"><label for="np2">한 번 더 입력</label><div class="pwwrap"><div class="pwmask" aria-hidden="true"></div><input id="np2" type="text" class="pw" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" aria-label="비밀번호 보기" onclick="togglePw(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
     <p class="err" id="perr"></p>
@@ -707,12 +707,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div id="sheetForm" style="display:none"></div>
     <div id="sheetUser" style="display:none">
       <h2 style="padding-right:48px">누가 쓰고 계세요?</h2>
-      <p class="sub2">이 계정을 동패와 같이 쓰면, 지금 이 폰을 쓰는 분을 골라 주세요. 상태·메모를 바꾸면 이 이름으로 남아요.</p>
+      <p class="sub2">이 계정을 파트너와 같이 쓰면, 지금 이 폰을 쓰는 분을 골라 주세요. 상태·메모를 바꾸면 이 이름으로 남아요.</p>
       <div class="opts sitelist" id="userOpts" style="grid-template-columns:1fr;margin-top:16px"></div>
       <div class="umanage" id="uManage">
         <h3>이 계정을 쓰는 사람</h3>
         <div id="uList"></div>
-        <div class="uadd"><input id="uNew" type="text" maxlength="20" placeholder="동패 이름 추가"><button class="press" onclick="addUserName()">추가</button></div>
+        <div class="uadd"><input id="uNew" type="text" maxlength="20" placeholder="파트너 이름 추가"><button class="press" onclick="addUserName()">추가</button></div>
         <button class="btn-primary press" style="margin-top:14px" onclick="saveUserNames()">저장</button>
       </div>
     </div>
@@ -732,7 +732,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 
 <script>
-const APP_VER = '20261215-5'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-6'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -757,7 +757,7 @@ let leads = [], filter = 'all', curKey = null, pickD = null, pickT = null, shown
 let calY, calM, selDate, period = 'week', loadedAt = 0;
 
 /* ───── 공통 ───── */
-// 한 계정을 동패가 같이 쓰면 폰마다 "지금 쓰는 사람"을 기억해 두고, 처리 기록에 이 이름을 남김
+// 한 계정을 파트너가 같이 쓰면 폰마다 "지금 쓰는 사람"을 기억해 두고, 처리 기록에 이 이름을 남김
 const actorKey = () => 'dbc_actor_' + (user ? user.id : '');
 function userNames(){ return user && user.names && user.names.length ? user.names : (user && user.name ? [user.name] : []); }
 function curActor(){ const n = userNames(); let a = null; try { a = localStorage.getItem(actorKey()); } catch(e) {} return n.indexOf(a) >= 0 ? a : (n[0] || ''); }
@@ -831,7 +831,7 @@ function afterLogin(){
   show('home'); load(true); refreshPush();
   askActorIfNeeded();
 }
-// 동패가 같이 쓰는 계정인데 이 폰에서 아직 사용자를 안 골랐으면 한 번 물어봄
+// 파트너가 같이 쓰는 계정인데 이 폰에서 아직 사용자를 안 골랐으면 한 번 물어봄
 function askActorIfNeeded(){
   let picked = null; try { picked = localStorage.getItem(actorKey()); } catch(e) {}
   if (userNames().length > 1 && userNames().indexOf(picked) < 0) setTimeout(() => openUser(true), 600);
@@ -1045,7 +1045,7 @@ async function saveMemo(force){
       if (j.memo) { l.memo = j.memo; l.memoAt = j.at; l.memoBy = j.by; } else { delete l.memo; l.memoAt = 0; }
       drawMemo(l); renderList();
       const merged = (j.memo ? j.memo + '\n' : '') + memo;
-      if (await askYesNo(`${j.by ? j.by + '님이' : '동패가'} 방금 메모를 수정했어요`, `동패 메모: "${(j.memo || '(지움)').slice(0, 80)}"`, {yes: '내 메모 이어 붙이기', no: '동패 메모 그대로'})) {
+      if (await askYesNo(`${j.by ? j.by + '님이' : '파트너가'} 방금 메모를 수정했어요`, `파트너 메모: "${(j.memo || '(지움)').slice(0, 80)}"`, {yes: '내 메모 이어 붙이기', no: '파트너 메모 그대로'})) {
         $('memoText').value = merged.slice(0, 1000); curKey = l.key; l.memo = j.memo || undefined; saveMemoMerged(l, merged.slice(0, 1000));
       }
       return;
@@ -1608,14 +1608,14 @@ function openFromLink(){
 }
 
 /* ───── 현장 선택 ───── */
-/* ───── 사용자(동패) ───── */
+/* ───── 사용자(파트너) ───── */
 let uEdit = [];
 function drawUserCard(){
   if (!$('ucName')) return;
   const n = curActor();
   $('ucName').textContent = n ? n + '님' : '-';
   $('ucAv').textContent = (n || '?')[0];
-  $('ucBtn').textContent = userNames().length > 1 ? '사용자 바꾸기' : '동패 추가';
+  $('ucBtn').textContent = userNames().length > 1 ? '사용자 바꾸기' : '파트너 추가';
 }
 function openUser(first){
   if (!user) return;
