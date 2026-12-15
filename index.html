@@ -443,6 +443,62 @@ html,body{overscroll-behavior-y:contain}
 .ptr svg{transform-origin:50% 50%}
 .ptr.go svg{animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+
+/* ───── PC 화면 (마우스 쓰는 넓은 화면에서만, 폰·태블릿은 그대로) ───── */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  .app{max-width:none}
+  .ptr{display:none}
+  /* 왼쪽 메뉴 */
+  .tabbar{top:0;bottom:0;right:auto;width:232px;height:auto;flex-direction:column;justify-content:flex-start;gap:4px;padding:92px 16px 24px;border-top:0;border-right:1px solid var(--line);background:#fff;backdrop-filter:none}
+  .tabbar::before{content:'DB 상담관리';position:absolute;top:32px;left:60px;font-weight:800;font-size:17px;color:var(--t1)}
+  .tabbar::after{content:'';position:absolute;top:28px;left:24px;width:28px;height:28px;border-radius:9px;background:#00AEEF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='24.85,43.80 39.60,43.80 39.60,73.70 77.15,23.00 94.80,23.00 39.60,97.10 24.85,97.10' fill='%23fff'/%3E%3C/svg%3E") center/20px no-repeat}
+  .tab{flex:none;flex-direction:row;gap:12px;height:48px;padding:0 14px;border-radius:12px;font-size:16px;justify-content:flex-start;color:var(--t3)}
+  .tab:hover{background:#F9FAFB}
+  .tab.on{background:var(--bg);color:var(--t1)}
+  .tab svg{width:22px;height:22px}
+  #home,#cal,#stats{left:232px;transition:right .25s}
+  .top{padding:28px 32px 8px;min-height:80px}
+  .site{font-size:22px;max-width:none}
+  .top.sttop small.ver{left:33px;top:60px}
+  .scroll{padding:8px 16px 48px}
+  .scroll::-webkit-scrollbar{display:block;width:8px}
+  .scroll::-webkit-scrollbar-thumb{background:#D1D6DB;border-radius:4px}
+  .lead,.arow,.pushcard,.opt,.chip,.day{cursor:pointer}
+  .lead:hover{background:#F9FAFB}
+  .lead.cur{background:var(--blue-soft)}
+  /* 고객 */
+  #homeScroll > *{max-width:980px}
+  #homeScroll > #list{max-width:1012px}
+  .summary{padding:24px 8px}
+  .summary strong{font-size:26px}
+  /* 달력: 왼쪽 큰 달력 + 오른쪽 그날 목록 */
+  #cal .scroll{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-content:start;column-gap:0;max-width:1280px}
+  #cal .cal{grid-row:span 2;align-self:start}
+  #cal .group{margin-top:8px !important}
+  #cal .group + .group{margin-top:12px !important}
+  #cal .day{height:84px}
+  #cal .day b{width:36px;height:36px;font-size:16px}
+  #cal .cnt,#cal .cnt2{font-size:11px;line-height:17px}
+  /* 현황: 2단 */
+  #stats .scroll{display:grid;grid-template-columns:1fr 1fr;align-content:start;max-width:1280px}
+  #stats .ucard,#stats .seg,#stats .note{grid-column:1/-1}
+  #stats .big{grid-row:span 2}
+  #stats .rate{align-self:start}
+  #stats .srcs{align-self:start}
+  /* 상세·설정 창: 아래에서 올라오는 대신 오른쪽 패널 */
+  .dim{display:none}
+  .sheet{top:0;bottom:0;left:auto;right:0;width:440px;max-height:none;border-radius:0;transform:translateX(105%);padding:32px 28px 32px;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.05)}
+  .sheet.on{transform:none}
+  .grab{display:none}
+  .sheet-x{top:24px;right:20px}
+  .app:has(#sheet.on) #home,.app:has(#sheet.on) #cal,.app:has(#sheet.on) #stats{right:440px}
+  /* 알림·확인창 */
+  .toast{left:auto;right:32px;bottom:32px;width:400px}
+  .askbox{left:50%;right:auto;width:420px;margin-left:-210px}
+  /* 로그인·비밀번호·사용 안내·관리자: 가운데 카드 */
+  #login,#pwchange,#tut{left:50%;right:auto;width:480px;margin-left:-240px;top:40px;bottom:40px;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.08)}
+  #admin{left:50%;right:auto;width:760px;margin-left:-380px}
+}
 </style>
 </head>
 <body>
@@ -748,7 +804,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-17'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-18'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -967,7 +1023,7 @@ const mdhm = v => { const d = parseYmd(v.date); return `${d.getMonth()+1}/${d.ge
 const todayCheck = () => { const t = ymd(new Date()); return leads.filter(l => { const v = vis(l); return v && v.date === t && !DONE.includes(l.status); }); };
 
 /* ───── 고객 목록 ───── */
-function renderAll(){ renderHead(); renderChips(); renderList(); renderCal(); renderStats(); if (loadedAt) saveCache(); }
+function renderAll(){ renderHead(); renderChips(); renderList(); renderCal(); renderStats(); markCur(); if (loadedAt) saveCache(); }
 function renderHead(){
   const now = new Date(); $('today').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${WD[now.getDay()]}요일`;
   const d14 = Date.now() - 14*86400000, today = ymd(now), mon = now.getFullYear()+'-'+pad(now.getMonth()+1);
@@ -1038,7 +1094,9 @@ function openSheet(key){
   else { lr.className = 'learn off'; lr.textContent = `${l.src} 유입 고객이라 결과는 기록용으로 쌓여요`; }
   showMain(); renderOpts();
   $('dim').classList.add('on'); $('sheet').classList.add('on');
+  markCur();
 }
+function markCur(){ const on = $('sheet').classList.contains('on') && $('sheetLead').style.display !== 'none'; document.querySelectorAll('.lead,.rsv').forEach(e => e.classList.toggle('cur', on && (e.getAttribute('onclick') || '').indexOf(`'${curKey}'`) >= 0)); }
 // 고객 정보 한 번에 복사 → 카톡 등에 붙여 넣어 다른 사람에게 전달
 async function copyLead(){
   const l = byKey(curKey); if (!l) return;
@@ -1061,7 +1119,7 @@ function renderOpts(){
   $('opts').innerHTML = l.canEdit ? ['통화완료','방문예약','방문','계약','허수'].map(k => `<button class="opt press ${l.status===k?'sel':''} ${k==='허수'?'wide':''}" onclick="pick('${k}')"><span class="dot" style="background:${ST[k].color}"></span>${k}</button>`).join('')
     : `<div class="learn off" style="grid-column:span 2">이 시트에는 상태를 저장할 칸이 없어요. 담당자에게 문의해 주세요.</div>`;
 }
-function closeSheet(){ $('dim').classList.remove('on'); $('sheet').classList.remove('on'); }
+function closeSheet(){ $('dim').classList.remove('on'); $('sheet').classList.remove('on'); markCur(); }
 function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); }
 function showNameEdit(){
   const l = byKey(curKey); if (!l) return;
