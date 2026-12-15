@@ -525,7 +525,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="acts">
         <button class="icon-btn" id="callBtn" aria-label="전화 고객 추가" onclick="callForm()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2v6M15 5h6"/><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></button>
         <button class="icon-btn bell" id="bellBtn" aria-label="알림 설정" onclick="openPush()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></button>
-        <button class="icon-btn" aria-label="새로고침" onclick="load(true)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+        <button class="icon-btn" aria-label="새로고침" onclick="refreshAll()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
       </div>
     </div>
     <div class="scroll" id="homeScroll">
@@ -701,6 +701,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 
 <script>
+const APP_VER = '20261215-1'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -829,6 +830,20 @@ function applyLeads(j, fromCache){
   renderAll(); drawPushUI();
   $('testBar').style.display = user && user.test ? '' : 'none';
   if (!fromCache) { saveCache(j.site); openFromLink(); takeShared(); }
+}
+/* 새로고침: 고객 목록 + 앱 새 버전 확인 */
+async function refreshAll(){ load(true); checkUpdate(); }
+async function checkUpdate(){
+  try {
+    const r = await fetch('./?u=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const m = (await r.text()).match(/APP_VER = '([^']+)'/);
+    if (!m || m[1] === APP_VER) return;
+    toast('새 버전이 있어 업데이트할게요');
+    await Promise.all(['./', './index.html', './manifest.webmanifest'].map(u => fetch(u, { cache: 'reload' }).catch(() => {})));
+    try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch(e) {}
+    setTimeout(() => location.reload(), 700);
+  } catch(e) {}
 }
 function syncing(on){ const b = document.querySelector('#home .acts .icon-btn[aria-label="새로고침"]'); if (b) b.classList.toggle('spinning', on); }
 async function load(force, quiet){
