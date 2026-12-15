@@ -284,6 +284,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .memobtn.has::after{content:'';position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--blue-soft)}
 .memoview{margin-top:12px;background:#FFF9E6;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.5;color:var(--t1);white-space:pre-wrap;word-break:break-all;cursor:pointer;max-height:140px;overflow:hidden}
 .memoview small{display:block;font-size:12px;font-weight:600;color:#B7860B;margin-bottom:4px}
+.stars{display:flex;gap:6px;margin-bottom:4px}
+.stars button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#E5E8EB;border-radius:12px}
+.stars button.on{color:#FFC21A}
+.stars + .ffhint{margin:2px 2px 0}
+.memoview .st{display:inline-flex;gap:1px;vertical-align:-2px;margin-left:4px}
+.memoview .st i{color:#E5E8EB;display:flex}.memoview .st i.on{color:#FFC21A}
+.sti{display:inline-flex;align-items:center;gap:1px;margin-left:5px;font-size:12px;font-weight:800;color:#E0A800;vertical-align:1px}
+.sti svg{color:#FFC21A}
 .memoedit{display:none}
 .memoedit.on{display:block}
 .memoedit h4{font-size:15px;font-weight:600;color:var(--t2);margin:18px 0 10px}
@@ -496,9 +504,9 @@ body.hub #vsites .top .acts{margin-left:auto}
 body.viewer #home .top{justify-content:flex-start;gap:2px}
 body.viewer #home .top .acts{margin-left:auto}
 body.viewer #home .site{max-width:60vw}
-body.viewer #callBtn,body.viewer #bellBtn,body.viewer #pushCard,body.viewer .penbtn,body.viewer #shMemoBtn,body.viewer #stats .ucard,body.viewer #tutBtn{display:none !important}
-body.viewer #shMemo,body.viewer #shName{pointer-events:none}
-body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
+body.ro #callBtn,body.viewer #bellBtn,body.viewer #pushCard,body.ro .penbtn,body.ro #shMemoBtn,body.ro #stats .ucard,body.viewer #tutBtn{display:none !important}
+body.ro #shMemo,body.ro #shName{pointer-events:none}
+body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .vacc{margin:4px 16px 12px;background:#fff;border-radius:20px;padding:16px 18px 6px}
 .vacc h3{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .vacc h3 em{font-style:normal;font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:3px 8px;border-radius:7px}
@@ -864,6 +872,9 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
         <button class="back" onclick="showMain()">이전으로</button>
       </div>
       <div class="memoedit" id="memoEdit">
+        <h4>고객 감도</h4>
+        <div class="stars" id="starEdit"></div>
+        <p class="ffhint" id="starHint">별을 누르면 바로 저장돼요 (5개 만점)</p>
         <h4>이 고객 메모</h4>
         <textarea id="memoText" maxlength="1000" placeholder="예) 30평대 희망, 주말 통화 선호, 배우자와 함께 방문 예정" oninput="$('memoCnt').textContent=this.value.length+' / 1000'"></textarea>
         <div class="cnt" id="memoCnt">0 / 1000</div>
@@ -907,7 +918,7 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261216-34'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261216-35'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -937,8 +948,11 @@ function userNames(){ return user && user.names && user.names.length ? user.name
 function isSub(){ return !!(user && user.sub); }
 function isViewer(){ return !!(user && user.viewer); }
 function isHub(){ return !!(user && user.admin && !user.viewer && !user.sub); }
-function roleUI(){ $('adminBtn').style.display = user && user.admin && !isHub() ? '' : 'none'; document.body.classList.toggle('viewer', isViewer()); document.body.classList.toggle('hub', isHub()); }
-function roBlock(){ if (isViewer()) { toast('관리자 보기 계정은 읽기만 할 수 있어요'); return true; } return false; }
+// 읽기 전용: 관리자 보기 계정 전체, 또는 대표 관리자가 직접 연결되지 않은 현장(광고주 현장)을 볼 때
+function isRO(code){ const c = code || site; return isViewer() || !!(user && user.editSites && user.editSites.indexOf(c) < 0); }
+const roMsg = () => isViewer() ? '관리자 보기 계정은 읽기만 할 수 있어요' : '관리자는 이 현장 고객 정보를 볼 수만 있어요';
+function roleUI(){ $('adminBtn').style.display = user && user.admin && !isHub() ? '' : 'none'; document.body.classList.toggle('viewer', isViewer()); document.body.classList.toggle('hub', isHub()); document.body.classList.toggle('ro', isRO()); }
+function roBlock(){ if (isRO()) { toast(roMsg()); return true; } return false; }
 function curActor(){ return isSub() ? user.sub : (userNames()[0] || ''); }
 async function api(action, data){
   const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token, actor: user ? curActor() : ''}, data||{})) });
@@ -1044,6 +1058,7 @@ function saveCache(siteInfo){ try { if (site && leads.length) localStorage.setIt
 function readCache(){ try { const c = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); return c && c.leads ? c : null; } catch(e) { return null; } }
 function clearCaches(){ try { Object.keys(localStorage).filter(k => k.indexOf('dbc_cache_') === 0 || k === 'dbc_user').forEach(k => localStorage.removeItem(k)); } catch(e) {} }
 function applyLeads(j, fromCache){
+  if (j && j.site && j.site.code === site) roleUI();
   if (!fromCache && j.names && user) { user.names = j.names; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {} }
   leads = j.leads.map(l => Object.assign(l, { t: l.time ? new Date(l.time) : null }));
   $('siteName').innerHTML = esc(j.site.name) + (user && user.sites.length > 1 ? ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' : '');
@@ -1163,7 +1178,7 @@ async function load(force, quiet){
 }
 // 현장 바꾸기: 이전 현장 화면을 먼저 비우고(또는 그 현장의 보관본을 바로 보여 주고) 새로 받아옴
 function enterSite(code){
-  site = code; store.set('dbc_site', code); filter = 'all'; shown = 120; curKey = null;
+  site = code; store.set('dbc_site', code); roleUI(); filter = 'all'; shown = 120; curKey = null;
   closeSheet(); $('q').value = '';
   const c = readCache();
   if (c) { applyLeads(c, true); load(true, true); return; }
@@ -1215,7 +1230,7 @@ function leadRow(l, i){
   else if (l.t) sub += ` · ${hm(l.t)}`;
   return `<div class="lead" onclick="openSheet('${esc(l.key)}')" role="button">
     <div class="av" style="background:${AV[i%5]};color:${AVT[i%5]}">${esc((l.name||'?')[0])}</div>
-    <div class="info"><div class="nm">${esc(l.name)}${l.dupKeys?`<span class="dupb">중복 ${l.dupKeys.length + 1}회</span>`:''}${l.memo?'<span class="mi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></span>':''}${isNew?'<span class="new"></span>':''}</div><div class="sub">${sub}</div></div>
+    <div class="info"><div class="nm">${esc(l.name)}${l.star?`<span class="sti">${STAR_SVG(12)}${l.star}</span>`:''}${l.dupKeys?`<span class="dupb">중복 ${l.dupKeys.length + 1}회</span>`:''}${l.memo?'<span class="mi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></span>':''}${isNew?'<span class="new"></span>':''}</div><div class="sub">${sub}</div></div>
     <span class="tag ${ST[l.status||''].cls}">${ST[l.status||''].label}</span>
     <a class="call press" aria-label="전화" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a>
   </div>`;
@@ -1277,7 +1292,7 @@ async function copyLead(){
 }
 function renderOpts(){
   const l = byKey(curKey);
-  if (isViewer()) { $('opts').innerHTML = '<div class="ronly">관리자 보기 전용이라 상담 결과는 바꿀 수 없어요</div>'; return; }
+  if (isRO()) { $('opts').innerHTML = `<div class="ronly">${isViewer() ? '관리자 보기 전용이라' : '관리자 계정은 보기만 할 수 있어서'} 상담 결과는 바꿀 수 없어요</div>`; return; }
   $('opts').innerHTML = l.canEdit ? ['통화완료','방문예약','방문','계약','허수'].map(k => `<button class="opt press ${l.status===k?'sel':''} ${k==='허수'?'wide':''}" onclick="pick('${k}')"><span class="dot" style="background:${ST[k].color}"></span>${k}</button>`).join('')
     : `<div class="learn off" style="grid-column:span 2">이 시트에는 상태를 저장할 칸이 없어요. 담당자에게 문의해 주세요.</div>`;
 }
@@ -1311,16 +1326,37 @@ async function saveName(){ if (roBlock()) return;
     if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('이름을 저장하지 못했어요: ' + (e.message || '연결 오류'));
   }
 }
+const STAR_SVG = sz => '<svg width="SZ" height="SZ" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" fill="currentColor"/></svg>'.replace(/SZ/g, sz);
+function starRow(n, sz){ let h = ''; for (let i = 1; i <= 5; i++) h += `<i class="${i <= n ? 'on' : ''}">${STAR_SVG(sz)}</i>`; return `<span class="st">${h}</span>`; }
 function drawMemo(l){
-  $('shMemoBtn').classList.toggle('has', !!l.memo);
+  $('shMemoBtn').classList.toggle('has', !!(l.memo || l.star));
   const v = $('shMemo');
-  if (l.memo) { v.style.display = ''; v.innerHTML = '<small>메모</small>' + esc(l.memo); } else v.style.display = 'none';
+  if (l.memo || l.star) { v.style.display = ''; v.innerHTML = `<small>${l.memo ? '메모' : '감도'}${l.star ? (l.memo ? ' · 감도' : '') + starRow(l.star, 13) : ''}</small>` + (l.memo ? esc(l.memo) : ''); } else v.style.display = 'none';
+}
+function drawStarEdit(n){
+  let h = ''; for (let i = 1; i <= 5; i++) h += `<button class="press ${i <= n ? 'on' : ''}" aria-label="감도 ${i}점" onclick="setStar(${i})">${STAR_SVG(32)}</button>`;
+  $('starEdit').innerHTML = h;
+  $('starHint').textContent = n ? `감도 ${n}점 · 같은 별을 한 번 더 누르면 지워져요` : '별을 누르면 바로 저장돼요 (5개 만점)';
+}
+async function setStar(n){ if (roBlock()) return;
+  const l = byKey(curKey); if (!l) return;
+  const prev = l.star || 0, nv = prev === n ? 0 : n;
+  if (nv) l.star = nv; else delete l.star;
+  drawStarEdit(nv); drawMemo(l); renderList();
+  try {
+    const j = await api('setStar', {site, key: l.key, star: nv});
+    if (!j.ok) throw new Error(j.error);
+    toast(nv ? `${l.name}님 감도 ${nv}점으로 저장했어요` : `${l.name}님 감도를 지웠어요`);
+  } catch(e) {
+    if (prev) l.star = prev; else delete l.star; if (curKey === l.key) drawStarEdit(prev); drawMemo(l); renderList();
+    if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('감도를 저장하지 못했어요: ' + (e.message || '연결 오류'));
+  }
 }
 function showMemo(){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
   $('main').style.display = 'none'; $('pick').classList.remove('on'); $('nameEdit').classList.remove('on'); $('memoEdit').classList.add('on');
   $('memoText').value = l.memo || ''; $('memoCnt').textContent = (l.memo || '').length + ' / 1000';
-  setTimeout(() => $('memoText').focus(), 300);
+  drawStarEdit(l.star || 0);
 }
 async function saveMemo(force){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
@@ -2025,7 +2061,7 @@ function showVSites(noLoad){
   const badge = x => { const v = c[x.code]; if (!v) return ''; if (v.err) return '<div class="bdg"><span style="font-size:12px;color:var(--t3)">확인 필요</span></div>';
     return (v.inN || v.callN) ? `<div class="bdg">${v.inN ? `<em class="r">${v.inN}</em>` : ''}${v.callN ? `<em class="g">${v.callN}</em>` : ''}</div>` : ''; };
   const order = hub && hubCnt ? ss.slice().sort((a, b) => ((c[b.code] || {}).inN || 0) + ((c[b.code] || {}).callN || 0) - ((c[a.code] || {}).inN || 0) - ((c[a.code] || {}).callN || 0)) : ss;
-  $('vList').innerHTML = order.length ? order.map(x => `<div class="vsite press" onclick="openVSite('${esc(x.code)}')"><i>${esc((x.name || '?')[0])}</i><div><b>${esc(x.name)}</b><span>${hub ? '고객 · 달력 · 현황' : '고객 · 달력 · 현황 · 계정 정보'}</span></div>${hub ? badge(x) : ''}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`).join('')
+  $('vList').innerHTML = order.length ? order.map(x => `<div class="vsite press" onclick="openVSite('${esc(x.code)}')"><i>${esc((x.name || '?')[0])}</i><div><b>${esc(x.name)}</b><span>${hub ? '고객 · 달력 · 현황' + (isRO(x.code) ? ' · 보기 전용' : '') : '고객 · 달력 · 현황 · 계정 정보'}</span></div>${hub ? badge(x) : ''}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`).join('')
     : '<p class="vhint">연결된 현장이 없어요</p>';
   if (hub && !noLoad && (!hubCnt || Date.now() - hubAt > 60000)) loadHub();
 }
