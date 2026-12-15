@@ -804,7 +804,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-18'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-19'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1101,12 +1101,10 @@ function markCur(){ const on = $('sheet').classList.contains('on') && $('sheetLe
 async function copyLead(){
   const l = byKey(curKey); if (!l) return;
   const v = vis(l), sn = (user && user.sites || []).find(x => x.code === site);
-  const L = ['[고객 정보]' + (sn ? ' ' + sn.name : ''), '이름: ' + l.name, '연락처: ' + l.phone, '유입: ' + l.src + (l.medium ? ' · ' + l.medium : '')];
+  const L = ['[고객 정보]' + (sn ? ' ' + sn.name : ''), '이름: ' + l.name, '연락처: ' + l.phone];
   if (l.type) L.push('문의: ' + l.type);
   if (l.t) L.push(`접수: ${l.t.getMonth()+1}월 ${l.t.getDate()}일 ${hm(l.t)}`);
-  if (v) { const d = parseYmd(v.date); L.push(`${isReq(l) ? '방문 신청(고객)' : '방문 예정'}: ${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${v.time || ''}`.trim()); }
-  L.push('상담 결과: ' + (l.status || '미처리'));
-  if (l.memo) L.push('메모: ' + l.memo);
+  if (v) { const d = parseYmd(v.date); L.push(`방문예약일: ${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${v.time || ''}`.trim()); }
   const t = L.join('\n');
   let ok = false;
   try { await navigator.clipboard.writeText(t); ok = true; } catch(e) {
