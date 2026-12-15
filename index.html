@@ -408,6 +408,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tut-list li .ic{flex:none;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .tut-cta{padding:16px 24px calc(28px + env(safe-area-inset-bottom));flex:none}
 .tut-again{font-size:14px;color:var(--t3);font-weight:600;padding:8px}
+.lead .sub b.req{font-weight:600;color:#7C5CFA}
+.tag.s-req{background:#F0EDFF;color:#7C5CFA}
+.pushcard.vcheck i{background:#FFF3E0;color:#E28800}
+.pushcard.vcheck b em{font-style:normal;color:#E28800;margin-left:4px}
 </style>
 </head>
 <body>
@@ -535,6 +539,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></i><div><b>새 고객 알림 받기</b><span id="pushCardSub">디비가 들어오면 바로 알려 드려요</span></div>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
       </div>
+      <div class="pushcard vcheck" id="visitCheck" style="display:none" onclick="selDate=ymd(new Date());calY=null;go('cal')">
+        <i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 15.5l2 2 4-4"/></svg></i><div><b>오늘 방문 확인 <em id="visitCheckN"></em></b><span id="visitCheckSub"></span></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
       <div class="summary">
         <div><span>오늘 신규</span><strong id="sumNew">0</strong></div>
         <div><span>예정된 방문</span><strong id="sumResv">0</strong></div>
@@ -635,7 +643,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <div><span>유입</span><b id="shSrc"></b></div>
         <div><span>문의</span><b id="shType"></b></div>
         <div><span>접수</span><b id="shTime"></b></div>
-        <div id="shVisitRow"><span>방문 예정</span><b id="shVisit"></b></div>
+        <div id="shVisitRow"><span id="shVisitLb">방문 예정</span><b id="shVisit"></b></div>
       </div>
       <div id="main">
         <div class="memoview" id="shMemo" onclick="showMemo()" style="display:none"></div>
@@ -834,6 +842,13 @@ async function load(force, quiet){
   finally { busy(false); syncing(false); }
 }
 function byKey(k){ return leads.find(l => l.key === k); }
+// 상담사가 잡은 방문예약이 없고, 고객이 폼에서 날짜를 골라 들어온 경우 = 방문 신청
+const DONE = ['방문', '계약', '허수'];
+const isReq = l => !l.visit && l.req && l.req.date && !DONE.includes(l.status);
+const vis = l => l.visit || (isReq(l) ? l.req : null);
+const mdhm = v => { const d = parseYmd(v.date); return `${d.getMonth()+1}/${d.getDate()}${v.time ? ' ' + v.time : ''}`; };
+// 오늘 방문 일정인데 아직 방문·계약·허수가 아닌 고객
+const todayCheck = () => { const t = ymd(new Date()); return leads.filter(l => { const v = vis(l); return v && v.date === t && !DONE.includes(l.status); }); };
 
 /* ───── 고객 목록 ───── */
 function renderAll(){ renderHead(); renderChips(); renderList(); renderCal(); renderStats(); if (loadedAt) saveCache(); }
@@ -842,7 +857,11 @@ function renderHead(){
   const d14 = Date.now() - 14*86400000, today = ymd(now), mon = now.getFullYear()+'-'+pad(now.getMonth()+1);
   $('todoCount').textContent = leads.filter(l => !l.status && l.t && l.t.getTime() >= d14).length + '명';
   $('sumNew').textContent = leads.filter(l => l.t && ymd(l.t) === today).length;
-  $('sumResv').textContent = leads.filter(l => l.status === '방문예약' && l.visit && l.visit.date >= today).length;
+  $('sumResv').textContent = leads.filter(l => { const v = vis(l); return v && v.date >= today && !DONE.includes(l.status); }).length;
+  const tc = todayCheck();
+  $('visitCheck').style.display = tc.length ? '' : 'none';
+  if (tc.length) $('visitCheckSub').textContent = tc.slice(0, 3).map(l => l.name + ((vis(l).time) ? ' ' + vis(l).time : '')).join(' · ') + (tc.length > 3 ? ` 외 ${tc.length - 3}명` : '');
+  $('visitCheckN').textContent = tc.length + '명';
   $('sumDeal').textContent = leads.filter(l => l.status === '계약' && l.t && ymd(l.t).slice(0,7) === mon).length;
 }
 function renderChips(){
@@ -859,6 +878,7 @@ function leadRow(l, i){
   const isNew = !l.status && l.t && ymd(l.t) === ymd(new Date());
   let sub = srcHtml(l) + esc(l.type || '');
   if (l.status === '방문예약' && l.visit) { const d = parseYmd(l.visit.date); sub += ` · ${d.getMonth()+1}/${d.getDate()} ${esc(l.visit.time)} 방문`; }
+  else if (isReq(l)) sub += ` · <b class="req">방문 신청 ${esc(mdhm(l.req))}</b>`;
   else if (l.t) sub += ` · ${hm(l.t)}`;
   return `<div class="lead" onclick="openSheet('${esc(l.key)}')" role="button">
     <div class="av" style="background:${AV[i%5]};color:${AVT[i%5]}">${esc((l.name||'?')[0])}</div>
@@ -888,8 +908,10 @@ function openSheet(key){
   $('shSrc').textContent = l.src + (l.medium ? ' · ' + l.medium : '');
   $('shType').textContent = l.type || '-';
   $('shTime').textContent = l.t ? `${dayLabel(l.t)} ${hm(l.t)}` : '-';
-  $('shVisitRow').style.display = l.visit ? '' : 'none';
-  if (l.visit) { const d = parseYmd(l.visit.date); $('shVisit').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${l.visit.time}`; }
+  const v = vis(l);
+  $('shVisitRow').style.display = v ? '' : 'none';
+  $('shVisitLb').textContent = isReq(l) ? '방문 신청(고객)' : '방문 예정';
+  if (v) { const d = parseYmd(v.date); $('shVisit').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${v.time || ''}`; }
   $('shCall').href = 'tel:' + l.phone.replace(/\D/g,'');
   drawMemo(l);
   const lr = $('learn');
@@ -962,8 +984,9 @@ async function saveMemo(){
 }
 function showPick(){
   const l = byKey(curKey), t0 = new Date();
-  pickD = l.visit ? l.visit.date : ymd(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()+1));
-  pickT = l.visit ? l.visit.time : '14:00';
+  const v0 = l.visit || (l.req && l.req.date ? l.req : null);
+  pickD = v0 ? v0.date : ymd(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()+1));
+  pickT = v0 && v0.time ? v0.time : '14:00';
   $('resvCancel').style.display = l.status === '방문예약' ? '' : 'none';
   $('main').style.display = 'none'; $('pick').classList.add('on'); drawPick();
 }
@@ -1508,7 +1531,7 @@ function renderCal(){
   $('calTitle').textContent = `${calY}년 ${calM+1}월`;
   const first = new Date(calY, calM, 1), last = new Date(calY, calM+1, 0).getDate(), lead0 = first.getDay();
   const byDate = {}, inDate = {};
-  leads.forEach(l => { if (l.visit && l.status !== '허수') (byDate[l.visit.date] = byDate[l.visit.date] || []).push(l); });
+  leads.forEach(l => { const v = l.visit && l.status !== '허수' ? l.visit : (isReq(l) ? l.req : null); if (v) (byDate[v.date] = byDate[v.date] || []).push(l); });
   leads.forEach(l => { if (l.t) (inDate[ymd(l.t)] = inDate[ymd(l.t)] || []).push(l); });
   const cells = [];
   for (let i = 0; i < lead0; i++) cells.push('<div class="day dim"><b></b></div>');
@@ -1517,10 +1540,10 @@ function renderCal(){
     cells.push(`<div class="day ${wd===0?'sun':''} ${key===ymd(now)?'today':''} ${key===selDate?'sel':''}" onclick="selDate='${key}';renderCal()" role="button"><b>${d}</b>${n||m?`<div class="cnts">${n?`<span class="cnt">${n}</span>`:''}${m?`<span class="cnt2">${m}</span>`:''}</div>`:''}</div>`);
   }
   $('days').innerHTML = cells.join('');
-  const sd = parseYmd(selDate), arr = (byDate[selDate]||[]).slice().sort((a,b) => a.visit.time.localeCompare(b.visit.time));
+  const sd = parseYmd(selDate), arr = (byDate[selDate]||[]).slice().sort((a,b) => (vis(a)||{time:''}).time.localeCompare((vis(b)||{time:''}).time));
   $('selTitle').textContent = `${sd.getMonth()+1}월 ${sd.getDate()}일 ${WD[sd.getDay()]}요일`;
   $('selCount').textContent = arr.length ? `방문 ${arr.length}명` : '';
-  $('selList').innerHTML = arr.length ? arr.map(l => `<div class="rsv lead" onclick="openSheet('${esc(l.key)}')" role="button"><div class="tm">${esc(l.visit.time)}</div><div class="info"><div class="nm">${esc(l.name)} <span class="tag ${ST[l.status||''].cls}" style="margin-left:4px">${ST[l.status||''].label}</span></div><div class="sub">${esc(l.src)} · ${esc(l.type||'')} · ${esc(l.phone)}</div></div><a class="call press" aria-label="전화" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a></div>`).join('')
+  $('selList').innerHTML = arr.length ? arr.map(l => `<div class="rsv lead" onclick="openSheet('${esc(l.key)}')" role="button"><div class="tm">${esc((vis(l)||{}).time||'-')}</div><div class="info"><div class="nm">${esc(l.name)} ${isReq(l) ? '<span class="tag s-req" style="margin-left:4px">방문 신청</span>' : `<span class="tag ${ST[l.status||''].cls}" style="margin-left:4px">${ST[l.status||''].label}</span>`}</div><div class="sub">${esc(l.src)} · ${esc(l.type||'')} · ${esc(l.phone)}</div></div><a class="call press" aria-label="전화" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a></div>`).join('')
     : '<div class="empty">예약된 방문이 없어요</div>';
   const ins = (inDate[selDate]||[]).slice().sort((a,b) => b.t - a.t);
   $('selInCount').textContent = ins.length ? `${ins.length}명` : '';
