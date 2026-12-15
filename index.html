@@ -865,7 +865,7 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261215-31'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-32'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1098,9 +1098,11 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
 function syncing(on){ const b = document.querySelector('#home .acts .icon-btn[aria-label="새로고침"]'); if (b) b.classList.toggle('spinning', on); }
 async function load(force, quiet){
   if (!token || !site) return;
+  const reqSite = site; // 응답이 오기 전에 다른 현장으로 옮겼으면 그 응답은 버림
   if (quiet) syncing(true); else busy(true);
   try {
-    const j = await api('boot', {site});
+    const j = await api('boot', {site: reqSite});
+    if (site !== reqSite) return;
     if (!j.ok) { toast(j.error); return; }
     if (j.mustChange) { showPwChange(); return; }
     if (j.user) {
@@ -1110,8 +1112,21 @@ async function load(force, quiet){
     if (!j.site) { afterLogin(); return; }
     if (j.site.code !== site) { site = j.site.code; store.set('dbc_site', site); }
     applyLeads(j);
-  } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('불러오지 못했어요. 새로고침을 눌러 주세요'); }
-  finally { busy(false); syncing(false); }
+  } catch(e){ if (site === reqSite && !['AUTH','CHANGE_PW'].includes(e.message)) toast('불러오지 못했어요. 새로고침을 눌러 주세요'); }
+  finally { if (site === reqSite) { busy(false); syncing(false); } }
+}
+// 현장 바꾸기: 이전 현장 화면을 먼저 비우고(또는 그 현장의 보관본을 바로 보여 주고) 새로 받아옴
+function enterSite(code){
+  site = code; store.set('dbc_site', code); filter = 'all'; shown = 120; curKey = null;
+  closeSheet(); $('q').value = '';
+  const c = readCache();
+  if (c) { applyLeads(c, true); load(true, true); return; }
+  leads = []; loadedAt = 0;
+  const s = ((user && user.sites) || []).find(x => x.code === code);
+  $('siteName').textContent = s ? s.name : '';
+  renderAll();
+  $('list').innerHTML = '<div class="group empty">고객 목록을 불러오는 중이에요</div>';
+  load(true);
 }
 function byKey(k){ return leads.find(l => l.key === k) || leads.find(l => l.dupKeys && l.dupKeys.indexOf(k) >= 0); }
 // 상담사가 잡은 방문예약이 없고, 고객이 폼에서 날짜를 골라 들어온 경우 = 방문 신청
@@ -1925,9 +1940,7 @@ function showVSites(){
     : '<p class="vhint">연결된 현장이 없어요</p>';
 }
 function openVSite(code){
-  if (code !== site) { leads = []; $('list').innerHTML = ''; }
-  site = code; store.set('dbc_site', code); filter = 'all';
-  $('vAcc').innerHTML = ''; go('home'); load(true); loadVAcc();
+  go('home'); enterSite(code); loadVAcc();
 }
 const fmtWhen = iso => { if (!iso) return ''; const d = new Date(iso); return `${d.getMonth()+1}월 ${d.getDate()}일 ${hm(d)}`; };
 async function loadVAcc(){
@@ -1947,7 +1960,7 @@ async function loadVAcc(){
     </div>`).join('') : '<p class="empty">이 현장에 연결된 계정이 없어요</p>');
   } catch(e) { if (code === site) box.innerHTML = '<h3>계정 정보</h3><p class="empty">불러오지 못했어요</p>'; }
 }
-function switchSite(code){ site = code; store.set('dbc_site', code); closeSheet(); filter = 'all'; load(true); }
+function switchSite(code){ enterSite(code); }
 
 /* ───── 달력 ───── */
 function moveMonth(n){ calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCal(); }
