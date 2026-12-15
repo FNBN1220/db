@@ -724,7 +724,7 @@ html,body{overscroll-behavior-y:contain}
       <div class="umanage" id="uManage">
         <h3>파트너 추가</h3>
         <div class="uadd"><input id="uNew" type="text" maxlength="20" placeholder="파트너 이름"><button class="press" onclick="addUserName()">추가</button></div>
-        <p class="uhint">처음 등록한 분이 메인, 추가한 분은 서브예요. 서브는 메인만 제외할 수 있고, 제외하면 그분 폰에서 로그아웃돼요.</p>
+        <p class="uhint">대행사에서 아이디를 받으신 분이 메인, 추가한 분은 서브예요.<br>서브는 메인만 제외할 수 있고, 제외하면 그분 폰에서 로그아웃돼요.</p>
       </div>
     </div>
     <div id="sheetSites" style="display:none">
@@ -744,7 +744,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-10'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-11'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
