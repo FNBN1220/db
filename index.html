@@ -440,7 +440,6 @@ html,body{overscroll-behavior-y:contain}
 .ptr{position:absolute;left:50%;top:50%;z-index:30;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;color:var(--blue);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .15s}
 .ptr.on{opacity:1}
 .ptr::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--blue-soft);border-top-color:var(--blue)}
-.ptr.go::before{animation:ptrspin .8s linear infinite}
 .ptr svg{transform-origin:50% 50%}
 .ptr.go svg{animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
@@ -749,7 +748,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-15'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-16'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -906,7 +905,7 @@ async function checkUpdate(manual){
   } catch(e) { if (manual) toast('버전을 확인하지 못했어요'); }
 }
 const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$2') + '-' + APP_VER.split('-')[1];
-/* 맨 위에서 아래로 당기면 새로고침 (고객·달력·현황 어디서든, 보던 화면 그대로) */
+/* 맨 위에서 아래로 당기면 신규 고객(DB) 최신화 (고객·달력·현황 어디서든, 보던 화면 그대로) */
 (function(){
   let y0 = null, dy = 0, sc = null, busyPull = false;
   const scrollOf = () => { const sc = document.querySelector('.screen.on .scroll'); return sc && ['home','cal','stats'].includes(document.querySelector('.screen.on').id) ? sc : null; };
@@ -930,7 +929,12 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     if (!go) { $('ptr').classList.remove('on'); return; }
     busyPull = true; $('ptr').querySelector('svg').style.transform = ''; $('ptr').classList.add('go'); $('ptr').style.transform = 'scale(1)';
     const t0 = Date.now();
-    try { await load(true, true); checkUpdate(); await new Promise(r => setTimeout(r, Math.max(0, 900 - (Date.now() - t0)))); } finally {
+    const had = new Set(leads.map(l => l.key));
+    try {
+      await load(true, true); await new Promise(r => setTimeout(r, Math.max(0, 900 - (Date.now() - t0))));
+      const n = leads.filter(l => !had.has(l.key)).length;
+      toast(n ? `새 고객 ${n}명이 들어왔어요` : '새로 들어온 고객은 없어요');
+    } finally {
       busyPull = false; $('ptr').classList.remove('go', 'on'); $('ptr').style.transform = '';
     }
   }, {passive:true});
