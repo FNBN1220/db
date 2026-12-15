@@ -193,7 +193,7 @@ button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit
 .day{height:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;gap:3px;position:relative}
 .day b{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
 .day.sun b{color:var(--red)}
-.day.dim b{color:var(--line)}
+.day.blank b{color:var(--line)}
 .day.today b{box-shadow:inset 0 0 0 2px var(--blue);color:var(--blue)}
 .day.sel b{background:var(--blue);color:#fff;box-shadow:none}
 .day{height:58px}
@@ -472,13 +472,22 @@ html,body{overscroll-behavior-y:contain}
   .summary{padding:24px 8px}
   .summary strong{font-size:26px}
   /* 달력: 왼쪽 큰 달력 + 오른쪽 그날 목록 */
-  #cal .scroll{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-content:start;column-gap:0;max-width:1280px}
-  #cal .cal{grid-row:span 2;align-self:start}
-  #cal .group{margin-top:8px !important}
-  #cal .group + .group{margin-top:12px !important}
-  #cal .day{height:84px}
-  #cal .day b{width:36px;height:36px;font-size:16px}
-  #cal .cnt,#cal .cnt2{font-size:11px;line-height:17px}
+  #cal .scroll{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);grid-template-rows:auto 1fr;align-content:start;column-gap:0;max-width:1280px}
+  #cal .cal{grid-row:1/span 2;display:flex;flex-direction:column;align-self:stretch;margin-bottom:12px;padding:20px 20px 16px}
+  #cal .group{margin-top:8px !important;margin-bottom:12px}
+  #cal .group + .group{margin-top:0 !important;align-self:stretch}
+  /* 칸이 있는 달력 */
+  #cal .wk span{padding-bottom:10px;font-size:13px}
+  #cal .days{flex:1;grid-auto-rows:minmax(92px,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:12px;overflow:hidden}
+  #cal .day{height:auto;border-right:1px solid var(--line);border-bottom:1px solid var(--line);align-items:flex-start;justify-content:space-between;padding:8px 8px 8px 10px;gap:0}
+  #cal .day:hover{background:#F9FAFB}
+  #cal .day.blank{background:#FAFBFC;cursor:default}
+  #cal .day b{width:auto;height:auto;min-width:32px;padding:3px 7px;border-radius:9px;font-size:20px;font-weight:800;justify-content:flex-start}
+  #cal .day.today b{box-shadow:none;background:var(--blue-soft);color:var(--blue);justify-content:center}
+  #cal .day.sel{background:#F3F8FF}
+  #cal .day.sel b{background:var(--blue);color:#fff;justify-content:center}
+  #cal .cnts{position:static;gap:4px}
+  #cal .cnt,#cal .cnt2{font-size:12px;line-height:19px;padding:0 7px}
   /* 현황: 2단 */
   #stats .scroll{display:grid;grid-template-columns:1fr 1fr;align-content:start;max-width:1280px}
   #stats .ucard,#stats .seg,#stats .note{grid-column:1/-1}
@@ -804,7 +813,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-22'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-23'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1857,11 +1866,12 @@ function renderCal(){
   leads.forEach(l => { const v = l.visit && l.status !== '허수' ? l.visit : (isReq(l) ? l.req : null); if (v) (byDate[v.date] = byDate[v.date] || []).push(l); });
   leads.forEach(l => { if (l.t) (inDate[ymd(l.t)] = inDate[ymd(l.t)] || []).push(l); });
   const cells = [];
-  for (let i = 0; i < lead0; i++) cells.push('<div class="day dim"><b></b></div>');
+  for (let i = 0; i < lead0; i++) cells.push('<div class="day blank"><b></b></div>');
   for (let d = 1; d <= last; d++) {
     const key = `${calY}-${pad(calM+1)}-${pad(d)}`, n = (byDate[key]||[]).length, m = (inDate[key]||[]).length, wd = (lead0 + d - 1) % 7;
     cells.push(`<div class="day ${wd===0?'sun':''} ${key===ymd(now)?'today':''} ${key===selDate?'sel':''}" onclick="selDate='${key}';renderCal()" role="button"><b>${d}</b>${n||m?`<div class="cnts">${n?`<span class="cnt">${n}</span>`:''}${m?`<span class="cnt2">${m}</span>`:''}</div>`:''}</div>`);
   }
+  while (cells.length % 7) cells.push('<div class="day blank"><b></b></div>');
   $('days').innerHTML = cells.join('');
   const sd = parseYmd(selDate), arr = (byDate[selDate]||[]).slice().sort((a,b) => (vis(a)||{time:''}).time.localeCompare((vis(b)||{time:''}).time));
   $('selTitle').textContent = `${sd.getMonth()+1}월 ${sd.getDate()}일 ${WD[sd.getDay()]}요일`;
