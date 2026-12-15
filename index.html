@@ -718,7 +718,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="umanage" id="uManage">
         <h3>파트너 추가</h3>
         <div class="uadd"><input id="uNew" type="text" maxlength="20" placeholder="파트너 이름"><button class="press" onclick="addUserName()">추가</button></div>
-        <p class="uhint">처음 등록한 분이 본주, 추가한 분은 서브예요. 서브는 본주만 제외할 수 있고, 제외하면 그분 폰에서 로그아웃돼요.</p>
+        <p class="uhint">처음 등록한 분이 메인, 추가한 분은 서브예요. 서브는 메인만 제외할 수 있고, 제외하면 그분 폰에서 로그아웃돼요.</p>
       </div>
     </div>
     <div id="sheetSites" style="display:none">
@@ -737,7 +737,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 
 <script>
-const APP_VER = '20261215-8'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-9'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -772,7 +772,7 @@ async function api(action, data){
   const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token, actor: user ? rawActor() : ''}, data||{})) });
   const j = await res.json();
   if (!j.ok && j.error === 'AUTH') { logout('다시 로그인해 주세요'); throw new Error('AUTH'); }
-  if (!j.ok && j.error === 'ACTOR') { try { localStorage.removeItem(actorKey()); } catch(e) {} logout('본주가 파트너 등록을 해제해 로그아웃됐어요'); throw new Error('AUTH'); }
+  if (!j.ok && j.error === 'ACTOR') { try { localStorage.removeItem(actorKey()); } catch(e) {} logout('메인 사용자가 파트너 등록을 해제해 로그아웃됐어요'); throw new Error('AUTH'); }
   if (!j.ok && j.error === 'CHANGE_PW') { showPwChange(); throw new Error('CHANGE_PW'); }
   return j;
 }
@@ -1633,7 +1633,7 @@ function openUser(first){
 function drawUserPanel(){
   const cur = curActor(), names = userNames(), owner = cur === names[0];
   $('uList').innerHTML = names.map((n, i) => `<div class="urow ${n===cur?'on':''}">
-    <div class="un"><b>${esc(n)}</b><em class="role ${i===0?'own':''}">${i===0?'본주':'서브'}</em></div>
+    <div class="un"><b>${esc(n)}</b><em class="role ${i===0?'own':''}">${i===0?'메인':'서브'}</em></div>
     <div class="ub">${n===cur ? '<span class="using">사용 중</span>' : `<button class="press sw" onclick="pickUser('${esc(n)}')">사용자 전환</button>`}${owner && i>0 ? `<button class="press x" onclick="removeUser('${esc(n)}')">제외</button>` : ''}</div>
   </div>`).join('');
 }
