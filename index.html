@@ -1006,10 +1006,23 @@ async function pick(k){
   const l = byKey(curKey);
   if (k === '방문예약') { showPick(); return; }
   if (l && l.status === k) { if (await askYesNo('설정이 잘못되셨나요?', '"' + k + '" 선택을 취소하고 미처리로 돌려요')) save(''); return; }
-  if (k === '방문' && !(await askYesNo(`${l ? l.name + '님이 ' : ''}정말로 방문하셨습니까?`, '모델하우스에 실제로 오신 경우에만 "예"를 눌러 주세요'))) return;
+  const nm = l ? l.name + '님' : '고객님';
+  const ASK = {
+    '통화완료': [`${nm}과 통화하셨습니까?`, '실제로 통화가 연결돼 상담한 경우에만 "예"를 눌러 주세요'],
+    '방문': [`${nm}이 정말로 방문하셨습니까?`, '모델하우스에 실제로 오신 경우에만 "예"를 눌러 주세요'],
+    '계약': [`${nm}이 정말로 계약하셨습니까?`, '계약서를 쓰신 경우에만 "예"를 눌러 주세요'],
+    '허수': [`${nm}을 허수로 처리할까요?`, '없는 번호·장난·관심 없음인 경우에만 "예"를 눌러 주세요']
+  };
+  if (ASK[k] && !(await askYesNo(ASK[k][0], ASK[k][1]))) return;
   save(k);
 }
-function saveResv(){ save('방문예약', pickD, pickT); selDate = pickD; }
+async function saveResv(){
+  const l = byKey(curKey), nm = l ? l.name + '님' : '고객님';
+  const d = new Date(pickD + 'T00:00:00');
+  const when = isNaN(d) ? pickD + ' ' + pickT : `${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]}) ${pickT}`;
+  if (!(await askYesNo(`${nm} ${when} 방문예약이 맞습니까?`, '고객과 날짜·시간을 정한 경우에만 "예"를 눌러 주세요'))) return;
+  save('방문예약', pickD, pickT); selDate = pickD;
+}
 
 /* ───── 대표번호 전화 고객 ───── */
 let callFile = null, callVia = 'direct';
