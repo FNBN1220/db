@@ -412,6 +412,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tag.s-req{background:#F0EDFF;color:#7C5CFA}
 .pushcard.vcheck i{background:#FFF3E0;color:#E28800}
 .pushcard.vcheck b em{font-style:normal;color:#E28800;margin-left:4px}
+.logout.ver{font-size:12px;color:var(--t4);padding:8px 4px}
 </style>
 </head>
 <body>
@@ -581,7 +582,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <!-- 현황 -->
   <section class="screen" id="stats">
-    <div class="top"><div class="site">상담 현황</div><div class="acts"><button class="logout adminbtn" id="adminBtn" style="display:none" onclick="openAdmin()">관리자</button><button class="logout" onclick="openTut()">사용 안내</button><button class="logout" onclick="logout()">로그아웃</button></div></div>
+    <div class="top"><div class="site">상담 현황</div><div class="acts"><button class="logout adminbtn" id="adminBtn" style="display:none" onclick="openAdmin()">관리자</button><button class="logout" onclick="openTut()">사용 안내</button><button class="logout ver" id="verBtn" onclick="checkUpdate(true)"></button><button class="logout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
       <div class="seg" id="seg">
         <button data-p="today" onclick="setPeriod('today')">오늘</button>
@@ -701,7 +702,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 
 <script>
-const APP_VER = '20261215-1'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-2'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -815,6 +816,7 @@ function endTut(){ const f = tutAfter; tutAfter = null; if (f) f(); else go('sta
   document.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? nextTut() : prevTut(); } }, {passive:true});
 })();
 
+document.addEventListener('DOMContentLoaded', () => { const b = $('verBtn'); if (b) b.textContent = verLabel(); });
 /* ───── 데이터 ───── */
 // 마지막으로 받은 목록을 폰에 잠시 보관 → 다음에 열 때 바로 보여 주고 뒤에서 새로 받아옴
 const cacheKey = () => 'dbc_cache_' + site;
@@ -833,18 +835,19 @@ function applyLeads(j, fromCache){
 }
 /* 새로고침: 고객 목록 + 앱 새 버전 확인 */
 async function refreshAll(){ load(true); checkUpdate(); }
-async function checkUpdate(){
+async function checkUpdate(manual){
   try {
     const r = await fetch('./?u=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) return;
+    if (!r.ok) { if (manual) toast('버전을 확인하지 못했어요'); return; }
     const m = (await r.text()).match(/APP_VER = '([^']+)'/);
-    if (!m || m[1] === APP_VER) return;
+    if (!m || m[1] === APP_VER) { if (manual) toast('최신 버전이에요 · ' + verLabel()); return; }
     toast('새 버전이 있어 업데이트할게요');
     await Promise.all(['./', './index.html', './manifest.webmanifest'].map(u => fetch(u, { cache: 'reload' }).catch(() => {})));
     try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch(e) {}
     setTimeout(() => location.reload(), 700);
-  } catch(e) {}
+  } catch(e) { if (manual) toast('버전을 확인하지 못했어요'); }
 }
+const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$2') + '-' + APP_VER.split('-')[1];
 function syncing(on){ const b = document.querySelector('#home .acts .icon-btn[aria-label="새로고침"]'); if (b) b.classList.toggle('spinning', on); }
 async function load(force, quiet){
   if (!token || !site) return;
