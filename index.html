@@ -162,6 +162,8 @@ button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit
 
 
 .tabbar{padding:8px 24px 0}
+.dupb{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#F04452;background:#FFEEF0;border-radius:6px;padding:2px 6px;vertical-align:2px}
+.dupl{font-size:13px;line-height:1.7;text-align:right;font-weight:600}
 .src{font-size:12px;font-weight:600;color:var(--t3);background:var(--bg);border-radius:6px;padding:2px 6px;margin-right:4px}
 
 /* 방문예약 일정 선택 */
@@ -794,6 +796,7 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
         <div><span>접수</span><b id="shTime"></b></div>
         <div id="shVisitRow"><span id="shVisitLb">방문 예정</span><b id="shVisit"></b></div>
         <div id="shLastRow"><span>마지막 처리</span><b id="shLast"></b></div>
+        <div id="shDupRow" style="display:none"><span>중복 접수</span><b id="shDup" class="dupl"></b></div>
       </div>
       <div id="main">
         <div class="memoview" id="shMemo" onclick="showMemo()" style="display:none"></div>
@@ -862,7 +865,7 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261215-28'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-29'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1110,7 +1113,7 @@ async function load(force, quiet){
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('불러오지 못했어요. 새로고침을 눌러 주세요'); }
   finally { busy(false); syncing(false); }
 }
-function byKey(k){ return leads.find(l => l.key === k); }
+function byKey(k){ return leads.find(l => l.key === k) || leads.find(l => l.dupKeys && l.dupKeys.indexOf(k) >= 0); }
 // 상담사가 잡은 방문예약이 없고, 고객이 폼에서 날짜를 골라 들어온 경우 = 방문 신청
 const DONE = ['방문', '계약', '허수'];
 const isReq = l => !l.visit && l.req && l.req.date && !DONE.includes(l.status);
@@ -1151,7 +1154,7 @@ function leadRow(l, i){
   else if (l.t) sub += ` · ${hm(l.t)}`;
   return `<div class="lead" onclick="openSheet('${esc(l.key)}')" role="button">
     <div class="av" style="background:${AV[i%5]};color:${AVT[i%5]}">${esc((l.name||'?')[0])}</div>
-    <div class="info"><div class="nm">${esc(l.name)}${l.memo?'<span class="mi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></span>':''}${isNew?'<span class="new"></span>':''}</div><div class="sub">${sub}</div></div>
+    <div class="info"><div class="nm">${esc(l.name)}${l.dupKeys?`<span class="dupb">중복 ${l.dupKeys.length + 1}회</span>`:''}${l.memo?'<span class="mi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></span>':''}${isNew?'<span class="new"></span>':''}</div><div class="sub">${sub}</div></div>
     <span class="tag ${ST[l.status||''].cls}">${ST[l.status||''].label}</span>
     <a class="call press" aria-label="전화" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a>
   </div>`;
@@ -1184,6 +1187,8 @@ function openSheet(key){
   if (l.last && l.last.at) { const d = new Date(l.last.at); $('shLast').textContent = `${l.last.by} · ${d.getMonth()+1}/${d.getDate()} ${hm(d)} ${l.last.st ? ST[l.last.st] ? ST[l.last.st].label : l.last.st : '미처리'}`; }
   if (v) { const d = parseYmd(v.date); $('shVisit').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${v.time || ''}`; }
   $('shCall').href = 'tel:' + l.phone.replace(/\D/g,'');
+  $('shDupRow').style.display = l.dups ? '' : 'none';
+  if (l.dups) $('shDup').innerHTML = l.dups.map(x => { const d = x.time ? new Date(x.time) : null; return (d ? `${d.getMonth()+1}/${d.getDate()} ${hm(d)}` : '-') + ' · ' + esc(x.src || '') + (x.medium ? ' ' + esc(x.medium) : ''); }).join('<br>');
   drawMemo(l);
   const lr = $('learn');
   if (l.learn === 'google') { lr.className = 'learn on'; lr.textContent = '구글 광고 클릭으로 들어온 고객이라 결과가 구글 광고 학습에 반영돼요 (허수 제외)'; }
@@ -1263,7 +1268,7 @@ async function saveMemo(force){ if (roBlock()) return;
   if (memo) l.memo = memo; else delete l.memo;
   drawMemo(l); showMain(); renderList();
   try {
-    const j = await api('setMemo', {site, key: l.key, memo, base: prev || '', baseAt: prevAt, force: !!force});
+    const j = await api('setMemo', {site, key: l.key, memo, base: (l.dupKeys ? l.ownMemo : prev) || '', baseAt: l.dupKeys ? (l.ownMemoAt || 0) : prevAt, force: !!force, also: l.dupKeys || undefined});
     if (j.conflict) {
       if (j.memo) { l.memo = j.memo; l.memoAt = j.at; l.memoBy = j.by; } else { delete l.memo; l.memoAt = 0; }
       drawMemo(l); renderList();
@@ -1275,6 +1280,7 @@ async function saveMemo(force){ if (roBlock()) return;
     }
     if (!j.ok) throw new Error(j.error);
     if (j.memoAt !== undefined) { l.memoAt = j.memoAt; l.memoBy = j.memoBy; }
+    if (l.dupKeys) { l.ownMemo = memo; l.ownMemoAt = j.memoAt || 0; }
     toast(memo ? `${l.name}님 메모를 저장했어요` : `${l.name}님 메모를 지웠어요`);
   } catch(e) {
     if (prev) l.memo = prev; else delete l.memo; drawMemo(l); renderList();
@@ -1283,7 +1289,7 @@ async function saveMemo(force){ if (roBlock()) return;
 }
 async function saveMemoMerged(l, text){
   try {
-    const j = await api('setMemo', {site, key: l.key, memo: text, force: true});
+    const j = await api('setMemo', {site, key: l.key, memo: text, force: true, also: l.dupKeys || undefined});
     if (!j.ok) throw new Error(j.error);
     l.memo = text; l.memoAt = j.memoAt; l.memoBy = j.memoBy; drawMemo(l); renderList();
     toast(`${l.name}님 메모를 이어 붙여 저장했어요`);
@@ -1312,7 +1318,7 @@ async function save(status, visitDate, visitTime, force){ if (roBlock()) return;
   else if (status === '' || status === '통화완료' || status === '허수') delete l.visit;
   closeSheet(); renderAll();
   try {
-    const j = await api('setStatus', {site, key: l.key, status, visitDate, visitTime, before: prev.status || '', force: !!force});
+    const j = await api('setStatus', {site, key: l.key, status, visitDate, visitTime, before: (l.dupKeys ? l.ownStatus : prev.status) || '', force: !!force, also: l.dupKeys || undefined});
     if (j.conflict) {
       l.status = j.current; if (prev.visit && j.current === '방문예약') l.visit = prev.visit; else if (j.current !== '방문예약') delete l.visit;
       if (j.by) l.last = {by: j.by, at: j.at, st: j.current};
@@ -1323,6 +1329,7 @@ async function save(status, visitDate, visitTime, force){ if (roBlock()) return;
     }
     if (!j.ok) throw new Error(j.error);
     if (j.last) l.last = j.last;
+    if (l.dupKeys) l.ownStatus = status;
     if (status === '방문예약') { const d = parseYmd(visitDate); toast(`${l.name}님 방문예약 · ${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]}) ${visitTime}`); }
     else if (!status) toast(`${l.name}님 상태를 취소했어요 (미처리)`);
     else toast(`${l.name}님을 ${status}${ro(status)} 저장했어요`);
