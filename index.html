@@ -736,8 +736,8 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
       </div>
       <div class="seg" id="seg">
         <button data-p="today" onclick="setPeriod('today')">오늘</button>
-        <button data-p="week" onclick="setPeriod('week')">최근 7일</button>
         <button data-p="month" onclick="setPeriod('month')">이번 달</button>
+        <button data-p="all" onclick="setPeriod('all')">전체</button>
       </div>
       <div class="big">
         <p id="stTitle">DB 인입</p>
@@ -865,7 +865,7 @@ body.viewer #siteName svg,body.viewer #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261215-29'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-30'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -887,7 +887,7 @@ const store = {
 
 let token = store.get('dbc_token'), user = null, site = new URLSearchParams(location.search).get('site') || store.get('dbc_site');
 let leads = [], filter = 'all', curKey = null, pickD = null, pickT = null, shown = 120;
-let calY, calM, selDate, period = 'week', loadedAt = 0;
+let calY, calM, selDate, period = 'month', loadedAt = 0;
 
 /* ───── 공통 ───── */
 // 메인 폰은 메인 이름, 초대 링크로 들어온 파트너 폰은 그 파트너 이름으로 고정 (처리 기록에 남는 이름)
@@ -1981,9 +1981,9 @@ function renderCal(){
 /* ───── 현황 ───── */
 function setPeriod(p){ period = p; renderStats(); }
 function inPeriod(l){
+  if (period === 'all') return true;
   if (!l.t) return false; const now = new Date();
   if (period === 'today') return ymd(l.t) === ymd(now);
-  if (period === 'week') return l.t.getTime() >= new Date(now.getFullYear(), now.getMonth(), now.getDate()-6).getTime();
   return l.t.getFullYear() === now.getFullYear() && l.t.getMonth() === now.getMonth();
 }
 const reached = (s, lv) => ({'통화완료':1,'방문예약':2,'방문':3,'계약':4}[s]||0) >= lv;
@@ -1993,7 +1993,7 @@ function renderStats(){
   const c1 = arr.filter(l => reached(l.status,1)).length, c2 = arr.filter(l => reached(l.status,2)).length,
         c3 = arr.filter(l => reached(l.status,3)).length, c4 = arr.filter(l => reached(l.status,4)).length,
         cj = arr.filter(l => l.status === '허수').length;
-  $('stTitle').textContent = {today:'오늘', week:'최근 7일', month:'이번 달'}[period] + ' DB 인입';
+  $('stTitle').textContent = {today:'오늘 ', month:'이번 달 ', all:'전체 '}[period] + 'DB 인입';
   $('stTotal').textContent = n + '명';
   const row = (lb, v, col) => `<div class="frow"><span>${lb}</span><div class="bar"><i style="width:${n?Math.max(v?3:0, v/n*100):0}%;background:${col}"></i></div><b>${v}</b></div>`;
   $('funnel').innerHTML = row('전체', n, '#B0B8C1') + row('통화', c1, '#3182F6') + row('방문예약', c2, '#7C5CFA') + row('방문', c3, '#FE9800') + row('계약', c4, '#03B26C') + row('허수', cj, '#D1D6DB');
