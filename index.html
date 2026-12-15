@@ -671,7 +671,7 @@ html,body{overscroll-behavior-y:contain}
     <div class="grab"></div>
     <button class="sheet-x press" onclick="closeSheet()" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="sheetLead">
-      <div class="nmrow"><h2 id="shName" onclick="showNameEdit()"></h2><button class="penbtn press" onclick="showNameEdit()" aria-label="이름 고치기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="memobtn press" id="shMemoBtn" onclick="showMemo()" aria-label="메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></button></div>
+      <div class="nmrow"><h2 id="shName" onclick="showNameEdit()"></h2><button class="penbtn press" onclick="showNameEdit()" aria-label="이름 고치기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="memobtn press" id="shMemoBtn" onclick="showMemo()" aria-label="메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></button><button class="memobtn press" id="shCopyBtn" onclick="copyLead()" aria-label="고객 정보 복사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></svg></button></div>
       <p class="orig" id="shOrig"></p>
       <div class="meta">
         <div><span>연락처</span><b id="shPhone"></b></div>
@@ -748,7 +748,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const APP_VER = '20261215-16'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261215-17'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1038,6 +1038,23 @@ function openSheet(key){
   else { lr.className = 'learn off'; lr.textContent = `${l.src} 유입 고객이라 결과는 기록용으로 쌓여요`; }
   showMain(); renderOpts();
   $('dim').classList.add('on'); $('sheet').classList.add('on');
+}
+// 고객 정보 한 번에 복사 → 카톡 등에 붙여 넣어 다른 사람에게 전달
+async function copyLead(){
+  const l = byKey(curKey); if (!l) return;
+  const v = vis(l), sn = (user && user.sites || []).find(x => x.code === site);
+  const L = ['[고객 정보]' + (sn ? ' ' + sn.name : ''), '이름: ' + l.name, '연락처: ' + l.phone, '유입: ' + l.src + (l.medium ? ' · ' + l.medium : '')];
+  if (l.type) L.push('문의: ' + l.type);
+  if (l.t) L.push(`접수: ${l.t.getMonth()+1}월 ${l.t.getDate()}일 ${hm(l.t)}`);
+  if (v) { const d = parseYmd(v.date); L.push(`${isReq(l) ? '방문 신청(고객)' : '방문 예정'}: ${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${v.time || ''}`.trim()); }
+  L.push('상담 결과: ' + (l.status || '미처리'));
+  if (l.memo) L.push('메모: ' + l.memo);
+  const t = L.join('\n');
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch(e) {
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch(e2) {}
+  }
+  toast(ok ? '고객 정보를 복사했어요. 카톡에 붙여 넣어 보내세요' : '복사하지 못했어요');
 }
 function renderOpts(){
   const l = byKey(curKey);
