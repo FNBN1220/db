@@ -511,8 +511,12 @@ body.hub #vsites .top .acts{margin-left:auto}
 body.viewer #home .top{justify-content:flex-start;gap:2px}
 body.viewer #home .top .acts{margin-left:auto}
 body.viewer #home .site{max-width:60vw}
-body.ro #callBtn,body.viewer #bellBtn,body.viewer #pushCard,body.ro .penbtn,body.ro #shMemoBtn,body.ro #stats .ucard,body.viewer #tutBtn{display:none !important}
-body.ro #shMemo,body.ro #shName{pointer-events:none}
+body.ro #callBtn,body.viewer #bellBtn,body.viewer #pushCard,body.ro .penbtn,body.ro #stats .ucard,body.viewer #tutBtn{display:none !important}
+body.ro #shName{pointer-events:none}
+/* 보기 전용 계정: 메모·감도는 열어서 다 볼 수 있고 고치지는 못함 */
+body.ro #memoEdit .recbtn,body.ro #memoEdit .btn-primary,body.ro #memoCnt{display:none}
+body.ro #starEdit{pointer-events:none}
+body.ro #memoText{background:var(--bg)}
 body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .vacc{margin:4px 16px 12px;background:#fff;border-radius:20px;padding:16px 18px 6px}
 .vacc h3{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -935,7 +939,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261216-38'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261216-39'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1357,7 +1361,7 @@ function drawMemo(l){
 function drawStarEdit(n){
   let h = ''; for (let i = 1; i <= 5; i++) h += `<button class="press ${i <= n ? 'on' : ''}" aria-label="감도 ${i}점" onclick="setStar(${i})">${STAR_SVG(32)}</button>`;
   $('starEdit').innerHTML = h;
-  $('starHint').textContent = n ? `감도 ${n}점 · 같은 별을 한 번 더 누르면 지워져요` : '별을 누르면 바로 저장돼요 (5개 만점)';
+  $('starHint').textContent = isRO() ? (n ? `감도 ${n}점 · 보기 전용` : '아직 감도를 남기지 않았어요') : n ? `감도 ${n}점 · 같은 별을 한 번 더 누르면 지워져요` : '별을 누르면 바로 저장돼요 (5개 만점)';
 }
 async function setStar(n){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
@@ -1373,11 +1377,13 @@ async function setStar(n){ if (roBlock()) return;
     if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('감도를 저장하지 못했어요: ' + (e.message || '연결 오류'));
   }
 }
-function showMemo(){ if (roBlock()) return;
+function showMemo(){
   const l = byKey(curKey); if (!l) return;
+  $('memoText').readOnly = isRO();
   $('main').style.display = 'none'; $('pick').classList.remove('on'); $('nameEdit').classList.remove('on'); $('memoEdit').classList.add('on');
   $('memoText').value = l.memo || ''; $('memoCnt').textContent = (l.memo || '').length + ' / 1000';
   drawStarEdit(l.star || 0);
+  const ta = $('memoText'); ta.style.height = ''; if (isRO()) requestAnimationFrame(() => { ta.style.height = Math.max(120, ta.scrollHeight + 4) + 'px'; });
 }
 async function saveMemo(force){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
