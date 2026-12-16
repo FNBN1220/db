@@ -500,7 +500,13 @@ body.hub #siteName svg{display:none}
 .vlegend span.g::before{background:var(--green)}
 .hubback{display:none;margin-left:-8px}
 body.hub .hubback{display:flex}
-body.hub #vsites .top{justify-content:flex-start;gap:2px}
+body.hub #vsites .top,body.hub #hacc .top{justify-content:flex-start;gap:2px}
+#hacc .addbtn{margin:6px 16px 4px;width:calc(100% - 32px)}
+.vsite .chips3{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.vsite .chips3 em{font-style:normal;font-size:12px;font-weight:600;padding:3px 7px;border-radius:7px;background:var(--blue-soft);color:var(--blue)}
+.vsite .chips3 em.off{background:var(--gray-soft);color:var(--t3)}
+.pick2 button.all{border-style:dashed}
+.pick2.alldim button:not(.all){opacity:.45}
 body.hub #vsites .top .acts{margin-left:auto}
 body.viewer #home .top{justify-content:flex-start;gap:2px}
 body.viewer #home .top .acts{margin-left:auto}
@@ -580,7 +586,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
   .askbox{left:50%;right:auto;width:420px;margin-left:-210px}
   /* 로그인·비밀번호·사용 안내·관리자: 가운데 카드 */
   #login,#pwchange,#tut{left:50%;right:auto;width:480px;margin-left:-240px;top:40px;bottom:40px;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.08)}
-  #admin,#vsites,#hub{left:50%;right:auto;width:760px;margin-left:-380px}
+  #admin,#vsites,#hub,#hacc{left:50%;right:auto;width:760px;margin-left:-380px}
   .vsite:hover{background:#F9FAFB}
   body.viewer #home .site{max-width:none}
 }
@@ -700,8 +706,18 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
         <div class="hs"><span class="g" id="hubCall">대표번호 전화 –건</span><span class="r" id="hubSites">인입 현장 –곳</span></div>
       </div>
       <div class="vsite press" onclick="showVSites()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></i><div><b>현장 관리</b><span id="hubSiteSub">현장별 오늘 인입 수를 볼 수 있어요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
-      <div class="vsite press" onclick="newAdminAcc()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0114 0"/><path d="M19 8v6M16 11h6"/></svg></i><div><b>관리자 계정 생성</b><span>보여 줄 현장을 골라 읽기 전용 관리자 계정을 만들어요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="vsite press" onclick="showHAcc()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0114 0"/><path d="M19 8v6M16 11h6"/></svg></i><div><b>관리자 계정</b><span id="hubAccSub">관리자 계정 만들기 · 보여 줄 현장 추가·빼기</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="openAdmin()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i><div><b>현장 설정 · 상담사 계정</b><span>현장 추가, 상담사 계정 발급·비밀번호 초기화</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+  </section>
+
+  <!-- 관리자 계정 목록 (보여 줄 현장 추가·빼기) -->
+  <section class="screen" id="hacc">
+    <div class="top"><button class="icon-btn hubback" aria-label="관리자 첫 화면" onclick="showHub()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site">관리자 계정</div></div>
+    <div class="scroll">
+      <button class="addbtn press" onclick="accForm(null, true)">+ 관리자 계정 만들기</button>
+      <p class="vhint">계정을 누르면 보여 줄 현장을 추가하거나 뺄 수 있어요</p>
+      <div id="haccList"></div>
     </div>
   </section>
 
@@ -919,7 +935,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261216-36'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261216-37'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1151,7 +1167,7 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     if (id === 'admin' && isHub()) { closeAdmin(); again(); return; }
     if (id === 'admin' || id === 'tut') { again(); return; }
     if (id === 'home' && (isViewer() || isHub())) { showVSites(); again(); return; }
-    if (id === 'vsites' && isHub()) { showHub(); again(); return; }
+    if ((id === 'vsites' || id === 'hacc') && isHub()) { showHub(); again(); return; }
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) { again(); return; } // PC(Esc 키)에서는 종료 확인 안 띄움
     hold = true; // 확인창이 떠 있는 동안 뒤로 버튼을 또 누르면 그대로 닫히게
     const yes = await askYesNo('앱을 종료할까요?', '', {yes: '종료', no: '취소'});
@@ -1615,7 +1631,16 @@ const APP_LINK = 'https://dbcare.ai.kr/';
 const fmtPhone = id => id.length === 11 ? `${id.slice(0,3)}-${id.slice(3,7)}-${id.slice(7)}` : id;
 function openAdmin(){ closeSheet(); show('admin'); loadAdmin(); }
 function closeAdmin(){ if (isHub()) { closeSheet(); showHub(); return; } if (user && user.sites.length) { go('stats'); } else logout(); }
-async function newAdminAcc(){ closeSheet(); admTab = 'acc'; show('admin'); await loadAdmin(); accForm(null, true); }
+async function newAdminAcc(){ await showHAcc(); accForm(null, true); }
+// 관리자 계정 목록: 대표 관리자가 만든 읽기 전용 관리자 계정들
+async function showHAcc(){ closeSheet(); show('hacc'); renderHAcc(); await loadAdmin(); renderHAcc(); }
+function renderHAcc(){
+  const list = (adm.accounts || []).filter(a => a.viewer && !a.admin);
+  $('haccList').innerHTML = list.length ? list.map(a => {
+    const chips = a.sites.length ? a.sites.map(c => `<em>${esc(siteName(c))}</em>`).join('') : '<em>전체 현장</em>';
+    return `<div class="vsite press" onclick="accForm('${a.id}')"><i>${esc((a.name || '?')[0])}</i><div><b>${esc(a.name)} <span style="display:inline;font-size:13px;color:var(--t3)">${fmtPhone(a.id)}</span></b><div class="chips3">${chips}${a.active ? '' : '<em class="off">사용 안 함</em>'}${a.mustChange ? '<em class="off">첫 로그인 전</em>' : ''}</div></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`; }).join('')
+    : (adm.sites.length ? '<p class="vhint">아직 만든 관리자 계정이 없어요</p>' : '');
+}
 
 /* ───── 관리자 첫 화면 (오늘 0시부터 현장별 인입) ───── */
 let hubCnt = null, hubAt = 0, hubRun = null, hubAgain = false;
@@ -1757,18 +1782,20 @@ async function saveSite(code){
 }
 
 /* 계정 발급·수정 */
-let accSites = [], accViewer = false;
+let accSites = [], accViewer = false, accAll = false;
 function accForm(id, asViewer){
   const a = id ? adm.accounts.find(x => x.id === id) : null;
   accViewer = a ? !!a.viewer : !!asViewer;
   accSites = a ? a.sites.slice() : (!accViewer && adm.sites.length === 1 ? [adm.sites[0].code] : []);
+  accAll = !!(a && a.viewer && !a.sites.length);
+  const onlyV = $('hacc').classList.contains('on');
   $('sheetForm').innerHTML = `
     <h2 style="padding-right:48px">${a ? (accViewer ? '관리자 계정 관리' : '계정 관리') : '계정 발급'}</h2>
-    ${a ? '' : `<div class="seg" style="margin:4px 0 14px"><button class="${accViewer ? '' : 'on'}" onclick="accForm(null,false)">상담사 계정</button><button class="${accViewer ? 'on' : ''}" onclick="accForm(null,true)">관리자 (읽기 전용)</button></div>`}
+    ${a || onlyV ? '' : `<div class="seg" style="margin:4px 0 14px"><button class="${accViewer ? '' : 'on'}" onclick="accForm(null,false)">상담사 계정</button><button class="${accViewer ? 'on' : ''}" onclick="accForm(null,true)">관리자 (읽기 전용)</button></div>`}
     ${accViewer ? '<p class="ffhint" style="margin:-4px 0 12px">체크한 현장의 고객·달력·현황·계정 정보만 볼 수 있고, 상담결과·메모는 바꿀 수 없어요</p>' : ''}
     <div class="ff"><label>아이디 (핸드폰번호)</label><input id="aId" type="tel" inputmode="numeric" value="${a ? fmtPhone(a.id) : ''}" ${a ? 'disabled' : ''} placeholder="01012345678"></div>
     <div class="ff"><label>이름 (담당자·팀)</label><input id="aName" value="${esc(a ? a.name : '')}" placeholder="예) 홍길동 팀장"></div>
-    <div class="ff"><label>${accViewer ? '이 관리자에게 보여 줄 현장' : '볼 수 있는 현장'}</label><div class="pick2" id="aSites"></div>${accViewer && a && !a.sites.length ? '<p class="ffhint">지금은 전체 현장을 보고 있어요. 저장하려면 보여 줄 현장을 골라 주세요</p>' : ''}</div>
+    <div class="ff"><label>${accViewer ? '이 관리자에게 보여 줄 현장 (눌러서 추가·빼기)' : '볼 수 있는 현장'}</label><div class="pick2" id="aSites"></div>${accViewer ? '<p class="ffhint" id="aSitesHint"></p>' : ''}</div>
     ${accViewer ? `<div class="ff"><label>${a ? '새 첫 비밀번호 (비밀번호 초기화할 때만)' : '첫 비밀번호'}</label><input id="aPw" placeholder="4자 이상" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="ffhint">처음 로그인하면 본인이 새 비밀번호로 바꾸게 돼요</p></div>` : ''}
     <label class="tgl">사용<input type="checkbox" id="aActive" ${!a || a.active ? 'checked' : ''}></label>
     <p class="err" id="aErr"></p>
@@ -1779,9 +1806,13 @@ function accForm(id, asViewer){
   drawAccSites(); openPanel('sheetForm');
 }
 function drawAccSites(){
-  $('aSites').innerHTML = adm.sites.length ? adm.sites.map(s => `<button class="${accSites.includes(s.code) ? 'on' : ''}" onclick="toggleAccSite('${esc(s.code)}')">${esc(s.name)}</button>`).join('') : '<span class="ffhint">먼저 현장을 추가해 주세요</span>';
+  const allBtn = accViewer && adm.sites.length ? `<button class="all ${accAll ? 'on' : ''}" onclick="toggleAccAll()">전체 현장</button>` : '';
+  $('aSites').classList.toggle('alldim', accViewer && accAll);
+  $('aSites').innerHTML = adm.sites.length ? allBtn + adm.sites.map(s => `<button class="${!accAll && accSites.includes(s.code) ? 'on' : ''}" onclick="toggleAccSite('${esc(s.code)}')">${esc(s.name)}</button>`).join('') : '<span class="ffhint">먼저 현장을 추가해 주세요</span>';
+  if ($('aSitesHint')) $('aSitesHint').textContent = accAll ? '전체 현장을 봐요. 나중에 새로 추가하는 현장도 자동으로 보여요' : accSites.length ? `${accSites.length}개 현장을 봐요. 다시 누르면 빠져요` : '보여 줄 현장을 골라 주세요';
 }
-function toggleAccSite(c){ const i = accSites.indexOf(c); if (i >= 0) accSites.splice(i, 1); else accSites.push(c); drawAccSites(); }
+function toggleAccAll(){ accAll = !accAll; if (accAll) accSites = []; drawAccSites(); }
+function toggleAccSite(c){ if (accAll) { accAll = false; accSites = []; } const i = accSites.indexOf(c); if (i >= 0) accSites.splice(i, 1); else accSites.push(c); drawAccSites(); }
 function guideText(id, pw){
   return `[DB 상담관리 앱 안내]\n주소: ${APP_LINK}\n아이디: ${id}\n${pw ? '첫 비밀번호: ' + pw + '\n처음 로그인하면 새 비밀번호를 정하게 돼요.\n' : ''}접속 후 '앱으로 설치하기'를 눌러 홈 화면에 추가하고, 알림을 켜 두면 새 고객이 들어올 때 바로 알려 드려요.`;
 }
@@ -1791,13 +1822,13 @@ async function copyText(t){
 }
 function showResult(text){ $('aResult').innerHTML = `<div class="result">${esc(text)}</div><button class="btn-sub press" id="aCopy">이 문구 복사하기</button>`; $('aCopy').onclick = async () => toast(await copyText(text) ? '복사했어요. 카톡에 붙여넣어 보내 주세요' : '복사가 안 돼요. 길게 눌러 복사해 주세요'); }
 async function saveAcc(id){
-  const body = {id: id || $('aId').value.replace(/\D/g, ''), name: $('aName').value.trim(), sites: accSites, active: $('aActive').checked, isNew: !id, viewer: accViewer};
+  const body = {id: id || $('aId').value.replace(/\D/g, ''), name: $('aName').value.trim(), sites: accAll ? [] : accSites, all: accViewer && accAll, active: $('aActive').checked, isNew: !id, viewer: accViewer};
   if (accViewer && !id) body.pw = $('aPw').value.trim();
   busy(true);
   try {
     const j = await api('adminSaveAccount', body);
     if (!j.ok) { $('aErr').textContent = j.error; return; }
-    await loadAdmin(); admTab = 'acc'; renderAdmin();
+    await loadAdmin(); admTab = 'acc'; renderAdmin(); if ($('hacc').classList.contains('on')) renderHAcc();
     if (!id) { accForm(j.id); showResult(guideText(fmtPhone(j.id), j.initPw)); toast('계정을 만들었어요'); }
     else { closeSheet(); toast('저장했어요'); }
   } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) $('aErr').textContent = '저장하지 못했어요: ' + (e.message || '연결 오류'); }
