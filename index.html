@@ -265,6 +265,34 @@ html,body{background:var(--bg)}
 .btn-call{text-decoration:none}
 a.call{text-decoration:none}
 .srcs{margin:12px 16px 0;background:#fff;border-radius:22px;padding:20px}
+.fl-live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#F04452;margin-left:8px}
+.fl-live i{width:7px;height:7px;border-radius:50%;background:#F04452;animation:flp 1.6s ease-in-out infinite}
+@keyframes flp{50%{opacity:.25}}
+.fl-sub{margin-top:8px;font-size:14px;color:var(--t3);font-weight:500}
+.fl-kpi{margin:12px 16px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fl-kpi div{background:#fff;border-radius:18px;padding:14px 10px;text-align:center}
+.fl-kpi span{display:block;font-size:12px;color:var(--t3);font-weight:600}
+.fl-kpi b{display:block;margin-top:4px;font-size:19px;font-weight:700}
+.fl-kpi b.red{color:#F04452}
+.fl-card{margin:12px 16px 0;background:#fff;border-radius:22px;padding:20px 18px}
+.fl-card h3{font-size:16px;font-weight:700}
+.fl-card .hint2{font-size:13px;color:var(--t3);margin:4px 0 12px}
+.fl-chart{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fl-chart::-webkit-scrollbar{display:none}
+.fl-bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:22px;position:relative}
+.fl-bars i{flex:0 0 9px;border-radius:3px 3px 1px 1px;background:#C9DCFB;min-height:2px;position:relative}
+.fl-bars i.now{background:var(--blue)}
+.fl-bars i.has{background:#7FAEF8}
+.fl-bars i.sel{background:#1B64DA}
+.fl-axis{display:flex;gap:3px;margin-top:6px}
+.fl-axis span{flex:0 0 9px;min-width:0;font-size:10px;color:var(--t4);white-space:nowrap;overflow:visible}
+.fl-bars i{min-width:0}
+.fl-tip{min-height:20px;margin-top:10px;font-size:13px;color:var(--t2);font-weight:600}
+.fl-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.fl-row span{width:52px;font-size:14px;color:var(--t2);font-weight:500}
+.fl-row b{width:72px;text-align:right;font-size:14px;font-weight:700}
+.fl-row b small{font-size:12px;color:var(--t3);font-weight:600;margin-left:4px}
+.fl-empty{padding:30px 0 10px;text-align:center;color:var(--t3);font-size:14px;line-height:1.6}
 .srcs h3{font-size:16px;font-weight:700;margin-bottom:6px}
 .srcs .hint2{font-size:13px;color:var(--t3);margin-bottom:10px}
 .srow{display:grid;grid-template-columns:1fr 48px 64px 48px;gap:6px;padding:10px 0;font-size:14px;align-items:center}
@@ -540,7 +568,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
   .tab:hover{background:#F9FAFB}
   .tab.on{background:var(--bg);color:var(--t1)}
   .tab svg{width:22px;height:22px}
-  #home,#cal,#stats{left:232px;transition:right .25s}
+  #home,#cal,#stats,#flow{left:232px;transition:right .25s}
   .top{padding:28px 32px 8px;min-height:80px}
   .site{font-size:22px;max-width:none}
   .top.sttop small.ver{left:33px;top:60px}
@@ -574,6 +602,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
   #cal .cnt,#cal .cnt2{font-size:12px;line-height:19px;padding:0 7px}
   /* 현황: 2단 */
   #stats .scroll{display:grid;grid-template-columns:1fr 1fr;align-content:start;max-width:1280px}
+  #flow .scroll{max-width:900px}
   #stats .ucard,#stats .seg,#stats .note{grid-column:1/-1}
   #stats .big{grid-row:span 2}
   #stats .rate{align-self:start}
@@ -828,6 +857,36 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
     </div>
   </section>
 
+  <!-- 실시간 유입 -->
+  <section class="screen" id="flow">
+    <div class="top"><div class="site">실시간 유입<span class="fl-live"><i></i>LIVE</span></div><button class="icon-btn" id="flRef" aria-label="새로고침" onclick="loadFlow(true)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+    <div class="scroll">
+      <div class="big">
+        <p>오늘 사이트 방문</p>
+        <h2 id="flTotal">-</h2>
+        <div class="fl-sub" id="flSub">불러오는 중…</div>
+      </div>
+      <div class="fl-kpi">
+        <div><span>최근 5분</span><b class="red" id="flK1">-</b></div>
+        <div><span>최근 30분</span><b id="flK2">-</b></div>
+        <div><span>오늘 DB</span><b id="flK3">-</b></div>
+        <div><span>DB 전환율</span><b id="flK4">-</b></div>
+      </div>
+      <div class="fl-card">
+        <h3>5분 단위 방문</h3>
+        <p class="hint2">오늘 0시부터 지금까지 · 막대를 누르면 시간대별 숫자가 보여요</p>
+        <div class="fl-chart" id="flChart"></div>
+        <div class="fl-tip" id="flTip"></div>
+      </div>
+      <div class="fl-card">
+        <h3>유입 경로</h3>
+        <p class="hint2">오늘 방문 기준 · 처음 들어온 주소로 구분</p>
+        <div id="flSrc"></div>
+      </div>
+      <div class="note">사이트 공통코드에 유입 신호가 들어간 뒤부터 집계돼요. 이 화면은 1분마다 자동으로 새로 고쳐져요.</div>
+    </div>
+  </section>
+
   <section class="screen" id="admin">
     <div class="top">
       <button class="icon-btn" aria-label="뒤로" onclick="closeAdmin()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -849,6 +908,8 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4.4 0-8 2.2-8 5v1a1 1 0 001 1h14a1 1 0 001-1v-1c0-2.8-3.6-5-8-5z"/></svg>고객</button>
     <button class="tab" data-t="cal" onclick="go('cal')">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 011 1v1h8V3a1 1 0 112 0v1h1a3 3 0 013 3v12a3 3 0 01-3 3H5a3 3 0 01-3-3V7a3 3 0 013-3h1V3a1 1 0 011-1zM4 10v9a1 1 0 001 1h14a1 1 0 001-1v-9H4z"/></svg>달력</button>
+    <button class="tab" data-t="flow" onclick="go('flow')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>유입</button>
     <button class="tab" data-t="stats" onclick="go('stats')">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4.5" height="9" rx="1.5"/><rect x="9.75" y="7" width="4.5" height="14" rx="1.5"/><rect x="16.5" y="3" width="4.5" height="18" rx="1.5"/></svg>현황</button>
   </nav>
@@ -939,7 +1000,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261216-39'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261216-40'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -994,11 +1055,11 @@ function hm(d){ return pad(d.getHours())+':'+pad(d.getMinutes()); }
 function ro(lb){ const j = (lb.charCodeAt(lb.length-1)-0xAC00)%28; return (j===0||j===8)?'로':'으로'; }
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-  const inApp = ['home','cal','stats'].includes(id);
+  const inApp = ['home','cal','flow','stats'].includes(id);
   $('tabbar').style.display = inApp ? 'flex' : 'none';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === id));
 }
-function go(id){ closeSheet(); show(id); try { sessionStorage.setItem('dbc_tab', id); } catch(e) {} if (id==='cal') renderCal(); if (id==='stats') { renderStats(); drawUserCard(); } }
+function go(id){ closeSheet(); show(id); try { sessionStorage.setItem('dbc_tab', id); } catch(e) {} if (id==='cal') renderCal(); if (id==='stats') { renderStats(); drawUserCard(); } if (id==='flow') loadFlow(); }
 
 /* ───── 로그인 ───── */
 async function doLogin(){
@@ -1087,6 +1148,7 @@ function applyLeads(j, fromCache){
   if (!fromCache) loadedAt = Date.now();
   if (fromCache) shown = 120;
   renderAll(); drawPushUI(); drawUserCard();
+  if ($('flow').classList.contains('on')) { if (flowSite !== site) loadFlow(); else renderFlow(); }
   if ($('sheetUser').style.display !== 'none' && $('sheet').classList.contains('on')) drawUserPanel();
   $('testBar').style.display = user && user.test ? '' : 'none';
   if (!fromCache) { saveCache(j.site); openFromLink(); takeShared(); }
@@ -1109,7 +1171,7 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
 /* 맨 위에서 아래로 당기면 신규 고객(DB) 최신화 (고객·달력·현황 어디서든, 보던 화면 그대로) */
 (function(){
   let y0 = null, dy = 0, sc = null, busyPull = false;
-  const scrollOf = () => { const sc = document.querySelector('.screen.on .scroll'), id = sc ? document.querySelector('.screen.on').id : ''; return sc && (['home','cal','stats'].includes(id) || (isHub() && ['hub','vsites'].includes(id))) ? sc : null; };
+  const scrollOf = () => { const sc = document.querySelector('.screen.on .scroll'), id = sc ? document.querySelector('.screen.on').id : ''; return sc && (['home','cal','flow','stats'].includes(id) || (isHub() && ['hub','vsites'].includes(id))) ? sc : null; };
   const sheetOpen = () => $('sheet').classList.contains('on') || $('askBox').classList.contains('on');
   document.addEventListener('touchstart', e => {
     if (busyPull || sheetOpen()) return;
@@ -1131,6 +1193,10 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     busyPull = true; $('ptr').querySelector('svg').style.transform = ''; $('ptr').classList.add('go'); $('ptr').style.transform = 'scale(1)';
     const t0 = Date.now();
     const had = new Set(leads.map(l => l.key));
+    if (document.querySelector('.screen.on').id === 'flow') {
+      try { await loadFlow(true); await new Promise(r => setTimeout(r, Math.max(0, 700 - (Date.now() - t0)))); toast('최신 유입으로 불러왔어요 (' + hm(new Date()) + ')'); } finally { busyPull = false; $('ptr').classList.remove('go', 'on'); $('ptr').style.transform = ''; }
+      return;
+    }
     if (['hub','vsites'].includes(document.querySelector('.screen.on').id)) {
       try { await hubRefresh(); } finally { busyPull = false; $('ptr').classList.remove('go', 'on'); $('ptr').style.transform = ''; }
       return;
@@ -1167,7 +1233,7 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
       again(); return;
     }
     const cur = document.querySelector('.screen.on'), id = cur ? cur.id : '';
-    if (id === 'cal' || id === 'stats') { go('home'); again(); return; }
+    if (id === 'cal' || id === 'flow' || id === 'stats') { go('home'); again(); return; }
     if (id === 'admin' && isHub()) { closeAdmin(); again(); return; }
     if (id === 'admin' || id === 'tut') { again(); return; }
     if (id === 'home' && (isViewer() || isHub())) { showVSites(); again(); return; }
@@ -2177,6 +2243,62 @@ function renderCal(){
   $('selInList').innerHTML = ins.length ? ins.map((l,i) => leadRow(l,i)).join('') : '<div class="empty">DB 인입이 없어요</div>';
 }
 
+/* ───── 실시간 유입 (사이트 공통코드 → 5분 단위) ───── */
+let flowData = null, flowSite = null, flowBusy = false, flowSel = -1;
+const FL_COL = {'구글':'#3182F6','네이버':'#03C75A','인스타':'#E1306C','기타':'#B0B8C1'};
+async function loadFlow(force){
+  if (flowBusy) return; if (!token || !site) return;
+  if (flowSite !== site) { flowData = null; flowSel = -1; renderFlow(); }
+  flowBusy = true; $('flRef').classList.add('spin');
+  try {
+    const j = await api('traffic', {site, force: !!force});
+    if (j.ok) { flowData = j; flowSite = site; renderFlow(); }
+    else if (force) toast(j.error || '불러오지 못했어요');
+  } catch(e) { if (force) toast('연결이 원활하지 않아요'); }
+  finally { flowBusy = false; $('flRef').classList.remove('spin'); }
+}
+setInterval(() => { if (!document.hidden && $('flow').classList.contains('on')) loadFlow(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('flow').classList.contains('on')) loadFlow(); });
+function renderFlow(){
+  const d = flowData;
+  const now = new Date(), todayDb = leads.filter(l => l.t && ymd(l.t) === ymd(now)).length;
+  if (!d) { $('flTotal').textContent = '-'; $('flSub').textContent = '불러오는 중…'; ['flK1','flK2','flK4'].forEach(k => $(k).textContent = '-'); $('flK3').textContent = todayDb + '건'; $('flChart').innerHTML = ''; $('flSrc').innerHTML = ''; $('flTip').textContent = ''; return; }
+  const cur = Math.min(287, Math.floor((d.now - d.day0) / 300000));
+  const sum = (a, b) => d.sess.slice(Math.max(0, a), b + 1).reduce((x, y) => x + y, 0);
+  $('flTotal').innerHTML = d.visits + '회' + (d.visitors ? `<small style="color:var(--t3)">${d.visitors}명</small>` : '');
+  $('flSub').textContent = `페이지 조회 ${d.pageviews}회 · ${hm(new Date(d.now))} 기준`;
+  $('flK1').textContent = sum(cur, cur); $('flK2').textContent = sum(cur - 5, cur);
+  $('flK3').textContent = todayDb + '건'; $('flK4').textContent = d.visits ? (Math.round(todayDb / d.visits * 1000) / 10) + '%' : '-';
+  if (!d.pageviews) {
+    $('flChart').innerHTML = '<div class="fl-empty">오늘은 아직 집계된 방문이 없어요<br>사이트 공통코드에 유입 신호를 넣으면 여기부터 쌓여요</div>';
+    $('flTip').textContent = '';
+  } else {
+    const mx = Math.max(1, ...d.sess.slice(0, cur + 1));
+    let bars = '', ax = '';
+    for (let i = 0; i <= cur; i++) {
+      const v = d.sess[i], h = v ? Math.max(6, v / mx * 128) : 2;
+      bars += `<i class="${i === cur ? 'now' : v ? 'has' : ''}${i === flowSel ? ' sel' : ''}" style="height:${h}px" onclick="flowPick(${i})"></i>`;
+      ax += `<span>${i % 12 === 0 ? (i / 12) + '시' : ''}</span>`;
+    }
+    const el = $('flChart'), atEnd = !el.firstChild || el.scrollLeft + el.clientWidth >= el.scrollWidth - 30;
+    el.innerHTML = `<div class="fl-bars">${bars}</div><div class="fl-axis">${ax}</div>`;
+    if (atEnd) el.scrollLeft = el.scrollWidth;
+    flowTip();
+  }
+  const tot = Object.values(d.ch).reduce((a, b) => a + b, 0);
+  $('flSrc').innerHTML = ['구글','네이버','인스타','기타'].map(k => {
+    const v = d.ch[k] || 0, pc = tot ? Math.round(v / tot * 100) : 0;
+    return `<div class="fl-row"><span>${k === '기타' ? '직접·기타' : k}</span><div class="bar"><i style="width:${tot ? Math.max(v ? 3 : 0, v / tot * 100) : 0}%;background:${FL_COL[k]}"></i></div><b>${v}<small>${pc}%</small></b></div>`;
+  }).join('');
+}
+function flowPick(i){ flowSel = flowSel === i ? -1 : i; document.querySelectorAll('#flChart .fl-bars i').forEach((b, k) => b.classList.toggle('sel', k === flowSel)); flowTip(); }
+function flowTip(){
+  const d = flowData; if (!d) return;
+  if (flowSel < 0) { $('flTip').textContent = ''; return; }
+  const a = new Date(d.day0 + flowSel * 300000), b = new Date(d.day0 + (flowSel + 1) * 300000);
+  $('flTip').textContent = `${hm(a)}~${hm(b)} · 방문 ${d.sess[flowSel]}회 · 페이지 조회 ${d.pv[flowSel]}회`;
+}
+
 /* ───── 현황 ───── */
 function setPeriod(p){ period = p; renderStats(); }
 function inPeriod(l){
@@ -2266,7 +2388,7 @@ async function handleInvite(code){
     roleUI();
     show('home'); applyLeads(cached, true); syncing(true);
     let tab0 = null; try { tab0 = sessionStorage.getItem('dbc_tab'); } catch(e) {}
-    if (tab0 === 'cal' || tab0 === 'stats') go(tab0);
+    if (tab0 === 'cal' || tab0 === 'flow' || tab0 === 'stats') go(tab0);
   } else busy(true);
   // 2) 로그인 확인 + 최신 목록을 한 번에 받아옴
   try {
@@ -2276,10 +2398,10 @@ async function handleInvite(code){
     if (j.mustChange) { showPwChange(); return; }
     roleUI();
     if (isViewer()) { showVSites(); return; }
-    if (isHub()) { if (!['home','cal','stats','admin','vsites'].some(id => $(id).classList.contains('on'))) showHub(); else loadHub(); refreshPush(); return; }
+    if (isHub()) { if (!['home','cal','flow','stats','admin','vsites'].some(id => $(id).classList.contains('on'))) showHub(); else loadHub(); refreshPush(); return; }
     if (!user.sites.length) { afterLogin(); return; }
     // 그사이 달력·현황으로 옮겨 갔으면 그 화면 그대로 둠 (고객 화면으로 되돌리지 않음)
-    const onApp = ['home','cal','stats'].some(id => $(id).classList.contains('on'));
+    const onApp = ['home','cal','flow','stats'].some(id => $(id).classList.contains('on'));
     if (j.site) { site = j.site.code; store.set('dbc_site', site); if (!onApp) show('home'); applyLeads(j); refreshPush(); }
     else afterLogin();
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) { if (cached) toast('연결이 원활하지 않아 마지막으로 받은 목록을 보여 드려요'); else { show('login'); $('lerr').textContent = '연결이 원활하지 않아요'; } } }
