@@ -935,7 +935,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261216-37'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261216-38'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1253,7 +1253,7 @@ function leadRow(l, i){
     <div class="av" style="background:${AV[i%5]};color:${AVT[i%5]}">${esc((l.name||'?')[0])}</div>
     <div class="info"><div class="nm">${esc(l.name)}${l.star?`<span class="sti">${STAR_SVG(12)}${l.star}</span>`:''}${l.dupKeys?`<span class="dupb">중복 ${l.dupKeys.length + 1}회</span>`:''}${l.memo?'<span class="mi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></span>':''}${isNew?'<span class="new"></span>':''}</div><div class="sub">${sub}</div></div>
     <span class="tag ${ST[l.status||''].cls}">${ST[l.status||''].label}</span>
-    <a class="call press" aria-label="전화" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a>
+    <a class="call press" aria-label="전화" data-key="${esc(l.key)}" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a>
   </div>`;
 }
 function renderList(){
@@ -1283,7 +1283,7 @@ function openSheet(key){
   $('shLastRow').style.display = l.last && l.last.at ? '' : 'none';
   if (l.last && l.last.at) { const d = new Date(l.last.at); $('shLast').textContent = `${l.last.by} · ${d.getMonth()+1}/${d.getDate()} ${hm(d)} ${l.last.st ? ST[l.last.st] ? ST[l.last.st].label : l.last.st : '미처리'}`; }
   if (v) { const d = parseYmd(v.date); $('shVisit').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${v.time || ''}`; }
-  $('shCall').href = 'tel:' + l.phone.replace(/\D/g,'');
+  $('shCall').href = 'tel:' + l.phone.replace(/\D/g,''); $('shCall').dataset.key = l.key;
   $('shDupRow').style.display = l.dups ? '' : 'none';
   if (l.dups) $('shDup').innerHTML = l.dups.map(x => { const d = x.time ? new Date(x.time) : null; return (d ? `${d.getMonth()+1}/${d.getDate()} ${hm(d)}` : '-') + ' · ' + esc(x.src || '') + (x.medium ? ' ' + esc(x.medium) : ''); }).join('<br>');
   drawMemo(l);
@@ -2164,7 +2164,7 @@ function renderCal(){
   const sd = parseYmd(selDate), arr = (byDate[selDate]||[]).slice().sort((a,b) => (vis(a)||{time:''}).time.localeCompare((vis(b)||{time:''}).time));
   $('selTitle').textContent = `${sd.getMonth()+1}월 ${sd.getDate()}일 ${WD[sd.getDay()]}요일`;
   $('selCount').textContent = arr.length ? `방문 ${arr.length}명` : '';
-  $('selList').innerHTML = arr.length ? arr.map(l => `<div class="rsv lead" onclick="openSheet('${esc(l.key)}')" role="button"><div class="tm">${esc((vis(l)||{}).time||'-')}</div><div class="info"><div class="nm">${esc(l.name)} ${isReq(l) ? '<span class="tag s-req" style="margin-left:4px">방문 신청</span>' : `<span class="tag ${ST[l.status||''].cls}" style="margin-left:4px">${ST[l.status||''].label}</span>`}</div><div class="sub">${esc(l.src)} · ${esc(l.type||'')} · ${esc(l.phone)}</div></div><a class="call press" aria-label="전화" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a></div>`).join('')
+  $('selList').innerHTML = arr.length ? arr.map(l => `<div class="rsv lead" onclick="openSheet('${esc(l.key)}')" role="button"><div class="tm">${esc((vis(l)||{}).time||'-')}</div><div class="info"><div class="nm">${esc(l.name)} ${isReq(l) ? '<span class="tag s-req" style="margin-left:4px">방문 신청</span>' : `<span class="tag ${ST[l.status||''].cls}" style="margin-left:4px">${ST[l.status||''].label}</span>`}</div><div class="sub">${esc(l.src)} · ${esc(l.type||'')} · ${esc(l.phone)}</div></div><a class="call press" aria-label="전화" data-key="${esc(l.key)}" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a></div>`).join('')
     : '<div class="empty">예약된 방문이 없어요</div>';
   const ins = (inDate[selDate]||[]).slice().sort((a,b) => b.t - a.t);
   $('selInCount').textContent = ins.length ? `${ins.length}명` : '';
@@ -2202,6 +2202,25 @@ function renderStats(){
 /* ───── 시작 ───── */
 document.addEventListener('focusin', e => { if (e.target.matches('#login input,#pwchange input')) setTimeout(() => { const sc = e.target.closest('.screen'); $('app').scrollTop = 0; const d = e.target.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight / 3; if (d > 0) sc.scrollTop += d; }, 300); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter') { if ($('login').classList.contains('on')) doLogin(); else if ($('pwchange').classList.contains('on')) doChangePw(); } });
+/* 앱에서 전화를 걸고 돌아오면 "통화 녹음 파일을 올리겠습니까?" → 예: 그 고객 메모 화면에서 녹음 파일 고르기 → AI 요약이 메모에 들어감 */
+let callPend = null;
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="tel:"][data-key]');
+  if (a && token && !isRO()) callPend = { key: a.dataset.key, at: Date.now() };
+}, true);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !callPend) return;
+  const p = callPend; callPend = null;
+  if (Date.now() - p.at < 8000 || Date.now() - p.at > 3 * 3600000) return; // 바로 끊었거나 너무 오래된 건 묻지 않음
+  setTimeout(() => askRec(p.key), 600);
+});
+async function askRec(key){
+  const l = byKey(key); if (!l || isRO()) return;
+  if (!(await askYesNo('통화 녹음 파일을 올리겠습니까?', `${l.name}님과의 통화 녹음을 올리면 AI가 요약해서 메모에 넣어 드려요`, {yes: '녹음 올리기', no: '나중에'}))) return;
+  if (curKey !== key || !$('sheet').classList.contains('on')) openSheet(key);
+  showMemo();
+  const inp = document.querySelector('#memoEdit .recbtn input'); if (inp) inp.click();
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token && Date.now() - loadedAt > 5*60000 && $('home').classList.contains('on')) load(); });
 // 초대 링크(?invite=코드)로 열면 아이디·비밀번호 없이 파트너로 로그인
 async function handleInvite(code){
