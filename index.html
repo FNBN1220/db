@@ -484,7 +484,6 @@ html,body{overscroll-behavior-y:contain}
 .ptr svg{transform-origin:50% 50%}
 .ptr.go svg{animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
-#hubRef.spin svg{animation:ptrspin .8s linear infinite}
 
 /* 칸이 있는 달력 (폰) */
 .cal{padding:16px 12px 12px}
@@ -1002,7 +1001,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261216-41'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-42'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1719,7 +1718,7 @@ function renderHAcc(){
 /* ───── 관리자 첫 화면 (오늘 0시부터 현장별 인입) ───── */
 let hubCnt = null, hubAt = 0, hubRun = null, hubAgain = false;
 function showHub(){ closeSheet(); show('hub'); drawHub(); if (!hubCnt || Date.now() - hubAt > 60000) loadHub(); }
-function hubSpin(on){ const b = $('hubRef'); if (b) b.classList.toggle('spin', on); }
+function hubSpin(on){ const b = $('hubRef'); if (b) b.classList.toggle('spinning', on); }
 const hubTotal = () => ((user && user.sites) || []).reduce((t, x) => { const v = (hubCnt || {})[x.code]; return t + (v ? (v.inN || 0) + (v.callN || 0) : 0); }, 0);
 // 현장마다 따로 동시에 불러옴 (한 번에 다 읽으면 10초 넘게 걸려서) · 불러온 현장부터 바로 숫자 표시
 function loadHub(force){
@@ -2251,13 +2250,13 @@ const FL_COL = {'구글':'#3182F6','네이버':'#03C75A','인스타':'#E1306C','
 async function loadFlow(force){
   if (flowBusy) return; if (!token || !site) return;
   if (flowSite !== site) { flowData = null; flowSel = -1; renderFlow(); }
-  flowBusy = true; $('flRef').classList.add('spin');
+  flowBusy = true; $('flRef').classList.add('spinning');
   try {
     const j = await api('traffic', {site, force: !!force});
     if (j.ok) { flowData = j; flowSite = site; renderFlow(); }
     else if (force) toast(j.error || '불러오지 못했어요');
   } catch(e) { if (force) toast('연결이 원활하지 않아요'); }
-  finally { flowBusy = false; $('flRef').classList.remove('spin'); }
+  finally { flowBusy = false; $('flRef').classList.remove('spinning'); }
 }
 setInterval(() => { if (!document.hidden && $('flow').classList.contains('on')) loadFlow(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('flow').classList.contains('on')) loadFlow(); });
