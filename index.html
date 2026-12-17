@@ -728,6 +728,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .cask{display:flex;gap:8px;margin-top:10px}.cask button{flex:1;border:0;border-radius:10px;padding:9px 0;font-size:14px;font-weight:700;background:var(--blue,#3182F6);color:#fff;cursor:pointer}.cask button.no{background:#E5E8EB;color:#4E5968}
 .chemo{display:none;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px;background:#fff;border-top:1px solid #EEF0F3;max-height:42vh;overflow-y:auto}.chemo.on{display:grid}.chemo button{border:0;background:#F7F8FA;border-radius:14px;padding:4px;cursor:pointer;aspect-ratio:1}.chemo img{width:100%;height:100%;object-fit:contain;display:block}.cemo img{width:132px;height:132px;object-fit:contain;display:block}#chEmoBtn.on{color:var(--blue,#3182F6)}
 .chmore{display:block;margin:4px auto 10px;border:0;background:#E8EBEE;color:#4E5968;font-size:13px;font-weight:600;border-radius:14px;padding:8px 14px;cursor:pointer}
+.chplus{display:none;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 12px;background:#fff;border-top:1px solid #EEF0F3}.chplus.on{display:grid}.chplus label{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;color:#4E5968}.chplus i{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center}#chPlusBtn.on{color:var(--blue,#3182F6)}#chPlusBtn svg{transition:transform .15s}#chPlusBtn.on svg{transform:rotate(45deg)}
 .vsite > .cav{flex:0 0 44px;width:44px;height:44px;min-width:44px}.vsite > .lt{flex:0 0 auto}
 </style>
 </head>
@@ -872,9 +873,10 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
     <div class="chcal" id="chCal"></div>
     <div class="chmsgs" id="chMsgs"></div>
     <button class="chdown press" id="chDown" onclick="chLatest()">맨 아래로 ↓</button>
+    <div class="chplus" id="chPlus"><label class="press"><i style="background:#3182F6"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg></i><span>사진</span><input type="file" accept="image/*" multiple hidden onchange="chAttach(this)"></label><label class="press"><i style="background:#F04452"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></i><span>동영상</span><input type="file" accept="video/*" multiple hidden onchange="chAttach(this)"></label><label class="press"><i style="background:#00A86B"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></i><span>파일</span><input type="file" multiple hidden onchange="chAttach(this)"></label></div>
     <div class="chemo" id="chEmo"></div>
     <div class="chbar">
-      <label class="cbtn press" aria-label="사진·동영상·파일 보내기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="file" multiple hidden onchange="chAttach(this)"></label>
+      <button class="cbtn press" id="chPlusBtn" aria-label="사진·동영상·파일 보내기" onclick="toggleChPlus()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="cbtn press" id="chEmoBtn" aria-label="이모티콘" onclick="toggleChEmo()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 007 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>
       <textarea id="chText" rows="1" placeholder="메시지 입력" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
       <button class="cbtn send press" aria-label="보내기" onclick="chSend()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -1163,7 +1165,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-50'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-52'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1302,6 +1304,7 @@ async function loadRooms(){
     if (CH.roomsAt && j.unread > CH.unread && !$('chat').classList.contains('on')) { chatDing(); const r = j.rooms.find(x => x.unread && !x.bot); toast(r ? `관리자 대화 · ${r.name} · ${r.last || ''}` : '새 대화가 왔어요'); }
     CH.rooms = j.rooms; CH.me = j.me; CH.unread = j.unread; CH.roomsAt = Date.now();
     drawChatBadges(); if ($('chats').classList.contains('on')) drawRooms();
+    chPrefetch();
   } catch(e) {}
 }
 // 뒤로 가기: 대화에 들어오기 직전에 머물던 화면으로 돌아감
@@ -1339,10 +1342,25 @@ try { Object.keys(localStorage).forEach(k => { if (k.indexOf('dbc_chat_') === 0)
 CH.mem = {};
 function chAdd(m){ if (CH.ids.has(m.id)) return false; CH.ids.add(m.id); CH.msgs.push(m); return true; }
 function chSave(room){ CH.mem[room] = {msgs: CH.msgs, last: CH.last}; clearTimeout(CH.saveT); CH.saveT = setTimeout(() => chCacheSet(chCacheKey(room), {msgs: CH.msgs, last: CH.last}), 800); }
+// 앱이 켜지면 대화방 기록을 미리 폰에 받아 둠 → 대화방은 들어가자마자 바로 보임 (이후엔 새 글만 받음)
+async function chPrefetch(){
+  if (CH.prefetching) return; CH.prefetching = true;
+  try {
+    for (const r of CH.rooms) {
+      if (r.bot || CH.mem[r.room]) continue;
+      const k = chCacheKey(r.room), c = await chCacheGet(k);
+      if (c && c.msgs) { CH.mem[r.room] = c; continue; }
+      const j = await api('chatGet', {room: r.room, after: 0, read: false});
+      if (!j.ok) continue;
+      const v = {msgs: j.msgs.sort((a, b) => a.t - b.t), last: j.msgs.reduce((x, m) => Math.max(x, m.t), 0)};
+      if (!CH.mem[r.room]) { CH.mem[r.room] = v; chCacheSet(k, v); }
+    }
+  } catch(e) {} finally { CH.prefetching = false; }
+}
 async function openRoom(room, jump){
   const cur = curScreen(); if (cur !== 'chat') CH.roomBack = cur === 'prof' ? 'chats' : cur;
   stopRoom(); closeSheet(); show('chat');
-  CH.room = room; CH.ask = null; CH.win = 300; CH.range = null; CH.found = null; $('chEmo').classList.remove('on'); $('chEmoBtn').classList.remove('on');
+  CH.room = room; CH.ask = null; CH.win = 300; CH.range = null; CH.found = null; $('chEmo').classList.remove('on'); $('chEmoBtn').classList.remove('on'); $('chPlus').classList.remove('on'); $('chPlusBtn').classList.remove('on');
   CH.msgs = []; CH.ids = new Set(); CH.last = 0; CH.otherRead = 0;
   const r = roomInfo(room);
   setAv($('chAv'), r.name, r.photo, r.bot); $('chName').textContent = r.name;
@@ -1432,8 +1450,14 @@ async function botAsk(yes){
 }
 /* 이모티콘 (하늘다람쥐 12종) */
 const EMO_N = 12;
+function toggleChPlus(){
+  const on = !$('chPlus').classList.contains('on');
+  $('chPlus').classList.toggle('on', on); $('chPlusBtn').classList.toggle('on', on);
+  if (on) { $('chEmo').classList.remove('on'); $('chEmoBtn').classList.remove('on'); }
+}
 function toggleChEmo(){
   const p = $('chEmo'), on = !p.classList.contains('on');
+  if (on) { $('chPlus').classList.remove('on'); $('chPlusBtn').classList.remove('on'); }
   if (on && !p.children.length) p.innerHTML = Array.from({length: EMO_N}, (_, i) => { const id = 'g' + pad(i + 1); return `<button class="press" onclick="chEmoSend('${id}')"><img src="emo/${id}.webp" alt=""></button>`; }).join('');
   p.classList.toggle('on', on); $('chEmoBtn').classList.toggle('on', on);
   if (on) { closeChSearch(); $('chCal').classList.remove('on'); }
@@ -1473,6 +1497,7 @@ async function chSend(){
 document.addEventListener('keydown', e => { if (e.target && e.target.id === 'chText' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && !isMobileDev()) { e.preventDefault(); chSend(); } });
 async function chAttach(inp){
   const files = Array.from(inp.files || []); inp.value = '';
+  $('chPlus').classList.remove('on'); $('chPlusBtn').classList.remove('on');
   for (const f of files) {
     if (f.size > 200 * 1024 * 1024) { toast(`${f.name}: 200MB까지 보낼 수 있어요`); continue; }
     const room = CH.room, id = 'u' + Date.now() + Math.random().toString(36).slice(2, 6);
@@ -1705,7 +1730,8 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     }
     const cur = document.querySelector('.screen.on'), id = cur ? cur.id : '';
     if (id === 'chat') {
-      if ($('chEmo').classList.contains('on')) toggleChEmo();
+      if ($('chPlus').classList.contains('on')) toggleChPlus();
+      else if ($('chEmo').classList.contains('on')) toggleChEmo();
       else if ($('chSearch').classList.contains('on')) closeChSearch();
       else if ($('chCal').classList.contains('on')) $('chCal').classList.remove('on');
       else closeRoom();
