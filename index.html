@@ -694,9 +694,13 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .ctm{font-size:11px;color:var(--t4);white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
 .crow:not(.me) .ctm{align-items:flex-start}
 .ctm .rd{color:var(--blue);font-weight:800}
+.bcards{margin-top:8px;display:flex;flex-direction:column;gap:6px}.bcard{background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;border:1px solid #E5E8EB}.bcard em{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:6px;padding:2px 6px;margin-bottom:6px}.bcard.alt em{background:#8B95A1}
+.bcard .bth{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:6px;background:#191F28}.bcard .bv{position:relative;display:inline-block}.bcard .bv img{display:block;max-width:100%;max-height:220px;border-radius:10px}.bcard .bct{display:flex;gap:8px;align-items:center}.bcard .bct b{display:block;font-size:13px;color:#191F28;font-weight:700;word-break:break-all}.bcard .bct small{display:block;font-size:12px;color:#8B95A1;margin-top:2px}
+.bcard .bfi{flex:none;white-space:nowrap;min-width:38px;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:var(--blue);background:#E8F3FF;border-radius:8px;padding:8px 6px;margin-bottom:6px;display:inline-block}.bcard .bmini .bth,.bcard .bmini img{width:44px;height:44px;object-fit:cover;margin:0;border-radius:8px}.bcard .bmini .vplay{display:none}.bcard .bgo{display:block;margin-top:6px;font-size:13px;color:var(--blue);font-weight:600}
 .cref{display:block;margin-top:6px;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;color:var(--blue);font-weight:600;cursor:pointer}
 .cprog{height:4px;background:#E5E8EB;border-radius:2px;margin-top:6px;overflow:hidden}.cprog i{display:block;height:100%;background:#fff;width:0}
 .crow.me .cprog{background:rgba(255,255,255,.35)}
+#pcNoti{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px;width:330px;max-width:calc(100vw - 40px)}.pcn{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 12px 12px 14px;cursor:pointer;animation:pcnIn .25s ease;transition:opacity .35s,transform .35s}.pcn.out{opacity:0;transform:translateY(10px)}.pcn-t{flex:1;min-width:0}.pcn-t b{display:block;font-size:14px;color:#191F28}.pcn-t span{display:block;font-size:13px;color:#4E5968;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.pcn-on{border:0;background:var(--blue);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:7px 12px;cursor:pointer}.pcn-x{border:0;background:none;font-size:20px;color:#8B95A1;cursor:pointer;padding:0 4px}@keyframes pcnIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .chreply{display:none;align-items:center;gap:8px;padding:8px 10px 8px 14px;background:#fff;border-top:1px solid var(--line)}.chreply.on{display:flex}.chreply>div{flex:1;min-width:0;border-left:3px solid var(--blue);padding-left:10px}.chreply b{display:block;font-size:13px;color:var(--blue)}.chreply span{display:block;font-size:13px;color:#6B7684;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cquote{display:block;margin:0 0 6px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.06);border-left:3px solid var(--blue);font-size:13px;line-height:1.35;cursor:pointer}.cquote b{display:block;font-size:12px;font-weight:700}.cquote span{display:block;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}.crow.me .cquote{background:rgba(255,255,255,.2);border-left-color:#fff}
 .chbar{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
@@ -742,7 +746,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .cbx-empty{text-align:center;color:#8B95A1;font-size:14px;margin-top:60px}
 .cbb a.clink{color:inherit;text-decoration:underline;word-break:break-all}.crow:not(.me) .cbb a.clink{color:#1B64DA}
 .cbb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.chmenu{position:absolute;z-index:9;display:none;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);overflow:hidden}.chmenu.on{display:flex}.chmenu button{border:0;background:#fff;padding:12px 18px;font-size:15px;font-weight:600;color:#191F28;cursor:pointer}.chmenu button+button{border-left:1px solid #EEF0F3}.chmenu button.del{color:#F04452}.chmenu button.mine{display:none}.chmenu.own button.mine{display:block}.chmenu.notext button.txt,.chmenu.notext button.edit{display:none}
+.chmenu{position:absolute;z-index:9;display:none;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);overflow:hidden}.chmenu.on{display:flex}.chmenu button{border:0;background:#fff;padding:12px 18px;font-size:15px;font-weight:600;color:#191F28;cursor:pointer}.chmenu button+button{border-left:1px solid #EEF0F3}.chmenu button.del{color:#F04452}.chmenu button.ownonly,.chmenu button.delable{display:none}.chmenu.own button.ownonly,.chmenu.candel button.delable{display:block}.chmenu.notext button.txt,.chmenu.notext button.edit{display:none}
 .cbb.deleted{background:transparent !important;border:1px solid #D1D6DB;color:#8B95A1 !important;font-style:italic}.ctm .ed{margin-right:3px}
 textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outline:none}
 .chsel{position:absolute;inset:0;z-index:10;display:none;background:rgba(0,0,0,.4);align-items:flex-end}.chsel.on{display:flex}.chsel-box{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:80%}.chsel-hd{display:flex;align-items:center;justify-content:space-between}.chsel-hd b{font-size:17px}.chsel-tip{font-size:13px;color:#8B95A1;margin:0}.chsel-txt{flex:1;min-height:80px;overflow-y:auto;font-size:17px;line-height:1.6;white-space:pre-wrap;word-break:break-word;background:#F7F8FA;border-radius:14px;padding:14px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
@@ -896,7 +900,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
     <div class="chcal" id="chCal"></div>
     <div class="chmsgs" id="chMsgs"></div>
     <div class="chview" id="chView"><div class="chview-hd"><button class="icon-btn" aria-label="닫기" onclick="chViewClose()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="chViewN"></span><a id="chViewDl" class="icon-btn" aria-label="저장" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a></div><div class="chview-body" id="chViewBody"></div><button class="chview-nav l" onclick="chViewGo(-1)" aria-label="이전">‹</button><button class="chview-nav r" onclick="chViewGo(1)" aria-label="다음">›</button><div class="chview-cap" id="chViewCap"></div></div>
-    <div class="chmenu" id="chMenu"><button class="press" onclick="chReplyOpen()">답장</button><button class="press txt" onclick="chCopy()">복사</button><button class="press txt" onclick="chSelOpen()">선택 복사</button><button class="press mine edit" onclick="chEditOpen()">수정</button><button class="press mine del" onclick="chDel()">삭제</button></div>
+    <div class="chmenu" id="chMenu"><button class="press" onclick="chReplyOpen()">답장</button><button class="press txt" onclick="chCopy()">복사</button><button class="press txt" onclick="chSelOpen()">선택 복사</button><button class="press ownonly edit" onclick="chEditOpen()">수정</button><button class="press delable del" onclick="chDel()">삭제</button></div>
     <div class="chsel" id="chEditBox"><div class="chsel-box"><div class="chsel-hd"><b>메시지 수정</b><button class="icon-btn" aria-label="닫기" onclick="chEditClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><textarea id="chEditTxt" class="chsel-txt" rows="5"></textarea><button class="btn-primary press" onclick="chEditSave()">수정 완료</button></div></div>
     <div class="chsel" id="chSel"><div class="chsel-box"><div class="chsel-hd"><b>선택해서 복사</b><button class="icon-btn" aria-label="닫기" onclick="chSelClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="chsel-tip">복사할 부분을 길게 눌러 끌어서 고른 뒤 아래 버튼을 누르세요</p><div class="chsel-txt" id="chSelTxt"></div><button class="btn-primary press" onclick="chSelCopy()">선택한 글 복사</button></div></div>
     <div class="chbox" id="chBox"><div class="chbox-hd"><b>모아보기</b><button class="icon-btn" aria-label="닫기" onclick="closeChBox()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="chbox-tabs"><button data-t="media" onclick="drawChBox('media')">사진·동영상</button><button data-t="file" onclick="drawChBox('file')">파일</button><button data-t="link" onclick="drawChBox('link')">링크</button></div><div class="chbox-body" id="chBoxBody"></div></div>
@@ -1194,7 +1198,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261217-65'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-66'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1330,7 +1334,7 @@ async function loadRooms(){
   try {
     const j = await api('chatRooms');
     if (!j.ok) throw new Error(j.error);
-    if (CH.roomsAt && j.unread > CH.unread && !$('chat').classList.contains('on')) { chatDing(); const r = j.rooms.find(x => x.unread && !x.bot); toast(r ? `관리자 대화 · ${r.name} · ${r.last || ''}` : '새 대화가 왔어요'); }
+    if (CH.roomsAt && j.unread > CH.unread && !$('chat').classList.contains('on')) { chatDing(); const r = j.rooms.find(x => x.unread && !x.bot); CH.rooms = j.rooms; chNoti(r ? '관리자 대화 · ' + r.name : '관리자 대화', r ? (r.last || '') : '새 대화가 왔어요', r ? r.room : ''); }
     // 서버에서 지난 대화를 고쳤으면(사진 붙이기 등) 폰에 저장된 대화를 비우고 다시 받음
     const rk = 'dbc_chat_rev_' + (user && user.id); let oldRev = ''; try { oldRev = localStorage.getItem(rk) || ''; } catch(e) {}
     if (j.rev && j.rev !== oldRev) { CH.mem = {}; for (const r of j.rooms) await chCacheSet(chCacheKey(r.room), null); try { localStorage.setItem(rk, j.rev); } catch(e) {} if (CH.room && $('chat').classList.contains('on')) { const rm = CH.room; CH.room = null; openRoom(rm); } }
@@ -1352,7 +1356,7 @@ function goScreen(id){
 }
 function showChats(){
   const cur = curScreen(); if (!CHAT_SCR.includes(cur)) CH.back = cur;
-  closeSheet(); stopRoom(); show('chats'); drawRooms(); loadRooms();
+  closeSheet(); stopRoom(); show('chats'); drawRooms(); loadRooms(); pcPermAsk();
 }
 function chatsBack(){ stopRoom(); goScreen(CH.back || (isHub() ? 'hub' : 'vsites')); }
 function drawRooms(){
@@ -1672,7 +1676,9 @@ function linkify(t){
     if (!m || m.kind === 'del' || m.kind === 'up' || /^[pub]/.test(String(m.id)) && CH.pending[m.id]) return;
     CH.press = m; CH.pressAt = Date.now();
     const menu = $('chMenu'), chat = $('chat').getBoundingClientRect(), r = el.getBoundingClientRect();
-    menu.classList.toggle('own', m.from === (CH.me && CH.me.id) && !String(m.id).startsWith('p'));
+    const mineM = m.from === (CH.me && CH.me.id) && !String(m.id).startsWith('p');
+    menu.classList.toggle('own', mineM && m.kind === 'text');
+    menu.classList.toggle('candel', mineM || (!!(CH.me && CH.me.boss) && !String(m.id).startsWith('p')));
     menu.classList.toggle('notext', !(m.kind === 'text' || m.kind === 'bot') || !(m.text || '').trim());
     menu.classList.add('on');
     const w = menu.offsetWidth, h = menu.offsetHeight;
@@ -1802,7 +1808,7 @@ function msgBody(m){
   if (m.kind === 'del') return '<div class="cbb deleted">삭제된 메시지예요</div>';
   if (m.kind === 'text' && /^\[파일\] \S/.test(m.text || '') && !/\n/.test(m.text)) { const fn = m.text.slice(5).trim(); return `<div class="cbb media"><div class="cfile none" onclick="toast('카톡 때 보낸 파일이라 원본이 앱에 아직 없어요')"><i>${esc((fn.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(fn)}</b><small>카톡 보관 · 원본 없음</small></div></div></div>`; }
   let h = `<div class="cbb">${quoteHtml(m)}${linkify(m.text)}`;
-  if (m.ref && m.from === 'bot') h += `<span class="cref" onclick="jumpRef('${esc(m.ref)}')">↗ 그 대화로 가기</span>`;
+  if (m.ref && m.from === 'bot') h += String(m.ref).charAt(0) === '{' ? botCards(m.ref) : `<span class="cref" onclick="jumpRef('${esc(m.ref)}')">↗ 그 대화로 가기</span>`;
   return h + '</div>';
 }
 function renderMsgs(toBottom){
@@ -1872,6 +1878,28 @@ async function chEmoSend(id){
 }
 /* 대화 알림음 — 관리자 대화에만 씀 (분타.mp3) */
 let chSnd = null;
+// PC에서는 카톡처럼 오른쪽 아래에 알림 카드 (창을 안 보고 있으면 윈도우 알림도)
+function chNoti(title, body, room){
+  if (isMobileDev()) { toast(title + ' · ' + body); return; }
+  const r = (CH.rooms || []).find(x => x.room === room) || {};
+  let box = $('pcNoti'); if (!box) { box = document.createElement('div'); box.id = 'pcNoti'; document.body.appendChild(box); }
+  const card = document.createElement('div'); card.className = 'pcn';
+  card.innerHTML = `${avHtml(r.name || title, r.photo || '', r.bot)}<div class="pcn-t"><b>${esc(r.name || title)}</b><span>${esc(body || '')}</span></div><button class="pcn-x" aria-label="닫기">×</button>`;
+  card.onclick = e => { card.remove(); if (e.target.classList.contains('pcn-x')) return; window.focus(); if (room) { closeSheet(); openRoom(room); } };
+  box.appendChild(card); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { card.classList.add('out'); setTimeout(() => card.remove(), 400); }, 7000);
+  if (!document.hasFocus() && 'Notification' in window && Notification.permission === 'granted') {
+    navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.showNotification(title, { body, tag: 'chat-' + room, icon: 'icon-192.png', data: { link: location.origin + location.pathname + '?chat=' + encodeURIComponent(room) } }); }).catch(() => {});
+  }
+}
+function pcPermAsk(){
+  if (isMobileDev() || !('Notification' in window) || Notification.permission !== 'default' || CH.permAsked) return; CH.permAsked = 1;
+  let box = $('pcNoti'); if (!box) { box = document.createElement('div'); box.id = 'pcNoti'; document.body.appendChild(box); }
+  const card = document.createElement('div'); card.className = 'pcn';
+  card.innerHTML = `<div class="pcn-t"><b>PC 알림 켜기</b><span>창을 내려놔도 새 대화가 오면 오른쪽 아래에 알려 드려요</span></div><button class="pcn-on">켜기</button><button class="pcn-x" aria-label="닫기">×</button>`;
+  card.onclick = e => { card.remove(); if (e.target.classList.contains('pcn-on')) Notification.requestPermission().then(p => { if (p === 'granted') toast('PC 알림을 켰어요'); }); };
+  box.appendChild(card);
+}
 function chatDing(){ try { if (!chSnd) chSnd = new Audio('chat-alert.mp3'); chSnd.currentTime = 0; const p = chSnd.play(); if (p) p.catch(() => {}); } catch(e) {} }
 async function chSend(){
   const ta = $('chText'), text = ta.value.trim(); if (!text || !CH.room) return;
@@ -1983,6 +2011,20 @@ function jumpMsg(id){
   CH.found = id; document.querySelectorAll('#chMsgs .crow.found').forEach(x => x.classList.remove('found'));
   chScrollTo(el, true); el.classList.add('found'); chDownUI();
 }
+// 솔타 답: 정답 1개(크게) + 비슷한 것 2개 · 누르면 그 대화로
+function botCards(ref){
+  let o; try { o = JSON.parse(ref); } catch(e) { return ''; }
+  const r = (o && o.r) || []; if (!r.length) return '';
+  return '<div class="bcards">' + r.map((x, i) => {
+    const fid = esc(x.fid || ''), ext = esc(((x.fname || '').split('.').pop() || 'FILE').slice(0, 4).toUpperCase());
+    const th = x.kind === 'img' ? `<img class="bth" src="https://lh3.googleusercontent.com/d/${fid}=w480" loading="lazy" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${fid}&sz=w480'">`
+      : x.kind === 'video' ? `<div class="bth bv"><img src="https://drive.google.com/thumbnail?id=${fid}&sz=w480" loading="lazy"><span class="vplay"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>`
+      : x.kind === 'file' ? `<i class="bfi">${ext}</i>` : '';
+    const title = x.kind === 'text' ? (x.snip || '') : (x.fname || x.snip || (x.kind === 'img' ? '사진' : '동영상'));
+    const sub = (x.kind !== 'text' && x.snip ? x.snip + ' · ' : '') + (x.rn ? x.rn + ' 방 · ' : '') + chDay(x.t) + ' · ' + (x.name || '');
+    return `<div class="bcard ${i ? 'alt' : 'best'}" onclick="jumpRef('${esc(x.room)}#${esc(x.id)}')"><em>${i ? '비슷한 것' : '정답'}</em>${i ? '' : th}<div class="bct">${i && th ? `<span class="bmini">${th}</span>` : ''}<div><b>${esc(title)}</b><small>${esc(sub)}</small></div></div>${i ? '' : '<span class="bgo">↗ 그 대화로 가기</span>'}</div>`;
+  }).join('') + '</div>';
+}
 function jumpRef(ref){
   const p = String(ref).split('#'), room = p.length > 1 ? p[0] : CH.room, id = p.length > 1 ? p[1] : p[0];
   if (room === CH.room) jumpMsg(id); else openRoom(room, id);
@@ -2028,7 +2070,7 @@ function openChatFromLink(){
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && canChat() && Date.now() - CH.roomsAt > 30000) loadRooms(); });
 // 앱을 켜 두고 다른 화면에 있을 때도 새 대화를 알림+분타로 알려 줌 (대화방 안에서는 소리 없음)
-setInterval(() => { if (!document.hidden && canChat() && !$('chat').classList.contains('on') && Date.now() - CH.roomsAt > 25000) loadRooms(); }, 30000);
+setInterval(() => { if ((!document.hidden || !isMobileDev()) && canChat() && !$('chat').classList.contains('on') && Date.now() - CH.roomsAt > 25000) loadRooms(); }, 30000);
 
 /* ───── 사용 안내 ───── */
 let tutI = 0, tutAfter = null;
@@ -3120,7 +3162,7 @@ function fb(){
     const reg = await navigator.serviceWorker.register('sw.js');
     const msg = firebase.messaging();
     msg.onMessage(p => { const n = p.notification || {}, d = p.data || {};
-      if (d.chat) { if ($('chat').classList.contains('on') && CH.room === d.chat) pullRoom(); else { chatDing(); toast(`${n.title} · ${n.body}`); CH.roomsAt = 0; loadRooms(); } return; }
+      if (d.chat) { if ($('chat').classList.contains('on') && CH.room === d.chat) pullRoom(); else { chatDing(); chNoti(n.title || '관리자 대화', n.body || '', d.chat); CH.roomsAt = Date.now(); loadRooms(); } return; }
       toast(n.body ? `${n.title} · ${n.body}` : '새 고객이 들어왔어요'); load(); });
     return {msg, reg};
   })();
