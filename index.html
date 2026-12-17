@@ -740,7 +740,9 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .cbx-empty{text-align:center;color:#8B95A1;font-size:14px;margin-top:60px}
 .cbb a.clink{color:inherit;text-decoration:underline;word-break:break-all}.crow:not(.me) .cbb a.clink{color:#1B64DA}
 .cbb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.chmenu{position:absolute;z-index:9;display:none;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);overflow:hidden}.chmenu.on{display:flex}.chmenu button{border:0;background:#fff;padding:12px 18px;font-size:15px;font-weight:600;color:#191F28;cursor:pointer}.chmenu button+button{border-left:1px solid #EEF0F3}
+.chmenu{position:absolute;z-index:9;display:none;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);overflow:hidden}.chmenu.on{display:flex}.chmenu button{border:0;background:#fff;padding:12px 18px;font-size:15px;font-weight:600;color:#191F28;cursor:pointer}.chmenu button+button{border-left:1px solid #EEF0F3}.chmenu button.del{color:#F04452}.chmenu button.mine{display:none}.chmenu.own button.mine{display:block}
+.cbb.deleted{background:transparent !important;border:1px solid #D1D6DB;color:#8B95A1 !important;font-style:italic}.ctm .ed{margin-right:3px}
+textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outline:none}
 .chsel{position:absolute;inset:0;z-index:10;display:none;background:rgba(0,0,0,.4);align-items:flex-end}.chsel.on{display:flex}.chsel-box{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:80%}.chsel-hd{display:flex;align-items:center;justify-content:space-between}.chsel-hd b{font-size:17px}.chsel-tip{font-size:13px;color:#8B95A1;margin:0}.chsel-txt{flex:1;min-height:80px;overflow-y:auto;font-size:17px;line-height:1.6;white-space:pre-wrap;word-break:break-word;background:#F7F8FA;border-radius:14px;padding:14px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .vwrap{position:relative}.vexp{position:absolute;right:8px;top:8px;z-index:2;border:0;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;width:34px;height:34px;cursor:pointer}
 .chview{position:absolute;inset:0;z-index:12;background:#000;display:none;flex-direction:column}.chview.on{display:flex}
@@ -892,7 +894,8 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
     <div class="chcal" id="chCal"></div>
     <div class="chmsgs" id="chMsgs"></div>
     <div class="chview" id="chView"><div class="chview-hd"><button class="icon-btn" aria-label="닫기" onclick="chViewClose()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="chViewN"></span><a id="chViewDl" class="icon-btn" aria-label="저장" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a></div><div class="chview-body" id="chViewBody"></div><button class="chview-nav l" onclick="chViewGo(-1)" aria-label="이전">‹</button><button class="chview-nav r" onclick="chViewGo(1)" aria-label="다음">›</button><div class="chview-cap" id="chViewCap"></div></div>
-    <div class="chmenu" id="chMenu"><button class="press" onclick="chCopy()">복사</button><button class="press" onclick="chSelOpen()">선택 복사</button></div>
+    <div class="chmenu" id="chMenu"><button class="press" onclick="chCopy()">복사</button><button class="press" onclick="chSelOpen()">선택 복사</button><button class="press mine" onclick="chEditOpen()">수정</button><button class="press mine del" onclick="chDel()">삭제</button></div>
+    <div class="chsel" id="chEditBox"><div class="chsel-box"><div class="chsel-hd"><b>메시지 수정</b><button class="icon-btn" aria-label="닫기" onclick="chEditClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><textarea id="chEditTxt" class="chsel-txt" rows="5"></textarea><button class="btn-primary press" onclick="chEditSave()">수정 완료</button></div></div>
     <div class="chsel" id="chSel"><div class="chsel-box"><div class="chsel-hd"><b>선택해서 복사</b><button class="icon-btn" aria-label="닫기" onclick="chSelClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="chsel-tip">복사할 부분을 길게 눌러 끌어서 고른 뒤 아래 버튼을 누르세요</p><div class="chsel-txt" id="chSelTxt"></div><button class="btn-primary press" onclick="chSelCopy()">선택한 글 복사</button></div></div>
     <div class="chbox" id="chBox"><div class="chbox-hd"><b>모아보기</b><button class="icon-btn" aria-label="닫기" onclick="closeChBox()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="chbox-tabs"><button data-t="media" onclick="drawChBox('media')">사진·동영상</button><button data-t="file" onclick="drawChBox('file')">파일</button><button data-t="link" onclick="drawChBox('link')">링크</button></div><div class="chbox-body" id="chBoxBody"></div></div>
     <button class="chdown press" id="chDown" onclick="chLatest()">맨 아래로 ↓</button>
@@ -1188,7 +1191,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-58'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-59'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1300,7 +1303,7 @@ function afterLogin(){
 
 
 /* ───── 관리자 대화 (대표 ↔ 관리자 보기 계정 1:1 · 찾기 봇 솔타) ───── */
-const CH = { local: {}, win: 300, range: null, ids: new Set(), rooms: [], me: null, room: null, msgs: [], last: 0, otherRead: 0, photos: {}, timer: null, roomsAt: 0, unread: 0, calY: 0, calM: 0, pending: {} };
+const CH = { eafter: {}, local: {}, win: 300, range: null, ids: new Set(), rooms: [], me: null, room: null, msgs: [], last: 0, otherRead: 0, photos: {}, timer: null, roomsAt: 0, unread: 0, calY: 0, calM: 0, pending: {} };
 const BOT_SVG = '<svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/></svg>';
 const AV_BG = ['#6B8DD6','#4FB0A5','#E08B5D','#8E6BD6','#5D9CE0'];
 function canChat(){ return !!(user && !user.sub && (user.viewer || user.admin)); }
@@ -1450,9 +1453,10 @@ function linkify(t){
   const box = () => $('chMsgs');
   const fire = el => {
     const row = el.closest('.crow'), id = row && row.id ? row.id.slice(2) : ''; const m = CH.msgs.find(x => x.id === id) || Object.values(CH.pending).find(x => x.id === id);
-    if (!m || !(m.text || '').trim()) return;
+    if (!m || !(m.text || '').trim() || m.kind === 'del') return;
     CH.press = m; CH.pressAt = Date.now();
     const menu = $('chMenu'), chat = $('chat').getBoundingClientRect(), r = el.getBoundingClientRect();
+    menu.classList.toggle('own', m.from === (CH.me && CH.me.id) && m.kind === 'text' && !String(m.id).startsWith('p'));
     menu.classList.add('on');
     const w = menu.offsetWidth, h = menu.offsetHeight;
     let x = r.left - chat.left + r.width / 2 - w / 2; x = Math.max(8, Math.min(chat.width - w - 8, x));
@@ -1476,6 +1480,24 @@ function linkify(t){
 async function copyText(t){
   try { await navigator.clipboard.writeText(t); return true; } catch(e) {}
   try { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch(e) { return false; }
+}
+function chEditOpen(){ $('chMenu').classList.remove('on'); const m = CH.press; if (!m) return; $('chEditTxt').value = m.text; $('chEditBox').classList.add('on'); setTimeout(() => $('chEditTxt').focus(), 50); }
+function chEditClose(){ $('chEditBox').classList.remove('on'); }
+function chApplyEdit(e){ const m = CH.msgs.find(x => x.id === e.id); if (!m) return false; m.kind = e.kind; m.text = e.text; if (e.edited) m.edited = true; if (e.kind === 'del') { m.fid = ''; m.fname = ''; } return true; }
+async function chEditSave(){
+  const m = CH.press, text = $('chEditTxt').value.trim(); if (!m || !text) return;
+  busy(true);
+  try { const j = await api('chatEdit', {room: CH.room, id: m.id, text}); if (!j.ok) throw new Error(j.error); chApplyEdit(j.edit); chSave(CH.room); renderMsgs(false); chEditClose(); toast('수정했어요'); }
+  catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('수정하지 못했어요: ' + (e.message || '오류')); }
+  finally { busy(false); }
+}
+async function chDel(){
+  $('chMenu').classList.remove('on'); const m = CH.press; if (!m) return;
+  if (!(await askYesNo('이 메시지를 삭제할까요?', '상대방 화면에서도 "삭제된 메시지예요"로 바뀌어요', {yes: '삭제', no: '취소'}))) return;
+  busy(true);
+  try { const j = await api('chatEdit', {room: CH.room, id: m.id, del: true}); if (!j.ok) throw new Error(j.error); chApplyEdit(j.edit); chSave(CH.room); renderMsgs(false); toast('삭제했어요'); }
+  catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('삭제하지 못했어요: ' + (e.message || '오류')); }
+  finally { busy(false); }
 }
 async function chCopy(){ $('chMenu').classList.remove('on'); const m = CH.press; if (!m) return; toast(await copyText(m.text) ? '복사했어요' : '복사하지 못했어요'); }
 function chSelOpen(){ $('chMenu').classList.remove('on'); const m = CH.press; if (!m) return; $('chSelTxt').textContent = m.text; $('chSel').classList.add('on'); }
@@ -1527,13 +1549,14 @@ function closeRoom(){ stopRoom(); if (CH.roomBack && CH.roomBack !== 'chats') { 
 async function pullRoom(tail, all){
   const room = CH.room; if (!room) return;
   try {
-    const j = await api('chatGet', all ? {room, after: 0} : tail ? {room, tail} : {room, after: CH.last});
+    const j = await api('chatGet', all ? {room, after: 0} : tail ? {room, tail} : {room, after: CH.last, eafter: CH.eafter[room] || 0});
     if (!j.ok || room !== CH.room) return;
     if (j.photos) CH.photos = j.photos;
     const atBottom = isAtBottom(), hadLast = CH.last > 0 && CH.msgs.length > 0;
     let added = 0;
     j.msgs.forEach(m => { if (chAdd(m)) added++; CH.last = Math.max(CH.last, m.t); });
     const readChanged = j.otherRead !== CH.otherRead; CH.otherRead = j.otherRead;
+    if (j.edits && j.edits.length) { j.edits.forEach(e => { if (chApplyEdit(e)) added++; CH.eafter[room] = Math.max(CH.eafter[room] || 0, e.at); }); }
     if (added) CH.msgs.sort((a, b) => a.t - b.t);
     if (all) { if (added) { const box = $('chMsgs'), h = box.scrollHeight - box.scrollTop; renderMsgs(false); if (!CH.range) box.scrollTop = box.scrollHeight - h; } }
     else if (added || readChanged || !$('chMsgs').children.length) renderMsgs(atBottom || added && CH.msgs[CH.msgs.length-1].from === (CH.me && CH.me.id));
@@ -1550,6 +1573,7 @@ function msgBody(m){
   if (m.kind === 'file') return `<div class="cbb media"><div class="cfile" onclick="chFileView('${esc(m.id)}')"><i>${esc((m.fname.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(m.fname)}</b><small>${fsz(m.fsize)} · 눌러서 열기</small></div></div></div>`;
   if (m.kind === 'emo') return `<div class="cemo"><img src="emo/${esc(m.text)}.webp" alt="이모티콘" loading="lazy"></div>`;
   if (m.kind === 'up') return `<div class="cbb">${esc(m.fname)} 보내는 중…<div class="cprog"><i id="pg_${m.id}" style="width:${m.pct||0}%"></i></div></div>`;
+  if (m.kind === 'del') return '<div class="cbb deleted">삭제된 메시지예요</div>';
   let h = `<div class="cbb">${linkify(m.text)}`;
   if (m.ref && m.from === 'bot') h += `<span class="cref" onclick="jumpRef('${esc(m.ref)}')">↗ 그 대화로 가기</span>`;
   return h + '</div>';
@@ -1566,7 +1590,7 @@ function renderMsgs(toBottom){
     const d = ymd(new Date(m.t));
     if (d !== lastDay) { html += `<div class="chday" data-day="${d}">${chDay(m.t)}</div>`; lastDay = d; }
     const mine = m.from === meId, bot = m.from === 'bot';
-    const tm = `<div class="ctm">${mine && !r.bot && m.t > CH.otherRead && m.kind !== 'up' && m.ref !== 'kakao' ? '<span class="rd">1</span>' : ''}${chT(m.t)}</div>`;
+    const tm = `<div class="ctm">${mine && !r.bot && m.t > CH.otherRead && m.kind !== 'up' && m.kind !== 'del' && m.ref !== 'kakao' ? '<span class="rd">1</span>' : ''}${m.edited ? '<span class="ed">수정됨</span>' : ''}${chT(m.t)}</div>`;
     const fc = CH.found === m.id ? ' found' : '';
     html += mine ? `<div class="crow me${fc}" id="m_${esc(m.id)}">${tm}${msgBody(m)}</div>`
       : `<div class="crow ${bot ? 'botm' : ''}${fc}" id="m_${esc(m.id)}">${avHtml(m.name, photoOf(m.from), bot, 's')}<div><div class="cn">${esc(m.name)}</div>${msgBody(m)}</div>${tm}</div>`;
@@ -1897,7 +1921,8 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     }
     const cur = document.querySelector('.screen.on'), id = cur ? cur.id : '';
     if (id === 'chat') {
-      if ($('chView').classList.contains('on')) chViewClose();
+      if ($('chEditBox').classList.contains('on')) chEditClose();
+      else if ($('chView').classList.contains('on')) chViewClose();
       else if ($('chSel').classList.contains('on')) chSelClose();
       else if ($('chMenu').classList.contains('on')) $('chMenu').classList.remove('on');
       else if ($('chBox').classList.contains('on')) closeChBox();
