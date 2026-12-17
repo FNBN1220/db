@@ -342,7 +342,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .memobtn.has{background:var(--blue-soft);color:var(--blue)}
 .memobtn.has::after{content:'';position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--blue-soft)}
 .memoview{margin-top:12px;background:#FFF9E6;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.5;color:var(--t1);white-space:pre-wrap;word-break:break-all;cursor:pointer;max-height:140px;overflow:hidden}
-.memoview small{display:block;font-size:12px;font-weight:600;color:#B7860B;margin-bottom:4px}
+.memoview .mday{display:inline-block;font-size:12px;font-weight:700;color:#B7860B;margin:2px 0}.memoview small{display:block;font-size:12px;font-weight:600;color:#B7860B;margin-bottom:4px}
 .stars{display:flex;gap:6px;margin-bottom:4px}
 .stars button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#E5E8EB;border-radius:12px}
 .stars button.on{color:#FFC21A}
@@ -1156,8 +1156,8 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
         <div class="stars" id="starEdit"></div>
         <p class="ffhint" id="starHint">별을 누르면 바로 저장돼요 (5개 만점)</p>
         <h4>이 고객 메모</h4>
-        <textarea id="memoText" maxlength="1000" placeholder="예) 30평대 희망, 주말 통화 선호, 배우자와 함께 방문 예정" oninput="$('memoCnt').textContent=this.value.length+' / 1000'"></textarea>
-        <div class="cnt" id="memoCnt">0 / 1000</div>
+        <textarea id="memoText" maxlength="3000" placeholder="예) 30평대 희망, 주말 통화 선호, 배우자와 함께 방문 예정" oninput="$('memoCnt').textContent=this.value.length+' / 3000'"></textarea>
+        <div class="cnt" id="memoCnt">0 / 3000</div>
         <label class="recbtn press"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>통화 녹음 올려서 요약 넣기<input type="file" accept="audio/*,.m4a,.amr,.3gp,.mp3,.wav,.aac,.ogg" hidden onchange="memoFromRec(this)"></label>
         <button class="btn-primary press" onclick="saveMemo()">메모 저장</button>
         <button class="back" onclick="showMain()">이전으로</button>
@@ -1198,7 +1198,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261217-67'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-68'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -2421,7 +2421,7 @@ function starRow(n, sz){ let h = ''; for (let i = 1; i <= 5; i++) h += `<i class
 function drawMemo(l){
   $('shMemoBtn').classList.toggle('has', !!(l.memo || l.star));
   const v = $('shMemo');
-  if (l.memo || l.star) { v.style.display = ''; v.innerHTML = `<small>${l.memo ? '메모' : '감도'}${l.star ? (l.memo ? ' · 감도' : '') + starRow(l.star, 13) : ''}</small>` + (l.memo ? esc(l.memo) : ''); } else v.style.display = 'none';
+  if (l.memo || l.star) { v.style.display = ''; v.innerHTML = `<small>${l.memo ? '메모' + (l.memoAt ? ' · 마지막 ' + memoStamp(l.memoAt) + (l.memoBy ? ' · ' + esc(l.memoBy) : '') : '') : '감도'}${l.star ? (l.memo ? ' · 감도' : '') + starRow(l.star, 13) : ''}</small>` + (l.memo ? esc(l.memo).replace(/^(— \d{4}\.\d{2}\.\d{2}\([일월화수목금토]\) —)$/gm, '<span class="mday">$1</span>') : ''); } else v.style.display = 'none';
 }
 function drawStarEdit(n){
   let h = ''; for (let i = 1; i <= 5; i++) h += `<button class="press ${i <= n ? 'on' : ''}" aria-label="감도 ${i}점" onclick="setStar(${i})">${STAR_SVG(32)}</button>`;
@@ -2442,17 +2442,37 @@ async function setStar(n){ if (roBlock()) return;
     if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('감도를 저장하지 못했어요: ' + (e.message || '연결 오류'));
   }
 }
+// 메모 날짜 줄: 쓸 때마다 "— 2026.12.17(목) —" 아래에 적히게
+const memoDay = (d = new Date()) => '— ' + d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + '(' + '일월화수목금토'[d.getDay()] + ') —';
+const MEMO_DAY_RE = /^— \d{4}\.\d{2}\.\d{2}\([일월화수목금토]\) —$/;
+function memoWithToday(memo){
+  const today = memoDay(), lines = String(memo || '').replace(/\s+$/, '').split('\n');
+  if (!memo || !memo.trim()) return today + '\n';
+  const lastHead = [...lines].reverse().find(x => MEMO_DAY_RE.test(x.trim()));
+  if (lastHead && lastHead.trim() === today) return memo.replace(/\s+$/, '') + '\n';
+  return memo.replace(/\s+$/, '') + '\n\n' + today + '\n';
+}
+function memoClean(text){
+  // 날짜 줄만 있고 내용이 없으면 그 날짜 줄은 지움
+  let t = String(text || '').replace(/\s+$/, '');
+  const lines = t.split('\n');
+  while (lines.length && MEMO_DAY_RE.test(lines[lines.length - 1].trim())) { lines.pop(); while (lines.length && !lines[lines.length - 1].trim()) lines.pop(); }
+  return lines.join('\n').trim();
+}
+const memoStamp = at => { if (!at) return ''; const d = new Date(at), h = d.getHours(); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + ' ' + (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); };
 function showMemo(){
   const l = byKey(curKey); if (!l) return;
   $('memoText').readOnly = isRO();
   $('main').style.display = 'none'; $('pick').classList.remove('on'); $('nameEdit').classList.remove('on'); $('memoEdit').classList.add('on');
-  $('memoText').value = l.memo || ''; $('memoCnt').textContent = (l.memo || '').length + ' / 1000';
+  const mv = isRO() ? (l.memo || '') : memoWithToday(l.memo || '');
+  $('memoText').value = mv; $('memoCnt').textContent = mv.length + ' / 3000';
+  if (!isRO()) setTimeout(() => { const ta = $('memoText'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.scrollTop = ta.scrollHeight; }, 60);
   drawStarEdit(l.star || 0);
   const ta = $('memoText'); ta.style.height = ''; if (isRO()) requestAnimationFrame(() => { ta.style.height = Math.max(120, ta.scrollHeight + 4) + 'px'; });
 }
 async function saveMemo(force){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
-  const memo = $('memoText').value.trim(), prev = l.memo, prevAt = l.memoAt || 0;
+  const memo = memoClean($('memoText').value), prev = l.memo, prevAt = l.memoAt || 0;
   if ((prev || '') === memo) { showMain(); return; }
   if (memo) l.memo = memo; else delete l.memo;
   drawMemo(l); showMain(); renderList();
@@ -2463,7 +2483,7 @@ async function saveMemo(force){ if (roBlock()) return;
       drawMemo(l); renderList();
       const merged = (j.memo ? j.memo + '\n' : '') + memo;
       if (await askYesNo(`${j.by ? j.by + '님이' : '파트너가'} 방금 메모를 수정했어요`, `파트너 메모: "${(j.memo || '(지움)').slice(0, 80)}"`, {yes: '내 메모 이어 붙이기', no: '파트너 메모 그대로'})) {
-        $('memoText').value = merged.slice(0, 1000); curKey = l.key; l.memo = j.memo || undefined; saveMemoMerged(l, merged.slice(0, 1000));
+        $('memoText').value = merged.slice(0, 3000); curKey = l.key; l.memo = j.memo || undefined; saveMemoMerged(l, merged.slice(0, 3000));
       }
       return;
     }
@@ -2774,8 +2794,9 @@ async function memoFromRec(inp){
     const r = await summarizeFile(f);
     const info = parseRecName(f.name), d = info.time || (f.lastModified ? new Date(f.lastModified) : new Date());
     const ta = $('memoText');
-    ta.value = ((ta.value.trim() ? ta.value.trim() + '\n\n' : '') + `[${stamp(d)} 통화]\n${r.summary}`).slice(-1000);
-    $('memoCnt').textContent = ta.value.length + ' / 1000';
+    const cur = ta.value.replace(/\s+$/, ''), sep = !cur ? '' : MEMO_DAY_RE.test(cur.split('\n').pop().trim()) ? '\n' : '\n\n';
+    ta.value = (cur + sep + `[${stamp(d)} 통화]\n${r.summary}`).slice(-3000);
+    $('memoCnt').textContent = ta.value.length + ' / 3000';
     toast('통화 요약을 넣었어요. 확인 후 저장해 주세요');
   } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast(e.message || '요약하지 못했어요'); }
   finally { span.remove(); lb.classList.remove('busy'); lb.innerHTML = old; }
