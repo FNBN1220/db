@@ -744,10 +744,10 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .cbb.deleted{background:transparent !important;border:1px solid #D1D6DB;color:#8B95A1 !important;font-style:italic}.ctm .ed{margin-right:3px}
 textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outline:none}
 .chsel{position:absolute;inset:0;z-index:10;display:none;background:rgba(0,0,0,.4);align-items:flex-end}.chsel.on{display:flex}.chsel-box{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:80%}.chsel-hd{display:flex;align-items:center;justify-content:space-between}.chsel-hd b{font-size:17px}.chsel-tip{font-size:13px;color:#8B95A1;margin:0}.chsel-txt{flex:1;min-height:80px;overflow-y:auto;font-size:17px;line-height:1.6;white-space:pre-wrap;word-break:break-word;background:#F7F8FA;border-radius:14px;padding:14px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-.vwrap{position:relative}.vexp{position:absolute;right:8px;top:8px;z-index:2;border:0;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;width:34px;height:34px;cursor:pointer}
+.cfile.none{opacity:.6}.vthumb{position:relative;cursor:pointer}.vthumb img,.vthumb video{display:block;max-width:240px;max-height:360px;min-width:120px;min-height:120px;width:auto;border-radius:14px;background:#191F28;object-fit:cover}.vthumb .vph{width:200px;height:300px;border-radius:14px;background:#191F28}.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;pointer-events:none}.vplay svg{margin-left:3px}.vwrap{position:relative}.vexp{position:absolute;right:8px;top:8px;z-index:2;border:0;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;width:34px;height:34px;cursor:pointer}
 .chview{position:absolute;inset:0;z-index:12;background:#000;display:none;flex-direction:column}.chview.on{display:flex}
 .chview-hd{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;color:#fff;font-size:14px;font-weight:600}
-.chview-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pinch-zoom}.chview-body img{max-width:100%;max-height:100%;object-fit:contain}.chview-body video{max-width:100%;max-height:100%;background:#000}.chview-body iframe{width:100%;height:100%;border:0;background:#fff}
+.chview-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}.chview-body .zimg{max-width:100%;max-height:100%;object-fit:contain;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none}.chview-body video{width:auto;height:auto}.chview-body img{max-width:100%;max-height:100%;object-fit:contain}.chview-body video{max-width:100%;max-height:100%;background:#000}.chview-body iframe{width:100%;height:100%;border:0;background:#fff}
 .chview-nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.14);color:#fff;font-size:30px;width:42px;height:60px;border-radius:12px;cursor:pointer}.chview-nav.l{left:6px}.chview-nav.r{right:6px}
 .chview-cap{color:#B0B8C1;font-size:13px;text-align:center;padding:8px 8px calc(14px + env(safe-area-inset-bottom))}
 .vsite > .cav{flex:0 0 44px;width:44px;height:44px;min-width:44px}.vsite > .lt{flex:0 0 auto}
@@ -1191,7 +1191,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261217-59'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-60'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1425,9 +1425,10 @@ function chView(id){
 function chViewDraw(){
   const m = CH.vlist[CH.vi]; if (!m) return chViewClose();
   const loc = CH.local[m.id], b = $('chViewBody');
-  if (m.kind === 'file') b.innerHTML = `<iframe src="https://drive.google.com/file/d/${esc(m.fid)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-  else if (m.kind === 'img') b.innerHTML = `<img src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w2000'}" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w2000'">`;
-  else b.innerHTML = `<video src="${loc || 'https://drive.google.com/uc?export=download&id=' + esc(m.fid)}" controls autoplay playsinline onerror="chVidFail(this,'${esc(m.fid)}')"></video>`;
+  if (m.kind === 'file') { b.innerHTML = `<iframe src="https://drive.google.com/file/d/${esc(m.fid)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`; b.style.touchAction = 'auto'; } else b.style.touchAction = '';
+  CH.zoom = {s:1,x:0,y:0};
+  if (m.kind === 'img') b.innerHTML = `<img class="zimg" draggable="false" src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w2000'}" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w2000'">`;
+  else if (m.kind === 'video') b.innerHTML = `<video src="${loc || 'https://drive.google.com/uc?export=download&id=' + esc(m.fid)}" controls autoplay playsinline onerror="chVidFail(this,'${esc(m.fid)}')"></video>`;
   $('chViewN').textContent = (CH.vi + 1) + ' / ' + CH.vlist.length;
   $('chViewCap').textContent = `${m.name} · ${chDay(m.t)} ${chT(m.t)}`;
   $('chViewDl').href = 'https://drive.google.com/uc?export=download&id=' + m.fid;
@@ -1442,7 +1443,38 @@ function chFileView(id){
 function chViewGo(d){ const n = CH.vi + d; if (n < 0 || n >= CH.vlist.length) return; CH.vi = n; chViewDraw(); }
 function chViewClose(){ $('chView').classList.remove('on'); $('chViewBody').innerHTML = ''; }
 (function(){ let x0 = null, y0 = 0; document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#chViewBody') && e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, {passive: true});
-  document.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && (!window.visualViewport || visualViewport.scale <= 1.01)) chViewGo(dx < 0 ? 1 : -1); }, {passive: true}); })();
+  document.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && (!CH.zoom || CH.zoom.s <= 1.01) && !CH.zoomMoved) chViewGo(dx < 0 ? 1 : -1); }, {passive: true}); })();
+// 사진 크게 보기: 두 손가락으로 확대·축소, 한 손가락으로 이동, 두 번 탭하면 확대/원래대로
+(function(){
+  let st = null, lastTap = 0;
+  const img = () => document.querySelector('#chViewBody .zimg');
+  const apply = (anim) => { const el = img(), z = CH.zoom; if (!el || !z) return; el.style.transition = anim ? 'transform .2s' : 'none'; el.style.transform = `translate(${z.x}px,${z.y}px) scale(${z.s})`; };
+  const clamp = () => { const el = img(), z = CH.zoom; if (!el) return; if (z.s <= 1) { z.s = 1; z.x = 0; z.y = 0; return; } const w = el.offsetWidth, h = el.offsetHeight, bw = w * z.s, bh = h * z.s; z.x = Math.min(0, Math.max(w - bw, z.x)); z.y = Math.min(0, Math.max(h - bh, z.y)); };
+  const rel = (t) => { const r = img().getBoundingClientRect(), z = CH.zoom; return { x: t.clientX - (r.left - z.x), y: t.clientY - (r.top - z.y) }; };
+  const zoomAt = (s, p) => { const z = CH.zoom, ns = Math.max(1, Math.min(5, s)); z.x = p.x - (p.x - z.x) * ns / z.s; z.y = p.y - (p.y - z.y) * ns / z.s; z.s = ns; };
+  document.addEventListener('touchstart', e => {
+    const el = img(); if (!el || !e.target.closest || !e.target.closest('#chViewBody')) return;
+    CH.zoomMoved = false; const z = CH.zoom || (CH.zoom = {s:1,x:0,y:0});
+    if (e.touches.length === 2) { const [a, b] = e.touches; st = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s: z.s, x: z.x, y: z.y, m: rel({clientX:(a.clientX + b.clientX) / 2, clientY:(a.clientY + b.clientY) / 2}) }; CH.zoomMoved = true; }
+    else if (e.touches.length === 1) { st = { px: e.touches[0].clientX, py: e.touches[0].clientY, x: z.x, y: z.y, one: true }; }
+  }, {passive: true});
+  document.addEventListener('touchmove', e => {
+    if (!st || !img()) return; const z = CH.zoom;
+    if (e.touches.length === 2 && st.d) { const [a, b] = e.touches, d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); z.s = st.s; z.x = st.x; z.y = st.y; zoomAt(st.s * d / st.d, st.m); apply(false); e.preventDefault(); }
+    else if (e.touches.length === 1 && st.one && z.s > 1.01) { z.x = st.x + e.touches[0].clientX - st.px; z.y = st.y + e.touches[0].clientY - st.py; CH.zoomMoved = true; clamp(); apply(false); e.preventDefault(); }
+  }, {passive: false});
+  document.addEventListener('touchend', e => {
+    if (!st || !img()) return;
+    if (e.touches.length === 0) { const was = st; st = null; clamp(); apply(true);
+      if (was.one && !CH.zoomMoved) { const t = e.changedTouches[0], now = Date.now();
+        if (now - lastTap < 300) { lastTap = 0; const z = CH.zoom; if (z.s > 1.01) { z.s = 1; z.x = 0; z.y = 0; } else zoomAt(2.5, rel(t)); clamp(); apply(true); }
+        else lastTap = now; }
+    } else if (e.touches.length === 1) st = { px: e.touches[0].clientX, py: e.touches[0].clientY, x: CH.zoom.x, y: CH.zoom.y, one: true };
+  }, {passive: true});
+  // PC: 휠로 확대·축소, 더블클릭
+  document.addEventListener('wheel', e => { const el = img(); if (!el || !e.target.closest('#chViewBody')) return; e.preventDefault(); zoomAt(CH.zoom.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), rel(e)); clamp(); apply(false); }, {passive: false});
+  document.addEventListener('dblclick', e => { const el = img(); if (!el || !e.target.closest('#chViewBody')) return; const z = CH.zoom; if (z.s > 1.01) { z.s = 1; z.x = 0; z.y = 0; } else zoomAt(2.5, rel(e)); clamp(); apply(true); });
+})();
 // 글 속 주소(http…, www…)는 눌러서 바로 열리게
 function linkify(t){
   return esc(t).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/g, u => { const tail = (u.match(/[),.!?'"\]]+$/) || [''])[0], url = tail ? u.slice(0, -tail.length) : u; const href = /^www\./.test(url) ? 'https://' + url : url; return `<a class="clink" href="${href.replace(/&amp;/g, '&').replace(/"/g, '%22')}" target="_blank" rel="noopener">${url}</a>${tail}`; });
@@ -1569,11 +1601,12 @@ function photoOf(id, name){ return CH.photos[id] || ''; }
 function msgBody(m){
   const loc = CH.local[m.id];
   if (m.kind === 'img') return `<div class="cbb media"><img src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w720'}" loading="lazy" onclick="chView('${esc(m.id)}')" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w720'"></div>`;
-  if (m.kind === 'video') return `<div class="cbb media vwrap"><button class="vexp" onclick="chView('${esc(m.id)}')" aria-label="크게 보기">⤢</button><video src="${loc || 'https://drive.google.com/uc?export=download&id=' + esc(m.fid)}" controls playsinline preload="metadata" ${loc ? '' : `poster="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w480"`} onerror="chVidFail(this,'${esc(m.fid)}')"></video></div>`;
+  if (m.kind === 'video') return `<div class="cbb media vthumb" onclick="chView('${esc(m.id)}')">${loc ? `<video src="${loc}" muted playsinline preload="metadata"></video>` : `<img src="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w480" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'vph'}))">`}<span class="vplay"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>`;
   if (m.kind === 'file') return `<div class="cbb media"><div class="cfile" onclick="chFileView('${esc(m.id)}')"><i>${esc((m.fname.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(m.fname)}</b><small>${fsz(m.fsize)} · 눌러서 열기</small></div></div></div>`;
   if (m.kind === 'emo') return `<div class="cemo"><img src="emo/${esc(m.text)}.webp" alt="이모티콘" loading="lazy"></div>`;
   if (m.kind === 'up') return `<div class="cbb">${esc(m.fname)} 보내는 중…<div class="cprog"><i id="pg_${m.id}" style="width:${m.pct||0}%"></i></div></div>`;
   if (m.kind === 'del') return '<div class="cbb deleted">삭제된 메시지예요</div>';
+  if (m.kind === 'text' && /^\[파일\] \S/.test(m.text || '') && !/\n/.test(m.text)) { const fn = m.text.slice(5).trim(); return `<div class="cbb media"><div class="cfile none" onclick="toast('카톡 때 보낸 파일이라 원본이 앱에 아직 없어요')"><i>${esc((fn.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(fn)}</b><small>카톡 보관 · 원본 없음</small></div></div></div>`; }
   let h = `<div class="cbb">${linkify(m.text)}`;
   if (m.ref && m.from === 'bot') h += `<span class="cref" onclick="jumpRef('${esc(m.ref)}')">↗ 그 대화로 가기</span>`;
   return h + '</div>';
