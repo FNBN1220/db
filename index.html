@@ -656,6 +656,75 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
   .vsite:hover{background:#F9FAFB}
   body.viewer #home .site{max-width:none}
 }
+/* ───── 관리자 대화 ───── */
+.chatbtn{position:relative}
+.chatbtn em,.vsite .cbdg{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.vsite .cbdg{position:static;min-width:24px;height:24px;border-radius:12px;font-size:13px}
+.cav{flex:none;width:46px;height:46px;border-radius:50%;background:#C9D2DC center/cover no-repeat;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cav.bot{background:var(--purple)}
+.cav.s{width:34px;height:34px;font-size:13px}
+.rooms .vsite i{display:none}
+.rooms .vsite .lt{font-size:12px;color:var(--t4);flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pushask{margin:0 16px 10px;background:var(--blue-soft);color:var(--blue);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.pushask button{background:var(--blue);color:#fff;border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px}
+#chat{background:var(--bg)}
+#chat .top{justify-content:flex-start;gap:8px}
+#chat .top .site{flex:1;font-size:18px}
+.chmsgs{flex:1;overflow-y:auto;padding:4px 12px 12px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.chday{align-self:center;font-size:12px;color:var(--t3);background:#E5E8EB;border-radius:10px;padding:3px 10px;margin:10px 0 4px}
+.crow{display:flex;gap:8px;align-items:flex-end}
+.crow.me{justify-content:flex-end}
+.crow .cav{align-self:flex-start}
+.crow .cn{font-size:12px;color:var(--t2);margin:0 0 3px 2px;font-weight:600}
+.cbb{max-width:min(270px,70vw);background:#fff;border-radius:18px 18px 18px 6px;padding:9px 13px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.crow.me .cbb{background:var(--blue);color:#fff;border-radius:18px 18px 6px 18px}
+.crow.botm .cbb{background:#F0EDFF;border:1px solid #DDD5FF}
+.crow.flash .cbb{box-shadow:0 0 0 3px #FFD43B}
+.cbb.media{padding:4px;background:#fff!important;border:none}
+.cbb.media img{display:block;max-width:240px;max-height:320px;border-radius:14px}
+.cbb.media iframe{display:block;width:240px;height:180px;border:0;border-radius:14px;background:#000}
+.cfile{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--t1);padding:6px 8px}
+.cfile i{width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:11px;flex:none}
+.cfile b{display:block;font-size:14px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfile small{font-size:12px;color:var(--t3)}
+.ctm{font-size:11px;color:var(--t4);white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
+.crow:not(.me) .ctm{align-items:flex-start}
+.ctm .rd{color:var(--blue);font-weight:800}
+.cref{display:block;margin-top:6px;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;color:var(--blue);font-weight:600;cursor:pointer}
+.cprog{height:4px;background:#E5E8EB;border-radius:2px;margin-top:6px;overflow:hidden}.cprog i{display:block;height:100%;background:#fff;width:0}
+.crow.me .cprog{background:rgba(255,255,255,.35)}
+.chbar{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.chbar textarea{flex:1;min-height:42px;max-height:120px;border:0;border-radius:21px;background:var(--bg);padding:11px 16px;font:inherit;font-size:16px;resize:none;outline:none;line-height:1.3}
+.chbar .cbtn{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:var(--t2);background:var(--bg)}
+.chbar .send{background:var(--blue);color:#fff}
+.chsearch{display:none;padding:0 12px 8px;gap:8px;align-items:center}
+.chsearch.on{display:flex}
+.chsearch input{flex:1;height:42px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;outline:none;background:#fff}
+.chsearch span{font-size:13px;color:var(--t3);flex:none}
+.chres{display:none;position:absolute;left:0;right:0;top:108px;bottom:0;background:var(--bg);overflow-y:auto;z-index:6;padding:4px 0 20px}
+.chres.on{display:block}
+.chres .r{margin:0 12px 8px;background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer}
+.chres .r small{font-size:12px;color:var(--t3)}.chres .r p{font-size:15px;margin-top:3px;line-height:1.4;word-break:break-all}
+.chres mark{background:#FFF3B0;color:inherit;font-weight:700}
+.chcal{display:none;position:absolute;left:12px;right:12px;top:64px;background:#fff;border-radius:18px;padding:14px;z-index:7;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.chcal.on{display:block}
+.chcal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chcal .hd b{font-size:16px}.chcal .hd button{width:34px;height:34px;border-radius:10px;background:var(--bg)}
+.chcal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:14px}
+.chcal .g span{height:36px;display:flex;align-items:center;justify-content:center;color:var(--t4)}
+.chcal .g span.w{color:var(--t3);font-size:12px;height:24px}
+.chcal .g span.on{color:var(--blue);font-weight:800;cursor:pointer;border-radius:50%}
+.chcal .g span.on:active{background:var(--blue-soft)}
+.chcal p{font-size:12px;color:var(--t3);margin-top:8px}
+.profbox{text-align:center;padding:30px 24px 10px}
+.profbox .cav{width:116px;height:116px;font-size:42px;margin:0 auto;position:relative}
+.profbox p{margin-top:8px;font-size:14px;color:var(--t3);line-height:1.5}
+.profbox b{display:block;margin-top:16px;font-size:20px}
+
+.cask{display:flex;gap:8px;margin-top:10px}.cask button{flex:1;border:0;border-radius:10px;padding:9px 0;font-size:14px;font-weight:700;background:var(--blue,#3182F6);color:#fff;cursor:pointer}.cask button.no{background:#E5E8EB;color:#4E5968}
+.chemo{display:none;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px;background:#fff;border-top:1px solid #EEF0F3;max-height:42vh;overflow-y:auto}.chemo.on{display:grid}.chemo button{border:0;background:#F7F8FA;border-radius:14px;padding:4px;cursor:pointer;aspect-ratio:1}.chemo img{width:100%;height:100%;object-fit:contain;display:block}.cemo img{width:132px;height:132px;object-fit:contain;display:block}#chEmoBtn.on{color:var(--blue,#3182F6)}
+.chmore{display:block;margin:4px auto 10px;border:0;background:#E8EBEE;color:#4E5968;font-size:13px;font-weight:600;border-radius:14px;padding:8px 14px;cursor:pointer}
+.vsite > .cav{flex:0 0 44px;width:44px;height:44px;min-width:44px}.vsite > .lt{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -772,9 +841,48 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
         <div class="hs"><span class="g" id="hubCall">대표번호 전화 –건</span><span class="r" id="hubSites">인입 현장 –곳</span></div>
       </div>
       <div class="vsite press" onclick="showVSites()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></i><div><b>현장 관리</b><span id="hubSiteSub">현장별 오늘 인입 수를 볼 수 있어요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="vsite press" onclick="showChats()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1121 12z"/></svg></i><div><b>관리자 대화</b><span>관리자와 1:1 대화 · 솔타에게 물어보기</span></div><em class="cbdg" id="hubChatBdg" style="display:none"></em><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="showHAcc()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0114 0"/><path d="M19 8v6M16 11h6"/></svg></i><div><b>관리자 계정</b><span id="hubAccSub">관리자 계정 만들기 · 보여 줄 현장 추가·빼기</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="openAdmin()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i><div><b>현장 설정 · 상담사 계정</b><span>현장 추가, 상담사 계정 발급·비밀번호 초기화</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="hubForce()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></i><div><b>전체 계정 업데이트</b><span id="hubVerSub">광고주·상담사 앱을 최신 버전으로 맞춰요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+  </section>
+
+  <!-- 관리자 대화: 대화방 목록 -->
+  <section class="screen" id="chats">
+    <div class="top"><button class="icon-btn" aria-label="뒤로" onclick="chatsBack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site" style="flex:1;margin-left:4px">관리자 대화</div></div>
+    <div class="scroll rooms">
+      <div class="vsite press" onclick="showProf()"><div class="cav" id="myAv"></div><div><b id="myNm">내 프로필</b><span>프로필 사진 바꾸기</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div id="chatPushAsk"></div>
+      <div id="roomList"></div>
+    </div>
+  </section>
+
+  <!-- 관리자 대화: 대화방 -->
+  <section class="screen" id="chat">
+    <div class="top"><button class="icon-btn" aria-label="대화 목록" onclick="closeRoom()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cav s" id="chAv"></div><div class="site" id="chName"></div>
+      <button class="icon-btn" aria-label="검색" onclick="toggleChSearch()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="icon-btn" aria-label="날짜로 이동" onclick="toggleChCal()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
+    <div class="chsearch" id="chSearch"><input id="chQ" type="search" placeholder="대화 검색" oninput="chSearchRun()"><span id="chQn"></span></div>
+    <div class="chres" id="chRes"></div>
+    <div class="chcal" id="chCal"></div>
+    <div class="chmsgs" id="chMsgs"></div>
+    <div class="chemo" id="chEmo"></div>
+    <div class="chbar">
+      <label class="cbtn press" aria-label="사진·동영상·파일 보내기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="file" multiple hidden onchange="chAttach(this)"></label>
+      <button class="cbtn press" id="chEmoBtn" aria-label="이모티콘" onclick="toggleChEmo()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 007 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>
+      <textarea id="chText" rows="1" placeholder="메시지 입력" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+      <button class="cbtn send press" aria-label="보내기" onclick="chSend()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+  </section>
+
+  <!-- 관리자 대화: 내 프로필 -->
+  <section class="screen" id="prof">
+    <div class="top"><button class="icon-btn" aria-label="대화 목록" onclick="showChats()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site" style="flex:1;margin-left:4px">내 프로필</div></div>
+    <div class="scroll">
+      <div class="profbox"><label class="cav press" id="profAv" style="cursor:pointer"><input type="file" accept="image/*" hidden onchange="profPick(this)"></label><b id="profNm"></b><p>사진을 누르면 앨범·카메라에서 골라요<br>대화방과 대화 목록에 이 사진이 보여요</p></div>
+      <label class="btn-primary press" style="display:flex;align-items:center;justify-content:center;margin:12px 16px 0;width:auto;cursor:pointer">사진 바꾸기<input type="file" accept="image/*" hidden onchange="profPick(this)"></label>
+      <button class="back" onclick="profSave('')">기본 이미지로</button>
     </div>
   </section>
 
@@ -790,7 +898,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 
   <!-- 관리자 보기: 연결된 현장 -->
   <section class="screen" id="vsites">
-    <div class="top"><button class="icon-btn hubback" aria-label="관리자 첫 화면" onclick="showHub()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site" id="vTitle">연결된 현장</div><div class="acts"><button class="logout" id="vLogout" onclick="logout()">로그아웃</button></div></div>
+    <div class="top"><button class="icon-btn hubback" aria-label="관리자 첫 화면" onclick="showHub()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site" id="vTitle">연결된 현장</div><div class="acts"><button class="icon-btn chatbtn" id="vChatBtn" style="display:none" aria-label="대표님과 대화" onclick="showChats()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1121 12z"/></svg><em class="cbdg" id="vChatBdg" style="display:none"></em></button><button class="logout" id="vLogout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
       <p class="vhint" id="vHint">관리자 보기 계정이에요. 현장을 누르면 고객·달력·현황과 계정 정보를 볼 수 있어요 (수정은 안 돼요)</p>
       <div id="vList"></div>
@@ -1050,7 +1158,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-47'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-48'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1147,12 +1255,12 @@ async function doChangePw(){
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) $('perr').textContent = '연결이 원활하지 않아요'; }
   finally { busy(false); }
 }
-function logout(msg){ document.body.classList.remove('viewer', 'hub'); hubCnt = null; const pt = store.get('dbc_push'); if (pt && token) { api('removePush', {pushToken: pt}).catch(()=>{}); store.set('dbc_push', null); } token = null; user = null; leads = []; store.set('dbc_token', null); clearCaches(); show('login'); if (msg) $('lerr').textContent = msg; }
+function logout(msg){ stopRoom(); CH.rooms = []; CH.me = null; CH.unread = 0; CH.room = null; document.body.classList.remove('viewer', 'hub'); hubCnt = null; const pt = store.get('dbc_push'); if (pt && token) { api('removePush', {pushToken: pt}).catch(()=>{}); store.set('dbc_push', null); } token = null; user = null; leads = []; store.set('dbc_token', null); clearCaches(); show('login'); if (msg) $('lerr').textContent = msg; }
 function afterLogin(){
   try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
   roleUI();
-  if (isViewer()) { showVSites(); return; }
-  if (isHub()) { showHub(); refreshPush(); return; }
+  if (isViewer()) { showVSites(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
+  if (isHub()) { showHub(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
   if (!user.sites.length && user.admin) { openAdmin(); return; }
   if (!user.sites.length) { logout('연결된 현장이 없어요. 담당자에게 문의해 주세요'); return; }
   if (!site || !user.sites.some(s => s.code === site)) site = user.sites[0].code;
@@ -1160,6 +1268,252 @@ function afterLogin(){
   show('home'); load(true); refreshPush();
 }
 
+
+/* ───── 관리자 대화 (대표 ↔ 관리자 보기 계정 1:1 · 찾기 봇 솔타) ───── */
+const CH = { win: 300, rooms: [], me: null, room: null, msgs: [], last: 0, otherRead: 0, photos: {}, timer: null, roomsAt: 0, unread: 0, calY: 0, calM: 0, pending: {} };
+const BOT_SVG = '<svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/></svg>';
+const AV_BG = ['#6B8DD6','#4FB0A5','#E08B5D','#8E6BD6','#5D9CE0'];
+function canChat(){ return !!(user && !user.sub && (user.viewer || user.admin)); }
+function avHtml(name, photo, bot, cls){
+  if (bot) return `<div class="cav bot ${cls||''}">${BOT_SVG}</div>`;
+  const n = String(name || '?'), c = AV_BG[[...n].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 5];
+  return photo ? `<div class="cav ${cls||''}" style="background-image:url('${photo}')"></div>` : `<div class="cav ${cls||''}" style="background:${c}">${esc(n[0])}</div>`;
+}
+function setAv(el, name, photo, bot){ const t = document.createElement('div'); t.innerHTML = avHtml(name, photo, bot); const n = t.firstChild; el.className = n.className + (el.id === 'profAv' ? ' press' : '') + (el.classList.contains('s') ? ' s' : ''); el.style.cssText = (n.getAttribute('style') || '') + (el.id === 'profAv' ? ';cursor:pointer' : ''); const keep = el.querySelector('input'); el.innerHTML = n.innerHTML; if (keep) el.appendChild(keep); }
+const chT = t => { const d = new Date(t), h = d.getHours(); return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + pad(d.getMinutes()); };
+const chDay = t => { const d = new Date(t); return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`; };
+const fsz = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+function drawChatBadges(){
+  const n = CH.unread || 0;
+  const hb = $('hubChatBdg'); if (hb) { hb.textContent = n; hb.style.display = n ? '' : 'none'; }
+  const vb = $('vChatBdg'); if (vb) { vb.textContent = n; vb.style.display = n ? '' : 'none'; }
+  const vbtn = $('vChatBtn'); if (vbtn) vbtn.style.display = user && user.viewer ? '' : 'none';
+}
+async function loadRooms(){
+  if (!canChat()) return;
+  try {
+    const j = await api('chatRooms');
+    if (!j.ok) throw new Error(j.error);
+    if (CH.roomsAt && j.unread > CH.unread) chatDing();
+    CH.rooms = j.rooms; CH.me = j.me; CH.unread = j.unread; CH.roomsAt = Date.now();
+    drawChatBadges(); if ($('chats').classList.contains('on')) drawRooms();
+  } catch(e) {}
+}
+function showChats(){
+  closeSheet(); stopRoom(); show('chats'); drawRooms(); loadRooms();
+}
+function chatsBack(){ stopRoom(); if (isHub()) showHub(); else showVSites(true); }
+function drawRooms(){
+  const me = CH.me || { name: (user && user.name) || '', photo: '' };
+  setAv($('myAv'), me.name, me.photo); $('myNm').textContent = me.name || '내 프로필';
+  const pushOn = !!store.get('dbc_push') && typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  $('chatPushAsk').innerHTML = pushOn || typeof Notification === 'undefined' ? '' : '<div class="pushask">새 대화가 오면 폰으로 알려 드려요<button class="press" onclick="enablePush().then(drawRooms)">알림 켜기</button></div>';
+  $('roomList').innerHTML = CH.rooms.length ? CH.rooms.map(r => `<div class="vsite press" onclick="openRoom('${esc(r.room)}')">${avHtml(r.name, r.photo, r.bot)}<div><b>${esc(r.name)}</b><span>${esc(r.last || (r.bot ? '“○○ 어딨지?”처럼 물어보면 대화에서 찾아 드려요' : '대화를 시작해 보세요'))}</span></div><div class="lt">${r.lastT ? chT(r.lastT) : ''}${r.unread ? `<em class="cbdg">${r.unread}</em>` : ''}</div></div>`).join('')
+    : '<p class="vhint">불러오는 중…</p>';
+}
+function roomInfo(room){ return CH.rooms.find(r => r.room === room) || { room, name: room.indexOf('bot.') === 0 ? '솔타' : '', bot: room.indexOf('bot.') === 0 }; }
+function chCacheKey(room){ return 'dbc_chat_' + (user && user.id) + '_' + room; }
+async function openRoom(room, jump){
+  stopRoom(); closeSheet(); show('chat');
+  CH.room = room; CH.ask = null; CH.cachedOnce = false; CH.win = 300; $('chEmo').classList.remove('on'); $('chEmoBtn').classList.remove('on'); CH.msgs = []; CH.last = 0; CH.otherRead = 0;
+  try { const c = JSON.parse(localStorage.getItem(chCacheKey(room)) || 'null'); if (c && c.msgs) { CH.msgs = c.msgs; CH.last = c.last || 0; } } catch(e) {}
+  const r = roomInfo(room);
+  setAv($('chAv'), r.name, r.photo, r.bot); $('chName').textContent = r.name;
+  $('chText').placeholder = r.bot ? '솔타에게 물어보기' : '메시지 입력';
+  closeChSearch(); $('chCal').classList.remove('on');
+  renderMsgs(true);
+  await pullRoom();
+  if (jump) jumpMsg(jump);
+  CH.timer = setInterval(() => { if (!document.hidden && $('chat').classList.contains('on')) pullRoom(); }, 4000);
+}
+function stopRoom(){ if (CH.timer) { clearInterval(CH.timer); CH.timer = null; } }
+function closeRoom(){ stopRoom(); showChats(); }
+async function pullRoom(){
+  const room = CH.room; if (!room) return;
+  try {
+    const j = await api('chatGet', {room, after: CH.last});
+    if (!j.ok || room !== CH.room) return;
+    if (j.photos) CH.photos = j.photos;
+    const atBottom = isAtBottom(), hadLast = CH.last > 0 && CH.msgs.length > 0;
+    let added = 0;
+    j.msgs.forEach(m => { if (!CH.msgs.some(x => x.id === m.id)) { CH.msgs.push(m); added++; } CH.last = Math.max(CH.last, m.t); });
+    const readChanged = j.otherRead !== CH.otherRead; CH.otherRead = j.otherRead;
+    if (hadLast && j.msgs.some(m => m.from !== (CH.me && CH.me.id) && m.from !== 'bot' && !CH.msgs.some(x => x.id === m.id && x._seen))) chatDing();
+    if (added || readChanged || !$('chMsgs').children.length) { CH.msgs.sort((a, b) => a.t - b.t); renderMsgs(atBottom || added && CH.msgs[CH.msgs.length-1].from === (CH.me && CH.me.id)); }
+    if (added || !CH.cachedOnce) { CH.cachedOnce = true; try { localStorage.setItem(chCacheKey(room), JSON.stringify({msgs: CH.msgs, last: CH.last})); } catch(e) { try { localStorage.removeItem(chCacheKey(room)); } catch(e2) {} } }
+    const r = CH.rooms.find(x => x.room === room); if (r && r.unread) { CH.unread -= r.unread; r.unread = 0; drawChatBadges(); }
+  } catch(e) {}
+}
+function isAtBottom(){ const b = $('chMsgs'); return b.scrollHeight - b.scrollTop - b.clientHeight < 80; }
+function photoOf(id, name){ return CH.photos[id] || ''; }
+function msgBody(m){
+  if (m.kind === 'img') return `<div class="cbb media"><img src="${m.local || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w720'}" loading="lazy" onclick="window.open('https://drive.google.com/file/d/${esc(m.fid)}/view','_blank')" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w720'"></div>`;
+  if (m.kind === 'video') return m.local ? `<div class="cbb media"><video src="${m.local}" controls playsinline style="max-width:240px;border-radius:14px"></video></div>` : `<div class="cbb media"><iframe src="https://drive.google.com/file/d/${esc(m.fid)}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+  if (m.kind === 'file') return `<div class="cbb media"><a class="cfile" href="https://drive.google.com/uc?export=download&id=${esc(m.fid)}" target="_blank" rel="noopener"><i>${esc((m.fname.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(m.fname)}</b><small>${fsz(m.fsize)} · 눌러서 받기</small></div></a></div>`;
+  if (m.kind === 'emo') return `<div class="cemo"><img src="emo/${esc(m.text)}.webp" alt="이모티콘" loading="lazy"></div>`;
+  if (m.kind === 'up') return `<div class="cbb">${esc(m.fname)} 보내는 중…<div class="cprog"><i id="pg_${m.id}" style="width:${m.pct||0}%"></i></div></div>`;
+  let h = `<div class="cbb">${esc(m.text)}`;
+  if (m.ref && m.from === 'bot') h += `<span class="cref" onclick="jumpRef('${esc(m.ref)}')">↗ 그 대화로 가기</span>`;
+  return h + '</div>';
+}
+function renderMsgs(toBottom){
+  const box = $('chMsgs'), meId = CH.me && CH.me.id, r = roomInfo(CH.room), full = CH.msgs.concat(Object.values(CH.pending).filter(p => p.room === CH.room));
+  // 대화가 많으면 최근 것만 그리고, 위에 '이전 대화 더 보기'
+  const all = full.length > CH.win ? full.slice(-CH.win) : full;
+  let html = full.length > CH.win ? `<button class="chmore press" onclick="chMore()">이전 대화 더 보기 (${(full.length - CH.win).toLocaleString()}개)</button>` : '', lastDay = '';
+  if (!all.length) html = `<div class="chday">${r.bot ? '솔타에게 “○○ 어딨지?”처럼 물어보세요. 대화 기록에서 찾아 드려요' : '아직 대화가 없어요'}</div>`;
+  all.forEach(m => {
+    const d = ymd(new Date(m.t));
+    if (d !== lastDay) { html += `<div class="chday" data-day="${d}">${chDay(m.t)}</div>`; lastDay = d; }
+    const mine = m.from === meId, bot = m.from === 'bot';
+    const tm = `<div class="ctm">${mine && !r.bot && m.t > CH.otherRead && m.kind !== 'up' && m.ref !== 'kakao' ? '<span class="rd">1</span>' : ''}${chT(m.t)}</div>`;
+    html += mine ? `<div class="crow me" id="m_${esc(m.id)}">${tm}${msgBody(m)}</div>`
+      : `<div class="crow ${bot ? 'botm' : ''}" id="m_${esc(m.id)}">${avHtml(m.name, photoOf(m.from), bot, 's')}<div><div class="cn">${esc(m.name)}</div>${msgBody(m)}</div>${tm}</div>`;
+  });
+  if (CH.ask && CH.ask.room === CH.room) html += `<div class="crow botm">${avHtml('솔타', '', true, 's')}<div><div class="cn">솔타</div><div class="cbb">대화 기록에서 찾아볼까요?<div class="cask"><button class="press" onclick="botAsk(true)">찾아줘</button><button class="press no" onclick="botAsk(false)">괜찮아요</button></div></div></div></div>`;
+  box.innerHTML = html;
+  if (toBottom) box.scrollTop = box.scrollHeight;
+}
+// 1:1 방: '찾아줘' 같은 말이 있으면 솔타로 찾을지 먼저 물어봄 (보낸 사람에게만 보임)
+const FIND_RE = /찾아\s*(줘|주세요|줄래|봐|볼래)|어디\s*있|어딨|뭐였|솔타/;
+async function botAsk(yes){
+  const a = CH.ask; CH.ask = null;
+  if (!yes || !a || a.room !== CH.room) { renderMsgs(false); return; }
+  const id = 'q' + Date.now();
+  CH.pending[id] = { id, room: a.room, from: 'bot', name: '솔타', kind: 'text', text: '찾아보는 중…', t: Date.now() };
+  renderMsgs(true);
+  try {
+    const j = await api('chatAsk', {room: a.room, q: a.q.replace(/^\s*@?솔타(야|님|아)?[\s,:]*/, '') || a.q});
+    if (!j.ok) throw new Error(j.error);
+    delete CH.pending[id];
+    j.msgs.forEach(m => { if (!CH.msgs.some(x => x.id === m.id)) CH.msgs.push(m); CH.last = Math.max(CH.last, m.t); });
+  } catch(e) { delete CH.pending[id]; if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('찾지 못했어요: ' + (e.message || '오류')); }
+  if (a.room === CH.room) renderMsgs(true);
+}
+/* 이모티콘 (하늘다람쥐 12종) */
+const EMO_N = 12;
+function toggleChEmo(){
+  const p = $('chEmo'), on = !p.classList.contains('on');
+  if (on && !p.children.length) p.innerHTML = Array.from({length: EMO_N}, (_, i) => { const id = 'g' + pad(i + 1); return `<button class="press" onclick="chEmoSend('${id}')"><img src="emo/${id}.webp" alt=""></button>`; }).join('');
+  p.classList.toggle('on', on); $('chEmoBtn').classList.toggle('on', on);
+  if (on) { closeChSearch(); $('chCal').classList.remove('on'); }
+}
+async function chEmoSend(id){
+  if (!CH.room) return;
+  const tmp = { id: 'p' + Date.now(), room: CH.room, from: CH.me && CH.me.id, name: CH.me && CH.me.name, kind: 'emo', text: id, t: Date.now() };
+  CH.pending[tmp.id] = tmp; renderMsgs(true);
+  try {
+    const j = await api('chatSend', {room: CH.room, emo: id});
+    if (!j.ok) throw new Error(j.error);
+    delete CH.pending[tmp.id];
+    j.msgs.forEach(m => { if (!CH.msgs.some(x => x.id === m.id)) CH.msgs.push(m); CH.last = Math.max(CH.last, m.t); });
+    renderMsgs(true);
+  } catch(e) { delete CH.pending[tmp.id]; renderMsgs(true); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('보내지 못했어요: ' + (e.message || '연결 오류')); }
+}
+/* 대화 알림음 — 관리자 대화에만 씀 (분타.mp3) */
+let chSnd = null;
+function chatDing(){ try { if (!chSnd) chSnd = new Audio('chat-alert.mp3'); chSnd.currentTime = 0; const p = chSnd.play(); if (p) p.catch(() => {}); } catch(e) {} }
+async function chSend(){
+  const ta = $('chText'), text = ta.value.trim(); if (!text || !CH.room) return;
+  ta.value = ''; ta.style.height = 'auto';
+  const tmp = { id: 'p' + Date.now(), room: CH.room, from: CH.me && CH.me.id, name: CH.me && CH.me.name, kind: 'text', text, t: Date.now() };
+  CH.pending[tmp.id] = tmp; renderMsgs(true);
+  const isBot = roomInfo(CH.room).bot;
+  if (isBot) { CH.pending['b' + tmp.id] = { id: 'b' + tmp.id, room: CH.room, from: 'bot', name: '솔타', kind: 'text', text: '찾아보는 중…', t: Date.now() + 1 }; renderMsgs(true); }
+  try {
+    const j = await api('chatSend', {room: CH.room, text});
+    if (!j.ok) throw new Error(j.error);
+    delete CH.pending[tmp.id]; delete CH.pending['b' + tmp.id];
+    j.msgs.forEach(m => { if (!CH.msgs.some(x => x.id === m.id)) CH.msgs.push(m); CH.last = Math.max(CH.last, m.t); });
+    if (!isBot && FIND_RE.test(text)) CH.ask = { room: CH.room, q: text };
+    renderMsgs(true);
+  } catch(e) { delete CH.pending[tmp.id]; delete CH.pending['b' + tmp.id]; ta.value = text; renderMsgs(true); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('보내지 못했어요: ' + (e.message || '연결 오류')); }
+}
+document.addEventListener('keydown', e => { if (e.target && e.target.id === 'chText' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && !isMobileDev()) { e.preventDefault(); chSend(); } });
+async function chAttach(inp){
+  const files = Array.from(inp.files || []); inp.value = '';
+  for (const f of files) {
+    if (f.size > 200 * 1024 * 1024) { toast(`${f.name}: 200MB까지 보낼 수 있어요`); continue; }
+    const room = CH.room, id = 'u' + Date.now() + Math.random().toString(36).slice(2, 6);
+    const kind = /^image\//.test(f.type) ? 'img' : /^video\//.test(f.type) ? 'video' : 'file';
+    CH.pending[id] = { id, room, from: CH.me && CH.me.id, name: CH.me && CH.me.name, kind: 'up', fname: f.name, t: Date.now(), pct: 0 };
+    renderMsgs(true);
+    try {
+      const j = await api('chatUpload', {room, name: f.name, size: f.size, mime: f.type || 'application/octet-stream'});
+      if (!j.ok) throw new Error(j.error);
+      const res = await new Promise((ok, no) => {
+        const x = new XMLHttpRequest(); x.open('PUT', j.url); x.setRequestHeader('Content-Type', f.type || 'application/octet-stream');
+        x.upload.onprogress = ev => { if (ev.lengthComputable) { const p = Math.round(ev.loaded / ev.total * 100); CH.pending[id].pct = p; const el = $('pg_' + id); if (el) el.style.width = p + '%'; } };
+        x.onload = () => { if (x.status >= 200 && x.status < 300) { try { ok(JSON.parse(x.responseText)); } catch(e) { no(new Error('응답 오류')); } } else no(new Error('올리기 실패 ' + x.status)); };
+        x.onerror = () => no(new Error('연결 오류')); x.send(f);
+      });
+      const s = await api('chatSend', {room, file: {id: res.id, name: f.name, size: f.size, mime: f.type || ''}});
+      if (!s.ok) throw new Error(s.error);
+      delete CH.pending[id];
+      s.msgs.forEach(m => { if (kind !== 'file') m.local = URL.createObjectURL(f); if (!CH.msgs.some(x => x.id === m.id)) CH.msgs.push(m); CH.last = Math.max(CH.last, m.t); });
+      if (room === CH.room) renderMsgs(true);
+    } catch(e) { delete CH.pending[id]; if (room === CH.room) renderMsgs(true); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast(`${f.name} 보내지 못했어요: ${e.message || '오류'}`); }
+  }
+}
+/* 검색 · 날짜 이동 */
+function toggleChSearch(){ const on = !$('chSearch').classList.contains('on'); if (on) { $('chCal').classList.remove('on'); $('chSearch').classList.add('on'); $('chQ').focus(); } else closeChSearch(); }
+function closeChSearch(){ $('chSearch').classList.remove('on'); $('chRes').classList.remove('on'); $('chQ').value = ''; $('chQn').textContent = ''; }
+function chSearchRun(){
+  const q = $('chQ').value.trim(), res = $('chRes');
+  if (!q) { res.classList.remove('on'); $('chQn').textContent = ''; return; }
+  const ql = q.toLowerCase(), hits = CH.msgs.filter(m => m.kind !== 'emo' && ((m.text || '') + ' ' + (m.fname || '')).toLowerCase().indexOf(ql) >= 0).reverse();
+  $('chQn').textContent = hits.length + '건';
+  const mark = s => esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), x => `<mark>${x}</mark>`);
+  res.innerHTML = hits.length ? hits.slice(0, 200).map(m => `<div class="r press" onclick="jumpMsg('${esc(m.id)}')"><small>${chDay(m.t)} ${chT(m.t)} · ${esc(m.name)}</small><p>${mark((m.text || m.fname || '').slice(0, 160))}</p></div>`).join('') : '<p class="vhint">찾는 내용이 없어요</p>';
+  res.classList.add('on');
+}
+function chMore(){ const box = $('chMsgs'), h = box.scrollHeight; CH.win += 500; renderMsgs(false); box.scrollTop = box.scrollHeight - h; }
+function chShowIdx(i){ const need = CH.msgs.length - i + 30; if (i >= 0 && need > CH.win) { CH.win = need; renderMsgs(false); } }
+function jumpMsg(id){
+  closeChSearch(); $('chCal').classList.remove('on');
+  chShowIdx(CH.msgs.findIndex(m => m.id === id));
+  const el = $('m_' + id); if (!el) { toast('그 대화를 찾지 못했어요'); return; }
+  el.scrollIntoView({block: 'center'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2000);
+}
+function jumpRef(ref){
+  const p = String(ref).split('#'), room = p.length > 1 ? p[0] : CH.room, id = p.length > 1 ? p[1] : p[0];
+  if (room === CH.room) jumpMsg(id); else openRoom(room, id);
+}
+function toggleChCal(){
+  const c = $('chCal'); if (c.classList.contains('on')) { c.classList.remove('on'); return; }
+  closeChSearch(); const t = CH.msgs.length ? new Date(CH.msgs[CH.msgs.length - 1].t) : new Date(); CH.calY = t.getFullYear(); CH.calM = t.getMonth(); drawChCal(); c.classList.add('on');
+}
+function chCalMove(n){ CH.calM += n; if (CH.calM < 0) { CH.calM = 11; CH.calY--; } if (CH.calM > 11) { CH.calM = 0; CH.calY++; } drawChCal(); }
+function drawChCal(){
+  const days = new Set(CH.msgs.map(m => ymd(new Date(m.t)))), y = CH.calY, mo = CH.calM, first = new Date(y, mo, 1).getDay(), last = new Date(y, mo + 1, 0).getDate();
+  let g = WD.map(w => `<span class="w">${w}</span>`).join('');
+  for (let i = 0; i < first; i++) g += '<span></span>';
+  for (let d = 1; d <= last; d++) { const k = `${y}-${pad(mo+1)}-${pad(d)}`; g += days.has(k) ? `<span class="on" onclick="jumpDay('${k}')">${d}</span>` : `<span>${d}</span>`; }
+  $('chCal').innerHTML = `<div class="hd"><button onclick="chCalMove(-1)">‹</button><b>${y}년 ${mo+1}월</b><button onclick="chCalMove(1)">›</button></div><div class="g">${g}</div><p>파란 날짜 = 대화가 있는 날 · 누르면 그날 대화로 이동</p>`;
+}
+function jumpDay(k){ $('chCal').classList.remove('on'); chShowIdx(CH.msgs.findIndex(m => ymd(new Date(m.t)) === k)); const el = document.querySelector(`#chMsgs .chday[data-day="${k}"]`); if (el) el.scrollIntoView({block: 'start'}); }
+/* 내 프로필 사진 */
+function showProf(){ stopRoom(); show('prof'); const me = CH.me || {name: user.name}; setAv($('profAv'), me.name, me.photo); $('profNm').textContent = me.name || ''; }
+function profPick(inp){
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => { const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 240; c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 240, 240); URL.revokeObjectURL(url); profSave(c.toDataURL('image/jpeg', 0.82)); };
+  img.onerror = () => toast('사진을 읽지 못했어요'); img.src = url;
+}
+async function profSave(data){
+  busy(true);
+  try { const j = await api('profileSet', {img: data}); if (!j.ok) throw new Error(j.error); if (CH.me) CH.me.photo = data; showProf(); toast(data ? '프로필 사진을 바꿨어요' : '기본 이미지로 바꿨어요'); }
+  catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('저장하지 못했어요: ' + (e.message || '오류')); }
+  finally { busy(false); }
+}
+// 알림으로 들어온 경우 (?chat=방)
+function openChatFromLink(){
+  const q = new URLSearchParams(location.search), room = q.get('chat');
+  if (!room || !canChat()) return false;
+  history.replaceState(null, '', location.pathname);
+  loadRooms().then(() => openRoom(room)); return true;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && canChat() && Date.now() - CH.roomsAt > 30000) loadRooms(); });
 
 /* ───── 사용 안내 ───── */
 let tutI = 0, tutAfter = null;
@@ -1875,7 +2229,7 @@ function renderHAcc(){
 
 /* ───── 관리자 첫 화면 (오늘 0시부터 현장별 인입) ───── */
 let hubCnt = null, hubAt = 0, hubRun = null, hubAgain = false;
-function showHub(){ closeSheet(); show('hub'); drawHub(); api('ver').then(drawHubVer).catch(() => {}); if (!hubCnt || Date.now() - hubAt > 60000) loadHub(); }
+function showHub(){ closeSheet(); stopRoom(); show('hub'); drawHub(); drawChatBadges(); api('ver').then(drawHubVer).catch(() => {}); if (!hubCnt || Date.now() - hubAt > 60000) loadHub(); }
 function hubSpin(on){ const b = $('hubRef'); if (b) b.classList.toggle('spinning', on); }
 const hubTotal = () => ((user && user.sites) || []).reduce((t, x) => { const v = (hubCnt || {})[x.code]; return t + (v ? (v.inN || 0) + (v.callN || 0) : 0); }, 0);
 // 현장마다 따로 동시에 불러옴 (한 번에 다 읽으면 10초 넘게 걸려서) · 불러온 현장부터 바로 숫자 표시
@@ -2234,7 +2588,9 @@ function fb(){
     if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
     const reg = await navigator.serviceWorker.register('sw.js');
     const msg = firebase.messaging();
-    msg.onMessage(p => { const n = p.notification || {}; toast(n.body ? `${n.title} · ${n.body}` : '새 고객이 들어왔어요'); load(); });
+    msg.onMessage(p => { const n = p.notification || {}, d = p.data || {};
+      if (d.chat) { if ($('chat').classList.contains('on') && CH.room === d.chat) pullRoom(); else { chatDing(); toast(`${n.title} · ${n.body}`); CH.roomsAt = 0; loadRooms(); } return; }
+      toast(n.body ? `${n.title} · ${n.body}` : '새 고객이 들어왔어요'); load(); });
     return {msg, reg};
   })();
   fbReady.catch(() => { fbReady = null; });
@@ -2254,7 +2610,7 @@ async function enablePush(){
     if (!t) throw new Error('토큰 없음');
     const j = await api('savePush', {pushToken: t, device: deviceName()});
     if (!j.ok) throw new Error(j.error);
-    store.set('dbc_push', t); closeSheet(); drawPushUI(); toast('새 고객 알림을 켰어요');
+    store.set('dbc_push', t); closeSheet(); drawPushUI(); toast(isViewer() ? '대화 알림을 켰어요' : '새 고객 알림을 켰어요');
   } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('알림을 켜지 못했어요: ' + (e.message || '오류')); }
   finally { busy(false); }
 }
@@ -2268,7 +2624,6 @@ async function testPush(){
   catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('보내지 못했어요: ' + (e.message || '오류')); }
 }
 async function refreshPush(){
-  if (isViewer()) return;
   if (pushState() !== 'on') return;
   try { const t = await getPushToken(); if (t && t !== store.get('dbc_push')) { const j = await api('savePush', {pushToken: t, device: deviceName(), old: store.get('dbc_push')}); if (j.ok) store.set('dbc_push', t); } } catch(e) {}
 }
@@ -2360,7 +2715,7 @@ function openSites(){
   $('dim').classList.add('on'); $('sheet').classList.add('on');
 }
 function showVSites(noLoad){
-  closeSheet(); show('vsites');
+  closeSheet(); stopRoom(); show('vsites'); drawChatBadges();
   const ss = (user && user.sites) || [], hub = isHub(), c = hubCnt || {};
   $('vTitle').textContent = hub ? '현장 관리' : '연결된 현장';
   $('vLogout').style.display = hub ? 'none' : '';
@@ -2590,8 +2945,8 @@ async function handleInvite(code){
     user = j.user; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
     if (j.mustChange) { showPwChange(); return; }
     roleUI();
-    if (isViewer()) { showVSites(); return; }
-    if (isHub()) { if (!['home','cal','flow','stats','admin','vsites'].some(id => $(id).classList.contains('on'))) showHub(); else loadHub(); refreshPush(); return; }
+    if (isViewer()) { if (!['home','cal','flow','stats','chats','chat','prof'].some(id => $(id).classList.contains('on'))) showVSites(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
+    if (isHub()) { if (!['home','cal','flow','stats','admin','vsites','hacc','chats','chat','prof'].some(id => $(id).classList.contains('on'))) showHub(); else loadHub(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
     if (!user.sites.length) { afterLogin(); return; }
     // 그사이 달력·현황으로 옮겨 갔으면 그 화면 그대로 둠 (고객 화면으로 되돌리지 않음)
     const onApp = ['home','cal','flow','stats'].some(id => $(id).classList.contains('on'));
