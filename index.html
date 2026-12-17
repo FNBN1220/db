@@ -205,6 +205,36 @@ button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit
 .day .cnt2{font-size:10px;font-weight:700;color:var(--t2);background:var(--bg);border-radius:6px;padding:0 4px;line-height:15px}
 .day.sel .cnt2{background:var(--t2);color:#fff}
 .legend i.g{background:var(--bg);border:1px solid var(--line)}
+.legend i.d{background:var(--green-soft)}
+.day .cnt3{font-size:10px;font-weight:700;color:var(--green);background:var(--green-soft);border-radius:6px;padding:0 5px;line-height:15px}
+.day.sel .cnt3{background:var(--green);color:#fff}
+.lead .sub b.unit{color:var(--green);font-weight:700}
+.dealrow .dk{flex:none;min-width:76px;font-size:13px;font-weight:700;color:var(--green);background:var(--green-soft);border-radius:8px;padding:6px 8px;text-align:center}
+.dealrow .amt{flex:none;font-size:15px;font-weight:700;color:var(--t1)}
+.dealcard{margin-top:12px;background:var(--green-soft);border-radius:16px;padding:14px 16px;cursor:pointer}
+.dealcard .dh{display:flex;align-items:center;justify-content:space-between}
+.dealcard .dh small{font-size:12px;font-weight:700;color:var(--green)}
+.dealcard .dh em{font-style:normal;font-size:13px;font-weight:600;color:var(--green)}
+.dealcard .unit{font-size:19px;font-weight:800;color:var(--t1);margin:4px 0 8px}
+.dealcard .ln{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 0;border-top:1px solid rgba(3,178,108,.14)}
+.dealcard .ln span{flex:none;width:76px;color:var(--t2);font-weight:600}
+.dealcard .ln b{flex:1;font-weight:600;color:var(--t1)}
+.dealcard .ln i{font-style:normal;flex:none;font-size:12px;font-weight:700;color:var(--green);background:#fff;border-radius:6px;padding:2px 6px}
+.dealcard .ln i.soon{color:#fff;background:var(--red)}
+.dealcard .ln.none b{color:var(--t4);font-weight:500}
+.dealcard.empty{text-align:center;color:var(--green);font-weight:700;font-size:15px;padding:16px}
+.unitrow{display:flex;gap:10px}
+.unitrow .uf{flex:1;position:relative}
+.unitrow input,.dlrow input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;padding:0 40px 0 14px;font:inherit;font-size:17px;font-weight:600;color:var(--t1);background:#fff;outline:none;-webkit-appearance:none}
+.unitrow input:focus,.dlrow input:focus{border-color:var(--green)}
+.unitrow .uf em,.dlrow .uf em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:15px;font-weight:600;color:var(--t3);pointer-events:none}
+.dlitem{background:var(--bg);border-radius:16px;padding:12px 12px 12px;margin-bottom:10px}
+.dlitem > b{display:block;font-size:14px;font-weight:700;color:var(--t2);margin:0 2px 8px}
+.dlrow{display:flex;gap:8px}
+.dlrow .uf{position:relative;min-width:0}
+.dlrow .uf.d{flex:1.15}.dlrow .uf.a{flex:1}
+.dlrow input[type=date]{padding:0 10px;font-size:15px}
+.dlrow input.amt{padding-right:46px;text-align:right}
 .testbar{margin:0 16px 12px;background:#FFF3E0;color:#B35C00;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;line-height:1.45}
 .legend{display:flex;gap:14px;justify-content:flex-end;padding:8px 6px 0;font-size:12px;color:var(--t3);font-weight:500}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--purple-soft);margin-right:4px;vertical-align:0}
@@ -411,6 +441,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .installbar span{flex:1;min-width:0}
 .installbar b{display:block;font-size:15px;font-weight:700;color:var(--blue)}
 .installbar small{display:block;font-size:13px;color:var(--t2);margin-top:1px}
+.xlsbar{margin:14px 0 0;background:var(--green-soft)}
+.xlsbar i{background:var(--green)}
+.xlsbar b{color:var(--green)}
 
 /* 사용 안내(튜토리얼) */
 #tut{background:#fff}
@@ -795,7 +828,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
         <div><span>예정된 방문</span><strong id="sumResv">0</strong></div>
         <div><span>이번 달 계약</span><strong id="sumDeal">0</strong></div>
       </div>
-      <div class="searchbox on" id="searchbox"><input id="q" type="search" placeholder="이름·전화번호·메모로 고객 찾기" oninput="shown=120;renderList()"></div>
+      <div class="searchbox on" id="searchbox"><input id="q" type="search" placeholder="이름·전화번호·메모·동호수로 고객 찾기" oninput="shown=120;renderList()"></div>
       <div class="chips" id="chips"></div>
       <div id="list"></div>
     </div>
@@ -813,11 +846,15 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
         </div>
         <div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="days" id="days"></div>
-        <div class="legend"><span><i></i>방문 예약</span><span><i class="g"></i>DB 인입</span></div>
+        <div class="legend"><span><i></i>방문 예약</span><span><i class="d"></i>계약 일정</span><span><i class="g"></i>DB 인입</span></div>
       </div>
       <div class="group" style="margin-top:12px">
         <div class="dayhead"><b id="selTitle"></b><span id="selCount"></span></div>
         <div id="selList"></div>
+      </div>
+      <div class="group" style="margin-top:12px" id="selDealWrap">
+        <div class="dayhead"><b>계약 일정</b><span id="selDealCount"></span></div>
+        <div id="selDealList"></div>
       </div>
       <div class="group" style="margin-top:12px">
         <div class="dayhead"><b>DB 인입</b><span id="selInCount"></span></div>
@@ -853,6 +890,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
         <p class="hint2">UTM 기준 · 방문예약 이상 = 방문예약+방문+계약</p>
         <div id="srcTable"></div>
       </div>
+      <button class="installbar xlsbar press" onclick="exportXlsx()"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8l6 8M15 8l-6 8"/></svg></i><span><b>엑셀로 받기</b><small id="xlsHint">고객 전체 · 계약 정보를 엑셀 파일로</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="note">구글(클릭ID 있는 DB)과 인스타 DB의 상담 결과는 광고 학습에 반영되고, 그 밖의 매체는 기록용으로 쌓여요.</div>
     </div>
   </section>
@@ -933,6 +971,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
       </div>
       <div id="main">
         <div class="memoview" id="shMemo" onclick="showMemo()" style="display:none"></div>
+        <div class="dealcard" id="shDeal" onclick="showDeal()" style="display:none"></div>
         <a class="btn-call press" id="shCall" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>전화 걸기</a>
         <p class="ask">상담 결과를 선택해 주세요</p>
         <div class="opts" id="opts"></div>
@@ -945,6 +984,15 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
         <div class="times" id="times"></div>
         <button class="btn-primary press" onclick="saveResv()">방문예약 저장</button>
         <button class="btn-sub warn press" id="resvCancel" style="display:none" onclick="cancelResv()">방문예약 취소 (미처리로)</button>
+        <button class="back" onclick="showMain()">이전으로</button>
+      </div>
+      <div class="memoedit" id="dealEdit">
+        <h4>계약 호실</h4>
+        <div class="unitrow"><div class="uf"><input id="dDong" inputmode="numeric" maxlength="6" placeholder="101" autocomplete="off"><em>동</em></div><div class="uf"><input id="dHo" inputmode="numeric" maxlength="6" placeholder="1203" autocomplete="off"><em>호</em></div></div>
+        <h4>납부 일정</h4>
+        <div id="dItems"></div>
+        <p class="ffhint" style="margin:2px 2px 16px">날짜를 넣으면 하루 전 오전 10시 · 당일 오전 9시에 폰 알림이 와요. 금액은 만원 단위, 모르면 비워 두세요.</p>
+        <button class="btn-primary press" onclick="saveDeal()">계약 정보 저장</button>
         <button class="back" onclick="showMain()">이전으로</button>
       </div>
       <div class="memoedit" id="nameEdit">
@@ -1001,7 +1049,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-42'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-43'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1320,6 +1368,7 @@ function leadRow(l, i){
   if (l.status === '방문예약' && l.visit) { const d = parseYmd(l.visit.date); sub += ` · ${d.getMonth()+1}/${d.getDate()} ${esc(l.visit.time)} 방문`; }
   else if (isReq(l)) sub += ` · <b class="req">방문 신청 ${esc(mdhm(l.req))}</b>`;
   else if (l.t) sub += ` · ${hm(l.t)}`;
+  if (l.deal && unitTxt(l.deal)) sub = `<b class="unit">${esc(unitTxt(l.deal))}</b> · ` + sub;
   return `<div class="lead" onclick="openSheet('${esc(l.key)}')" role="button">
     <div class="av" style="background:${AV[i%5]};color:${AVT[i%5]}">${esc((l.name||'?')[0])}</div>
     <div class="info"><div class="nm">${esc(l.name)}${l.star?`<span class="sti">${STAR_SVG(12)}${l.star}</span>`:''}${l.dupKeys?`<span class="dupb">중복 ${l.dupKeys.length + 1}회</span>`:''}${l.memo?'<span class="mi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></span>':''}${isNew?'<span class="new"></span>':''}</div><div class="sub">${sub}</div></div>
@@ -1330,7 +1379,7 @@ function leadRow(l, i){
 function renderList(){
   const q = ($('q').value || '').trim().replace(/-/g,'');
   let arr = leads.filter(l => filter === 'all' || (l.status||'') === filter);
-  if (q) arr = arr.filter(l => (l.name||'').includes(q) || (l.origName||'').includes(q) || l.phone.replace(/-/g,'').includes(q) || (l.memo||'').includes(q));
+  if (q) { const qu = q.replace(/\s|동|호/g, ''); arr = arr.filter(l => (l.name||'').includes(q) || (l.origName||'').includes(q) || l.phone.replace(/-/g,'').includes(q) || (l.memo||'').includes(q) || (qu && l.deal && ((l.deal.dong||'') + (l.deal.ho||'')).includes(qu)) || (qu && l.deal && (l.deal.ho||'') === qu)); }
   const total = arr.length; arr = arr.slice(0, shown);
   const groups = [];
   arr.forEach((l, i) => { const g = l.t ? dayLabel(l.t) : '날짜 없음'; let G = groups.find(x => x.g === g); if (!G) groups.push(G = {g, items:[]}); G.items.push([l, i]); });
@@ -1357,7 +1406,7 @@ function openSheet(key){
   $('shCall').href = 'tel:' + l.phone.replace(/\D/g,''); $('shCall').dataset.key = l.key;
   $('shDupRow').style.display = l.dups ? '' : 'none';
   if (l.dups) $('shDup').innerHTML = l.dups.map(x => { const d = x.time ? new Date(x.time) : null; return (d ? `${d.getMonth()+1}/${d.getDate()} ${hm(d)}` : '-') + ' · ' + esc(x.src || '') + (x.medium ? ' ' + esc(x.medium) : ''); }).join('<br>');
-  drawMemo(l);
+  drawMemo(l); drawDeal(l);
   const lr = $('learn');
   if (l.learn === 'google') { lr.className = 'learn on'; lr.textContent = '구글 광고 클릭으로 들어온 고객이라 결과가 구글 광고 학습에 반영돼요 (허수 제외)'; }
   else if (l.learn === 'meta') { lr.className = 'learn on'; lr.textContent = '인스타 광고로 들어온 고객이라 결과가 인스타 광고 학습에 반영돼요'; }
@@ -1389,7 +1438,7 @@ function renderOpts(){
     : `<div class="learn off" style="grid-column:span 2">이 시트에는 상태를 저장할 칸이 없어요. 담당자에게 문의해 주세요.</div>`;
 }
 function closeSheet(){ $('dim').classList.remove('on'); $('sheet').classList.remove('on'); markCur(); }
-function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); }
+function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); $('dealEdit').classList.remove('on'); }
 function showNameEdit(){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
   $('main').style.display = 'none'; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.add('on');
@@ -1552,6 +1601,7 @@ async function pick(k){ if (roBlock()) return;
     '허수': [`${nm}을 허수로 처리할까요?`, '없는 번호·장난·관심 없음인 경우에만 "예"를 눌러 주세요']
   };
   if (ASK[k] && !(await askYesNo(ASK[k][0], ASK[k][1]))) return;
+  if (k === '계약') { dealPending = true; showDeal(); return; }
   save(k);
 }
 async function saveResv(){
@@ -1560,6 +1610,84 @@ async function saveResv(){
   const when = isNaN(d) ? pickD + ' ' + pickT : `${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]}) ${pickT}`;
   if (!(await askYesNo(`${nm} ${when} 방문예약이 맞습니까?`, '고객과 날짜·시간을 정한 경우에만 "예"를 눌러 주세요'))) return;
   save('방문예약', pickD, pickT); selDate = pickD;
+}
+
+/* ───── 계약 정보 (동·호 · 계약금 · 중도금대출 · 잔금) ───── */
+const DEAL_ITEMS = [['c1','1차 계약금'],['c2','2차 계약금'],['loan','중도금대출'],['bal','잔금']];
+let dealPending = false;
+function unitTxt(d){ return d ? [d.dong ? d.dong + '동' : '', d.ho ? d.ho + '호' : ''].filter(Boolean).join(' ') : ''; }
+function won(n){ n = Number(n) || 0; if (!n) return ''; return n >= 10000 ? (Math.floor(n/10000) + '억' + (n % 10000 ? ' ' + (n % 10000).toLocaleString() + '만' : '') + '원') : n.toLocaleString() + '만원'; }
+function dday(ds){ const t = new Date(); t.setHours(0,0,0,0); const n = Math.round((parseYmd(ds) - t) / 86400000); return n === 0 ? 'D-DAY' : n > 0 && n <= 30 ? 'D-' + n : ''; }
+function drawDeal(l){
+  const c = $('shDeal'), d = l.deal;
+  if (l.status !== '계약' && !d) { c.style.display = 'none'; return; }
+  c.style.display = '';
+  if (!d || (!unitTxt(d) && !DEAL_ITEMS.some(([k]) => d[k] && (d[k].date || d[k].amt)))) { c.className = 'dealcard empty'; c.innerHTML = isRO() ? '계약 정보가 아직 없어요' : '+ 계약 정보 입력 (동·호 · 납부 일정)'; return; }
+  c.className = 'dealcard';
+  c.innerHTML = `<div class="dh"><small>계약 정보</small>${isRO() ? '' : '<em>수정</em>'}</div><div class="unit">${esc(unitTxt(d) || '호실 미입력')}</div>` + DEAL_ITEMS.map(([k, lb]) => {
+    const it = d[k] || {};
+    if (!it.date && !it.amt) return `<div class="ln none"><span>${lb}</span><b>미정</b></div>`;
+    const dt = it.date ? parseYmd(it.date) : null, dd = it.date ? dday(it.date) : '';
+    return `<div class="ln"><span>${lb}</span><b>${dt ? `${dt.getMonth()+1}/${dt.getDate()}(${WD[dt.getDay()]})` : '날짜 미정'}${it.amt ? ' · ' + won(it.amt) : ''}</b>${dd ? `<i class="${dd === 'D-DAY' || dd === 'D-1' ? 'soon' : ''}">${dd}</i>` : ''}</div>`;
+  }).join('');
+}
+function showDeal(){ if (roBlock()) return;
+  const l = byKey(curKey); if (!l) return;
+  const d = l.deal || {};
+  $('dDong').value = d.dong || ''; $('dHo').value = d.ho || '';
+  $('dItems').innerHTML = DEAL_ITEMS.map(([k, lb]) => { const it = d[k] || {}; return `<div class="dlitem"><b>${lb}</b><div class="dlrow"><div class="uf d"><input type="date" id="dd_${k}" value="${esc(it.date || '')}"></div><div class="uf a"><input class="amt" id="da_${k}" inputmode="numeric" placeholder="금액" value="${it.amt ? Number(it.amt).toLocaleString() : ''}" oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/\\B(?=(\\d{3})+(?!\\d))/g,',')"><em>만원</em></div></div></div>`; }).join('');
+  $('main').style.display = 'none'; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); $('dealEdit').classList.add('on');
+}
+async function saveDeal(){ if (roBlock()) return;
+  const l = byKey(curKey); if (!l) return;
+  const d = { dong: $('dDong').value.replace(/\D/g, ''), ho: $('dHo').value.replace(/\D/g, '') };
+  DEAL_ITEMS.forEach(([k]) => { const date = $('dd_' + k).value, amt = Number($('da_' + k).value.replace(/\D/g, '')) || 0; if (date || amt) d[k] = {date, amt}; });
+  const prev = l.deal, key = l.key, wasPending = dealPending; dealPending = false;
+  l.deal = d;
+  if (wasPending && l.status !== '계약') { await save('계약'); } else { closeSheet(); renderAll(); }
+  try {
+    const j = await api('setDeal', {site, key, deal: d});
+    if (!j.ok) throw new Error(j.error);
+    toast(`${l.name}님 계약 정보를 저장했어요${unitTxt(d) ? ' · ' + unitTxt(d) : ''}`);
+  } catch(e) { l.deal = prev; renderAll(); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('계약 정보를 저장하지 못했어요: ' + (e.message || '연결 오류')); }
+}
+
+/* ───── 엑셀로 받기 (PC: 바로 저장 · 폰: 공유 → 카카오톡) ───── */
+const isMobileDev = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+function xlsHintText(){ return isMobileDev() ? '공유 창에서 카카오톡을 고르면 엑셀 파일로 보내져요' : '고객 전체 · 계약 정보를 엑셀 파일로 저장해요'; }
+async function exportXlsx(){
+  if (!leads.length) { toast('내보낼 고객이 없어요'); return; }
+  busy(true);
+  try {
+    if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const f2 = d => d ? `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${hm(d)}` : '';
+    const rows = leads.map(l => { const v = vis(l), d = l.deal || {};
+      return { '접수일시': f2(l.t), '이름': l.name || '', '연락처': l.phone || '', '유입': (l.src || '') + (l.medium ? ' ' + l.medium : ''), '문의': l.type || '', '상담결과': ST[l.status || ''].label,
+        '방문일시': v ? `${v.date} ${v.time || ''}${isReq(l) ? ' (고객 신청)' : ''}`.trim() : '', '동': d.dong || '', '호': d.ho || '', '감도(별)': l.star || '', '메모': l.memo || '',
+        '마지막 처리': l.last && l.last.at ? `${l.last.by || ''} ${f2(new Date(l.last.at))}`.trim() : '' }; });
+    const deals = leads.filter(l => l.status === '계약' || l.deal).map(l => { const d = l.deal || {}, r = { '이름': l.name || '', '연락처': l.phone || '', '상담결과': ST[l.status || ''].label, '동': d.dong || '', '호': d.ho || '' };
+      DEAL_ITEMS.forEach(([k, lb]) => { const it = d[k] || {}; r[lb + ' 날짜'] = it.date || ''; r[lb + '(만원)'] = it.amt || ''; }); r['메모'] = l.memo || ''; return r; });
+    const wb = XLSX.utils.book_new();
+    const ws1 = XLSX.utils.json_to_sheet(rows); ws1['!cols'] = [17,10,15,16,18,9,20,6,7,8,40,22].map(w => ({wch: w}));
+    XLSX.utils.book_append_sheet(wb, ws1, '고객 전체');
+    const ws2 = deals.length ? XLSX.utils.json_to_sheet(deals) : XLSX.utils.aoa_to_sheet([['이름','연락처','상담결과','동','호'].concat(DEAL_ITEMS.flatMap(([, lb]) => [lb + ' 날짜', lb + '(만원)'])).concat(['메모'])]);
+    ws2['!cols'] = [10,15,9,6,7,12,12,12,12,12,12,12,12,40].map(w => ({wch: w}));
+    XLSX.utils.book_append_sheet(wb, ws2, '계약');
+    const t = new Date(), nm = ($('siteName').textContent || '현장').replace(/[\\/:*?"<>|]/g, '').trim();
+    const fname = `${nm}_고객정리_${t.getFullYear()}${pad(t.getMonth()+1)}${pad(t.getDate())}.xlsx`;
+    const blob = new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array'})], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    busy(false);
+    if (isMobileDev() && navigator.canShare) {
+      const file = new File([blob], fname, {type: blob.type});
+      if (navigator.canShare({files: [file]})) {
+        try { await navigator.share({files: [file], title: fname}); return; }
+        catch(e) { if (e && e.name === 'AbortError') return; }
+      }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast(`${fname} 저장했어요`);
+  } catch(e) { busy(false); toast('엑셀 파일을 만들지 못했어요. 인터넷 연결을 확인해 주세요'); }
 }
 
 /* ───── 대표번호 전화 고객 ───── */
@@ -2226,11 +2354,13 @@ function renderCal(){
   const byDate = {}, inDate = {};
   leads.forEach(l => { const v = l.visit && l.status !== '허수' ? l.visit : (isReq(l) ? l.req : null); if (v) (byDate[v.date] = byDate[v.date] || []).push(l); });
   leads.forEach(l => { if (l.t) (inDate[ymd(l.t)] = inDate[ymd(l.t)] || []).push(l); });
+  const dealDate = {};
+  leads.forEach(l => { if (l.deal && l.status === '계약') DEAL_ITEMS.forEach(([k, lb]) => { const it = l.deal[k]; if (it && it.date) (dealDate[it.date] = dealDate[it.date] || []).push({l, k, lb, amt: it.amt}); }); });
   const cells = [];
   for (let i = 0; i < lead0; i++) cells.push('<div class="day blank"><b></b></div>');
   for (let d = 1; d <= last; d++) {
-    const key = `${calY}-${pad(calM+1)}-${pad(d)}`, n = (byDate[key]||[]).length, m = (inDate[key]||[]).length, wd = (lead0 + d - 1) % 7;
-    cells.push(`<div class="day ${wd===0?'sun':''} ${key===ymd(now)?'today':''} ${key===selDate?'sel':''}" onclick="selDate='${key}';renderCal()" role="button"><b>${d}</b>${n||m?`<div class="cnts">${n?`<span class="cnt">${n}</span>`:''}${m?`<span class="cnt2">${m}</span>`:''}</div>`:''}</div>`);
+    const key = `${calY}-${pad(calM+1)}-${pad(d)}`, n = (byDate[key]||[]).length, m = (inDate[key]||[]).length, c = (dealDate[key]||[]).length, wd = (lead0 + d - 1) % 7;
+    cells.push(`<div class="day ${wd===0?'sun':''} ${key===ymd(now)?'today':''} ${key===selDate?'sel':''}" onclick="selDate='${key}';renderCal()" role="button"><b>${d}</b>${n||m||c?`<div class="cnts">${n?`<span class="cnt">${n}</span>`:''}${c?`<span class="cnt3">${c}</span>`:''}${m?`<span class="cnt2">${m}</span>`:''}</div>`:''}</div>`);
   }
   while (cells.length % 7) cells.push('<div class="day blank"><b></b></div>');
   $('days').innerHTML = cells.join('');
@@ -2239,6 +2369,10 @@ function renderCal(){
   $('selCount').textContent = arr.length ? `방문 ${arr.length}명` : '';
   $('selList').innerHTML = arr.length ? arr.map(l => `<div class="rsv lead" onclick="openSheet('${esc(l.key)}')" role="button"><div class="tm">${esc((vis(l)||{}).time||'-')}</div><div class="info"><div class="nm">${esc(l.name)} ${isReq(l) ? '<span class="tag s-req" style="margin-left:4px">방문 신청</span>' : `<span class="tag ${ST[l.status||''].cls}" style="margin-left:4px">${ST[l.status||''].label}</span>`}</div><div class="sub">${esc(l.src)} · ${esc(l.type||'')} · ${esc(l.phone)}</div></div><a class="call press" aria-label="전화" data-key="${esc(l.key)}" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a></div>`).join('')
     : '<div class="empty">예약된 방문이 없어요</div>';
+  const dl = (dealDate[selDate]||[]).slice().sort((a,b) => DEAL_ITEMS.findIndex(x => x[0] === a.k) - DEAL_ITEMS.findIndex(x => x[0] === b.k));
+  $('selDealWrap').style.display = dl.length ? '' : 'none';
+  $('selDealCount').textContent = dl.length ? `${dl.length}건` : '';
+  $('selDealList').innerHTML = dl.map(x => `<div class="rsv lead dealrow" onclick="openSheet('${esc(x.l.key)}')" role="button"><div class="dk">${esc(x.lb)}</div><div class="info"><div class="nm">${esc(unitTxt(x.l.deal) || '호실 미입력')} ${esc(x.l.name)}</div><div class="sub">${esc(x.l.phone)}</div></div>${x.amt ? `<div class="amt">${won(x.amt)}</div>` : ''}</div>`).join('');
   const ins = (inDate[selDate]||[]).slice().sort((a,b) => b.t - a.t);
   $('selInCount').textContent = ins.length ? `${ins.length}명` : '';
   $('selInList').innerHTML = ins.length ? ins.map((l,i) => leadRow(l,i)).join('') : '<div class="empty">DB 인입이 없어요</div>';
@@ -2311,6 +2445,7 @@ function inPeriod(l){
 }
 const reached = (s, lv) => ({'통화완료':1,'방문예약':2,'방문':3,'계약':4}[s]||0) >= lv;
 function renderStats(){
+  if ($('xlsHint')) $('xlsHint').textContent = xlsHintText();
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.p === period));
   const arr = leads.filter(inPeriod), n = arr.length;
   const c1 = arr.filter(l => reached(l.status,1)).length, c2 = arr.filter(l => reached(l.status,2)).length,
