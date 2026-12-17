@@ -698,7 +698,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .bcards{margin-top:8px;display:flex;flex-direction:column;gap:6px}.bcard{background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;border:1px solid #E5E8EB}.bcard em{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:6px;padding:2px 6px;margin-bottom:6px}.bcard.alt em{background:#8B95A1}
 .bcard .bth{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:6px;background:#191F28}.bcard .bv{position:relative;display:inline-block}.bcard .bv img{display:block;max-width:100%;max-height:220px;border-radius:10px}.bcard .bct{display:flex;gap:8px;align-items:center}.bcard .bct b{display:block;font-size:13px;color:#191F28;font-weight:700;word-break:break-all}.bcard .bct small{display:block;font-size:12px;color:#8B95A1;margin-top:2px}
 .bcard .bfi{flex:none;white-space:nowrap;min-width:38px;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:var(--blue);background:#E8F3FF;border-radius:8px;padding:8px 6px;margin-bottom:6px;display:inline-block}.bcard .bmini .bth,.bcard .bmini img{width:44px;height:44px;object-fit:cover;margin:0;border-radius:8px}.bcard .bmini .vplay{display:none}.bcard .bgo{display:block;margin-top:6px;font-size:13px;color:var(--blue);font-weight:600}
-.cask.kinds{flex-wrap:wrap}.cask.kinds button{flex:none}
+.cask.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:250px;margin-top:12px}.cask.kinds button{flex:none;padding:13px 10px;font-size:15px;border-radius:12px;background:#fff;color:var(--blue,#3182F6);border:1.5px solid #CFE3FF}.cask.kinds button.all{grid-column:1/-1;background:var(--blue,#3182F6);color:#fff;border-color:transparent}.cask.kinds button.no{grid-column:1/-1;background:#E5E8EB;color:#4E5968;border-color:transparent}
 .cref{display:block;margin-top:6px;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;color:var(--blue);font-weight:600;cursor:pointer}
 .cprog{height:4px;background:#E5E8EB;border-radius:2px;margin-top:6px;overflow:hidden}.cprog i{display:block;height:100%;background:#fff;width:0}
 .crow.me .cprog{background:rgba(255,255,255,.35)}
@@ -1200,7 +1200,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261218-69'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261218-70'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1840,7 +1840,7 @@ function renderMsgs(toBottom){
     html += mine ? `<div class="crow me${fc}" id="m_${esc(m.id)}">${tm}${msgBody(m)}</div>`
       : `<div class="crow ${bot ? 'botm' : ''}${fc}" id="m_${esc(m.id)}">${avHtml(m.name, photoOf(m.from), bot, 's')}<div><div class="cn">${esc(m.name)}</div>${msgBody(m)}</div>${tm}</div>`;
   });
-  if (CH.ask && CH.ask.room === CH.room) html += `<div class="crow botm">${avHtml('솔타', '', true, 's')}<div><div class="cn">솔타</div><div class="cbb">${CH.ask.bot ? '무엇에서 찾을까요?' : '대화 기록에서 찾아볼까요? 무엇에서 찾을지 골라 주세요'}<div class="cask kinds"><button class="press" onclick="botAsk('img')">사진</button><button class="press" onclick="botAsk('video')">영상</button><button class="press" onclick="botAsk('file')">파일</button><button class="press" onclick="botAsk('text')">글</button><button class="press" onclick="botAsk('all')">전체</button>${CH.ask.bot ? '' : '<button class="press no" onclick="botAsk(false)">괜찮아요</button>'}</div></div></div></div>`;
+  if (CH.ask && CH.ask.room === CH.room) html += `<div class="crow botm">${avHtml('솔타', '', true, 's')}<div><div class="cn">솔타</div><div class="cbb">${CH.ask.bot ? '무엇에서 찾을까요?' : '대화 기록에서 찾아볼까요? 무엇에서 찾을지 골라 주세요'}<div class="cask kinds"><button class="press" onclick="botAsk('img')">사진</button><button class="press" onclick="botAsk('video')">영상</button><button class="press" onclick="botAsk('file')">파일</button><button class="press" onclick="botAsk('text')">글</button><button class="press all" onclick="botAsk('all')">전체에서 찾기</button>${CH.ask.bot ? '' : '<button class="press no" onclick="botAsk(false)">괜찮아요</button>'}</div></div></div></div>`;
   if (to < full.length) html += `<button class="chmore press" onclick="chLatest()">최근 대화로 ↓</button>`;
   box.innerHTML = html;
   if (toBottom) box.scrollTop = box.scrollHeight;
