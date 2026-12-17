@@ -1050,7 +1050,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-45'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-46'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1667,6 +1667,7 @@ async function saveDeal(){ if (roBlock()) return;
 /* ───── 엑셀로 받기 (PC: 바로 저장 · 폰: 공유 → 카카오톡) ───── */
 const isMobileDev = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 function xlsHintText(){ return isMobileDev() ? '공유 창에서 카카오톡을 고르면 엑셀 파일로 보내져요' : '고객 전체 · 계약 정보를 엑셀 파일로 저장해요'; }
+function saveBlob(blob, fname){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 async function exportXlsx(){
   if (!leads.length) { toast('내보낼 고객이 없어요'); return; }
   busy(true);
@@ -1689,18 +1690,29 @@ async function exportXlsx(){
     const fname = `${nm}_고객정리_${t.getFullYear()}${pad(t.getMonth()+1)}${pad(t.getDate())}.xlsx`;
     const blob = new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array'})], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     busy(false);
-    if (isMobileDev() && navigator.canShare) {
-      // 엑셀(.xlsx) 공유가 막힌 폰(안드로이드 크롬 등)은 엑셀에서 바로 열리는 표 파일(.csv, 한 장에 계약 정보까지)로 공유
-      const tryShare = async f => { if (!navigator.canShare({files: [f]})) return false; try { await navigator.share({files: [f], title: f.name}); } catch(e) { if (!e || e.name !== 'AbortError') return false; } return true; };
-      if (await tryShare(new File([blob], fname, {type: blob.type}))) return;
-      const cols = Object.keys(rows[0]).concat(DEAL_ITEMS.flatMap(([, lb]) => [lb + ' 날짜', lb + '(만원)']));
-      const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-      const lines = [cols.join(',')].concat(leads.map((l, i) => { const d = l.deal || {}, r = Object.assign({}, rows[i]); DEAL_ITEMS.forEach(([k, lb]) => { const it = d[k] || {}; r[lb + ' 날짜'] = it.date || ''; r[lb + '(만원)'] = it.amt || ''; }); return cols.map(c => q(r[c])).join(','); }));
-      const csv = new File(['\ufeff' + lines.join('\r\n')], fname.replace(/\.xlsx$/, '.csv'), {type: 'text/csv'});
-      if (await tryShare(csv)) return;
+    if (isMobileDev()) {
+      // 폰: 파일을 먼저 만들어 두고, 버튼을 한 번 더 눌러 바로 공유 창을 띄움 (파일 만드는 동안 공유 권한이 끊기는 문제 방지)
+      // 엑셀(.xlsx) 공유가 막힌 폰(안드로이드 크롬 등)은 엑셀에서 바로 열리는 표 파일(.csv, 한 장에 계약 정보까지)로
+      const can = f => { try { return !!(navigator.canShare && navigator.canShare({files: [f]})); } catch(e) { return false; } };
+      let file = new File([blob], fname, {type: blob.type});
+      if (!can(file)) {
+        const cols = Object.keys(rows[0]).concat(DEAL_ITEMS.flatMap(([, lb]) => [lb + ' 날짜', lb + '(만원)']));
+        const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+        const lines = [cols.join(',')].concat(leads.map((l, i) => { const d = l.deal || {}, r = Object.assign({}, rows[i]); DEAL_ITEMS.forEach(([k, lb]) => { const it = d[k] || {}; r[lb + ' 날짜'] = it.date || ''; r[lb + '(만원)'] = it.amt || ''; }); return cols.map(c => q(r[c])).join(','); }));
+        file = new File(['\ufeff' + lines.join('\r\n')], fname.replace(/\.xlsx$/, '.csv'), {type: 'text/csv'});
+      }
+      if (can(file)) {
+        openGuide('엑셀 파일 준비됐어요', file.name, '<ol><li>아래 <b>카카오톡으로 보내기</b>를 누르면 공유 창이 떠요</li><li><b>카카오톡</b> → 나와의 채팅(또는 보낼 사람)을 골라요</li><li>컴퓨터 카카오톡에서 파일을 열면 엑셀로 보여요</li></ol>', '카카오톡으로 보내기', async () => {
+          try { await navigator.share({files: [file], title: file.name}); closeSheet(); }
+          catch(e) { if (e && e.name === 'AbortError') return; closeSheet(); saveBlob(blob, fname); toast('공유 창을 열지 못해 폰에 저장했어요'); }
+        });
+        return;
+      }
+      saveBlob(blob, fname);
+      toast(/KAKAOTALK|SamsungBrowser|Instagram|NAVER/i.test(navigator.userAgent) ? '이 브라우저는 공유가 안 돼 폰에 저장했어요. 크롬(또는 설치한 앱)에서 열면 카톡으로 바로 보낼 수 있어요' : '이 폰은 파일 공유가 안 돼 폰에 저장했어요');
+      return;
     }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    saveBlob(blob, fname);
     toast(`${fname} 저장했어요`);
   } catch(e) { busy(false); toast('엑셀 파일을 만들지 못했어요. 인터넷 연결을 확인해 주세요'); }
 }
@@ -2484,6 +2496,7 @@ function inPeriod(l){
 const reached = (s, lv) => ({'통화완료':1,'방문예약':2,'방문':3,'계약':4}[s]||0) >= lv;
 function renderStats(){
   if ($('xlsHint')) $('xlsHint').textContent = xlsHintText();
+  if (!window.XLSX && !window._xlsLoading && leads.length) { window._xlsLoading = true; loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').catch(() => { window._xlsLoading = false; }); }
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.p === period));
   const arr = leads.filter(inPeriod), n = arr.length;
   const c1 = arr.filter(l => reached(l.status,1)).length, c2 = arr.filter(l => reached(l.status,2)).length,
