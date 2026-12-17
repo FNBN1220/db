@@ -774,6 +774,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
       <div class="vsite press" onclick="showVSites()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></i><div><b>현장 관리</b><span id="hubSiteSub">현장별 오늘 인입 수를 볼 수 있어요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="showHAcc()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0114 0"/><path d="M19 8v6M16 11h6"/></svg></i><div><b>관리자 계정</b><span id="hubAccSub">관리자 계정 만들기 · 보여 줄 현장 추가·빼기</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="openAdmin()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i><div><b>현장 설정 · 상담사 계정</b><span>현장 추가, 상담사 계정 발급·비밀번호 초기화</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="vsite press" onclick="hubForce()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></i><div><b>전체 계정 업데이트</b><span id="hubVerSub">광고주·상담사 앱을 최신 버전으로 맞춰요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
     </div>
   </section>
 
@@ -1049,7 +1050,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-43'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-44'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1088,6 +1089,9 @@ function curActor(){ return isSub() ? user.sub : (userNames()[0] || ''); }
 async function api(action, data){
   const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action, token, actor: user ? curActor() : ''}, data||{})) });
   const j = await res.json();
+  lastApiAt = Date.now();
+  if (j && j.fv) maybeForce(j.fv);
+  if (j && j.fat !== undefined) lastFat = j.fat;
   if (!j.ok && j.error === 'AUTH') { logout(isSub() ? '메인 사용자가 비밀번호를 바꿔 로그아웃됐어요. 메인 사용자에게 초대 링크를 다시 받아 주세요' : '다시 로그인해 주세요'); throw new Error('AUTH'); }
   if (!j.ok && j.error === 'ACTOR') { logout('메인 사용자가 파트너 등록을 해제해 로그아웃됐어요'); throw new Error('AUTH'); }
   if (!j.ok && j.error === 'CHANGE_PW') { showPwChange(); throw new Error('CHANGE_PW'); }
@@ -1203,7 +1207,15 @@ function applyLeads(j, fromCache){
   if (!fromCache) { saveCache(j.site); openFromLink(); takeShared(); }
 }
 /* 새로고침: 고객 목록 + 앱 새 버전 확인 */
-async function refreshAll(){ load(true); checkUpdate(); }
+// 광고주 화면의 새로고침 = 고객 최신화 (앱 업데이트는 관리자 '전체 계정 업데이트'로 자동)
+async function refreshAll(){ load(true); }
+const verCmp = (a, b) => { const p = v => String(v || '').split('-').map(Number); const x = p(a), y = p(b); return (x[0] - y[0]) || ((x[1] || 0) - (y[1] || 0)); };
+let lastFv = '', lastFat = '', forcing = false, lastApiAt = 0;
+function maybeForce(fv){
+  lastFv = fv;
+  if (forcing || verCmp(fv, APP_VER) <= 0) return;
+  forcing = true; checkUpdate(); setTimeout(() => { forcing = false; }, 60000);
+}
 async function checkUpdate(manual){
   try {
     const r = await fetch('./?u=' + Date.now(), { cache: 'no-store' });
@@ -1845,7 +1857,7 @@ function renderHAcc(){
 
 /* ───── 관리자 첫 화면 (오늘 0시부터 현장별 인입) ───── */
 let hubCnt = null, hubAt = 0, hubRun = null, hubAgain = false;
-function showHub(){ closeSheet(); show('hub'); drawHub(); if (!hubCnt || Date.now() - hubAt > 60000) loadHub(); }
+function showHub(){ closeSheet(); show('hub'); drawHub(); api('ver').then(drawHubVer).catch(() => {}); if (!hubCnt || Date.now() - hubAt > 60000) loadHub(); }
 function hubSpin(on){ const b = $('hubRef'); if (b) b.classList.toggle('spinning', on); }
 const hubTotal = () => ((user && user.sites) || []).reduce((t, x) => { const v = (hubCnt || {})[x.code]; return t + (v ? (v.inN || 0) + (v.callN || 0) : 0); }, 0);
 // 현장마다 따로 동시에 불러옴 (한 번에 다 읽으면 10초 넘게 걸려서) · 불러온 현장부터 바로 숫자 표시
@@ -1875,7 +1887,30 @@ async function hubRefresh(){
   const n = hubTotal() - b;
   toast(n > 0 ? `새로 들어온 DB ${n}건 있어요` : `최신으로 불러왔어요 (${hm(new Date())})`);
 }
+const vLabel = v => v ? 'v' + v.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$2') + '-' + v.split('-')[1] : '';
+function drawHubVer(){
+  const el = $('hubVerSub'); if (!el) return;
+  if (!lastFv) { el.textContent = '아직 누른 적 없어요'; return; }
+  const d = lastFat ? new Date(lastFat) : null;
+  el.textContent = `기준 ${vLabel(lastFv)}${d ? ` · ${d.getMonth()+1}/${d.getDate()} ${hm(d)} 적용` : ''}`;
+}
+async function hubForce(){
+  busy(true);
+  let ver = '';
+  try { const r = await fetch('./?u=' + Date.now(), { cache: 'no-store' }); const m = (await r.text()).match(/APP_VER = '([^']+)'/); ver = m ? m[1] : ''; } catch(e) {}
+  busy(false);
+  if (!ver) { toast('최신 버전을 확인하지 못했어요'); return; }
+  if (lastFv && verCmp(lastFv, ver) >= 0) { toast(`이미 모든 계정이 ${vLabel(ver)} 기준이에요`); return; }
+  if (!(await askYesNo(`모든 계정을 ${vLabel(ver)}${ro(vLabel(ver))} 업데이트할까요?`, '광고주·상담사 앱을 열거나 앱으로 돌아올 때 자동으로 새로 고쳐져요'))) return;
+  try {
+    const j = await api('setForceVer', {ver});
+    if (!j.ok) throw new Error(j.error);
+    lastFv = ver; lastFat = j.fat; drawHubVer();
+    toast(`모든 계정을 ${vLabel(ver)} 기준으로 맞췄어요`);
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('적용하지 못했어요: ' + (e.message || '연결 오류')); }
+}
 function drawHub(){
+  drawHubVer();
   const ss = (user && user.sites) || [], c = hubCnt || {};
   let inN = 0, callN = 0, on = 0;
   ss.forEach(x => { const v = c[x.code]; if (v) { inN += v.inN; callN += v.callN; if (v.inN) on++; } });
@@ -2487,6 +2522,8 @@ async function askRec(key){
   const inp = document.querySelector('#memoEdit .recbtn input'); if (inp) inp.click();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token && Date.now() - loadedAt > 5*60000 && $('home').classList.contains('on')) load(); });
+// 앱으로 돌아오면 기준 버전 확인 (관리자가 '전체 계정 업데이트'를 눌렀으면 자동 새로 고침)
+document.addEventListener('visibilitychange', () => { if (!document.hidden && token && Date.now() - lastApiAt > 60000) api('ver').catch(() => {}); });
 // 초대 링크(?invite=코드)로 열면 아이디·비밀번호 없이 파트너로 로그인
 async function handleInvite(code){
   try { history.replaceState(null, '', location.pathname); } catch(e) {}
