@@ -1050,7 +1050,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-44'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-45'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1690,11 +1690,14 @@ async function exportXlsx(){
     const blob = new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array'})], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     busy(false);
     if (isMobileDev() && navigator.canShare) {
-      const file = new File([blob], fname, {type: blob.type});
-      if (navigator.canShare({files: [file]})) {
-        try { await navigator.share({files: [file], title: fname}); return; }
-        catch(e) { if (e && e.name === 'AbortError') return; }
-      }
+      // 엑셀(.xlsx) 공유가 막힌 폰(안드로이드 크롬 등)은 엑셀에서 바로 열리는 표 파일(.csv, 한 장에 계약 정보까지)로 공유
+      const tryShare = async f => { if (!navigator.canShare({files: [f]})) return false; try { await navigator.share({files: [f], title: f.name}); } catch(e) { if (!e || e.name !== 'AbortError') return false; } return true; };
+      if (await tryShare(new File([blob], fname, {type: blob.type}))) return;
+      const cols = Object.keys(rows[0]).concat(DEAL_ITEMS.flatMap(([, lb]) => [lb + ' 날짜', lb + '(만원)']));
+      const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      const lines = [cols.join(',')].concat(leads.map((l, i) => { const d = l.deal || {}, r = Object.assign({}, rows[i]); DEAL_ITEMS.forEach(([k, lb]) => { const it = d[k] || {}; r[lb + ' 날짜'] = it.date || ''; r[lb + '(만원)'] = it.amt || ''; }); return cols.map(c => q(r[c])).join(','); }));
+      const csv = new File(['\ufeff' + lines.join('\r\n')], fname.replace(/\.xlsx$/, '.csv'), {type: 'text/csv'});
+      if (await tryShare(csv)) return;
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
