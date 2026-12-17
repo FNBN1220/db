@@ -1203,7 +1203,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261218-72'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261218-73'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1829,7 +1829,7 @@ function msgBody0(m){
   if (m.kind === 'del') return '<div class="cbb deleted">삭제된 메시지예요</div>';
   if (m.kind === 'text' && /^\[파일\] \S/.test(m.text || '') && !/\n/.test(m.text)) { const fn = m.text.slice(5).trim(); return `<div class="cbb media"><div class="cfile none" onclick="toast('카톡 때 보낸 파일이라 원본이 앱에 아직 없어요')"><i>${esc((fn.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(fn)}</b><small>카톡 보관 · 원본 없음</small></div></div></div>`; }
   let h = `<div class="cbb">${quoteHtml(m)}${linkify(m.text)}`;
-  if (m.ref && m.from === 'bot' && /"k":\s*"ad"/.test(m.ref)) h += '<span class="adnote">광고 상담 · 이어서 물어보면 계속 답해요 (자료 찾기는 “찾아줘”)</span>';
+  if (m.ref && m.from === 'bot' && /"k":\s*"(ad|chat)"/.test(m.ref)) {}
   else if (m.ref && m.from === 'bot') h += String(m.ref).charAt(0) === '{' ? botCards(m.ref, m.id) : `<span class="cref" onclick="jumpRef('${esc(m.ref)}')">↗ 그 대화로 가기</span>`;
   return h + '</div>';
 }
@@ -1840,7 +1840,7 @@ function renderMsgs(toBottom){
   if (CH.range) { from = CH.range[0]; to = Math.min(full.length, CH.range[1]); } else { to = full.length; from = Math.max(0, to - CH.win); }
   const all = full.slice(from, to);
   let html = from > 0 ? `<button class="chmore press" onclick="chMore()">이전 대화 더 보기 (${from.toLocaleString()}개)</button>` : '', lastDay = '';
-  if (!all.length) html = `<div class="chday">${r.bot ? '솔타에게 “○○ 어딨지?”처럼 물어보세요. 대화 기록에서 찾아 드려요 · 광고 질문도 답해요' : '아직 대화가 없어요'}</div>`;
+  if (!all.length) html = `<div class="chday">${r.bot ? '솔타에게 무엇이든 물어보세요. 예전 자료 찾기(“○○ 시안 어딨지?”), 광고 상담, 현장 DB 흐름, 일반 질문까지 대화로 답해요' : '아직 대화가 없어요'}</div>`;
   all.forEach(m => {
     const d = ymd(new Date(m.t));
     if (d !== lastDay) { html += `<div class="chday" data-day="${d}">${chDay(m.t)}</div>`; lastDay = d; }
@@ -1858,21 +1858,18 @@ function renderMsgs(toBottom){
 }
 // 1:1 방: '찾아줘' 같은 말이 있으면 솔타로 찾을지 먼저 물어봄 (보낸 사람에게만 보임)
 const FIND_RE = /찾아\s*(줘|주세요|줄래|봐|볼래)|어디\s*있|어딨|뭐였|솔타/;
-const FIND_ONLY = /찾아\s*(줘|주세요|줄래|봐|볼래)|어디\s*있|어딨|뭐였|보냈(었)?(나|지)/;
-// 솔타 방의 마지막 솔타 답이 광고 상담이고 30분 안이면 광고 상담 이어가기
-function adOn(){ for (let i = CH.msgs.length - 1; i >= 0; i--) { const m = CH.msgs[i]; if (m.from === 'bot' && m.room === CH.room) return /"k":\s*"ad"/.test(m.ref || '') && Date.now() - m.t < 30 * 60000; } return false; }
 async function botAsk(kind){
   const a = CH.ask; CH.ask = null;
   if (!kind || !a || a.room !== CH.room) { renderMsgs(false); return; }
   const id = 'q' + Date.now();
-  CH.pending[id] = { id, room: a.room, from: 'bot', name: '솔타', kind: 'text', text: kind === 'ad' ? '현장 숫자를 보고 생각하는 중… (10~30초)' : '찾아보는 중…', t: Date.now() };
+  CH.pending[id] = { id, room: a.room, from: 'bot', name: '솔타', kind: 'text', text: kind === 'auto' ? '생각하는 중…' : kind === 'ad' ? '현장 숫자를 보고 생각하는 중… (10~30초)' : '찾아보는 중…', t: Date.now() };
   renderMsgs(true);
   try {
     const j = await api('chatAsk', {room: a.room, q: a.q.replace(/^\s*@?솔타(야|님|아)?[\s,:]*/, '') || a.q, kind: kind === 'all' ? '' : kind});
     if (!j.ok) throw new Error(j.error);
     delete CH.pending[id];
     j.msgs.forEach(m => { chAdd(m); CH.last = Math.max(CH.last, m.t); });
-  } catch(e) { delete CH.pending[id]; if (!['AUTH','CHANGE_PW'].includes(e.message)) toast((kind === 'ad' ? '답하지 못했어요: ' : '찾지 못했어요: ') + (e.message || '오류')); }
+  } catch(e) { delete CH.pending[id]; if (!['AUTH','CHANGE_PW'].includes(e.message)) toast((kind === 'ad' || kind === 'auto' ? '답하지 못했어요: ' : '찾지 못했어요: ') + (e.message || '오류')); }
   if (a.room === CH.room) renderMsgs(true);
 }
 /* 이모티콘 (하늘다람쥐 12종) */
@@ -1933,17 +1930,15 @@ async function chSend(){
   const rp = CH.reply; chReplyClose();
   const tmp = { id: 'p' + Date.now(), room: CH.room, from: CH.me && CH.me.id, name: CH.me && CH.me.name, kind: 'text', text, t: Date.now(), ref: rp ? 'r:' + rp.id : '' };
   CH.pending[tmp.id] = tmp; renderMsgs(true);
-  const isBot = roomInfo(CH.room).bot, goAd = isBot && adOn() && !FIND_ONLY.test(text);
+  const isBot = roomInfo(CH.room).bot;
 
   try {
     const j = await api('chatSend', Object.assign({room: CH.room, text}, rp ? {reply: rp.id} : {}, isBot ? {hold: true} : {}));
     if (!j.ok) throw new Error(j.error);
     delete CH.pending[tmp.id]; delete CH.pending['b' + tmp.id];
     j.msgs.forEach(m => { chAdd(m); CH.last = Math.max(CH.last, m.t); });
-    if (isBot) CH.ask = { room: CH.room, q: text, bot: true };
-    else if (FIND_RE.test(text)) CH.ask = { room: CH.room, q: text };
-    // 광고 상담 중(30분 안)이면 고르기 없이 바로 이어서 답함 · '찾아줘'·'어딨지' 같은 말은 다시 고르게
-    if (goAd) { botAsk('ad'); return; }
+    // 솔타 방, 또는 1:1 방에서 "솔타"를 부르면 고르는 버튼 없이 솔타가 알아서 판단해 답함 (찾기 / 광고 상담 / 일반 대화)
+    if (isBot || /솔타/.test(text)) { CH.ask = { room: CH.room, q: text, bot: isBot }; botAsk('auto'); return; }
     renderMsgs(true);
   } catch(e) { delete CH.pending[tmp.id]; delete CH.pending['b' + tmp.id]; ta.value = text; if (rp) { CH.press = rp; chReplyOpen(); } renderMsgs(true); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('보내지 못했어요: ' + (e.message || '연결 오류')); }
 }
@@ -2015,12 +2010,14 @@ async function chSendFiles(files, caption){
         if (!res) throw new Error('올리기를 마치지 못했어요');
       }
       const s = await api('chatSend', Object.assign({room, file: {id: res.id, name: f.name, size: f.size, mime: f.type || ''}}, capLeft ? {text: capLeft} : {}, roomInfo(room).bot ? {hold: true} : {}));
-      capLeft = '';
+      const capSent = capLeft; capLeft = '';
       if (!s.ok) throw new Error(s.error);
       delete CH.pending[id];
       s.msgs.forEach(m => { if (kind !== 'file') CH.local[m.id] = URL.createObjectURL(f); chAdd(m); CH.last = Math.max(CH.last, m.t); }); chSave(room);
-      // 솔타 방에 사진을 보내면: 대화방들에서 같은 사진을 찾아 "그 질문의 정답"으로 기억
-      if (roomInfo(room).bot && kind === 'img') botTeach({ fid: res.id });
+      // 솔타 방: 사진과 같이 말을 쓰면(예: "이걸로 시안 만들어줘") 솔타가 그 말로 답함
+      // 말 없이 사진만 보내고 바로 앞 솔타 답이 "찾기"였으면 → 그 질문의 정답으로 기억
+      if (roomInfo(room).bot && room === CH.room && capSent) { CH.ask = { room, q: capSent, bot: true }; botAsk('auto'); }
+      else if (roomInfo(room).bot && kind === 'img' && lastBotFind(room)) botTeach({ fid: res.id });
       if (room === CH.room) renderMsgs(true);
     } catch(e) { delete CH.pending[id]; if (room === CH.room) renderMsgs(true); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast(`${f.name} 보내지 못했어요: ${e.message || '오류'}`); }
   }
@@ -2074,6 +2071,7 @@ function botCards(ref, mid){
     return `<div class="bcard ${i ? 'alt' : 'best'}" onclick="jumpRef('${esc(x.room)}#${esc(x.id)}')"><em>${i ? '비슷한 것' : '정답'}</em>${i ? '' : th}<div class="bct">${i && th ? `<span class="bmini">${th}</span>` : ''}<div><b>${esc(title)}</b><small>${esc(sub)}</small></div></div>${i ? '' : '<span class="bgo">↗ 그 대화로 가기</span>'}</div>`;
   }).join('') + '</div>' + rate;
 }
+function lastBotFind(room){ for (let i = CH.msgs.length - 1; i >= 0; i--) { const m = CH.msgs[i]; if (m.from === 'bot' && m.room === room) { try { const o = JSON.parse(m.ref || '{}'); return Array.isArray(o.r) && o.r.length > 0; } catch(e) { return false; } } } return false; }
 async function botTeach(args){
   const br = (CH.rooms || []).find(r => r.bot), room = br ? br.room : CH.room;
   const pid = 'q' + Date.now();
