@@ -729,6 +729,15 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .chemo{display:none;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px;background:#fff;border-top:1px solid #EEF0F3;max-height:42vh;overflow-y:auto}.chemo.on{display:grid}.chemo button{border:0;background:#F7F8FA;border-radius:14px;padding:4px;cursor:pointer;aspect-ratio:1}.chemo img{width:100%;height:100%;object-fit:contain;display:block}.cemo img{width:132px;height:132px;object-fit:contain;display:block}#chEmoBtn.on{color:var(--blue,#3182F6)}
 .chmore{display:block;margin:4px auto 10px;border:0;background:#E8EBEE;color:#4E5968;font-size:13px;font-weight:600;border-radius:14px;padding:8px 14px;cursor:pointer}
 .chplus{display:none;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 12px;background:#fff;border-top:1px solid #EEF0F3}.chplus.on{display:grid}.chplus label{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;color:#4E5968}.chplus i{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center}#chPlusBtn.on{color:var(--blue,#3182F6)}#chPlusBtn svg{transition:transform .15s}#chPlusBtn.on svg{transform:rotate(45deg)}
+.cbb.media video{display:block;width:240px;max-width:62vw;max-height:360px;border-radius:14px;background:#000}
+.chbox{position:absolute;inset:0;z-index:8;background:#fff;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}.chbox.on{display:flex}
+.chbox-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px 20px}.chbox-hd b{font-size:18px}
+.chbox-tabs{display:flex;gap:6px;padding:4px 16px 10px;border-bottom:1px solid #EEF0F3}.chbox-tabs button{flex:1;border:0;border-radius:12px;padding:10px 0;font-size:14px;font-weight:700;background:#F2F4F6;color:#6B7684;cursor:pointer}.chbox-tabs button.on{background:var(--blue,#3182F6);color:#fff}
+.chbox-body{flex:1;overflow-y:auto;min-height:0;padding:10px 12px 24px}
+.cbx-day{font-size:13px;font-weight:700;color:#8B95A1;margin:14px 4px 8px}
+.cbx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.cbx-grid>div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#F2F4F6;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8B95A1;font-size:11px;text-align:center}.cbx-grid img{width:100%;height:100%;object-fit:cover}.cbx-grid .pl svg{opacity:.7}.cbx-grid .vd{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 5px;font-size:11px}
+.cbx-row{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid #F2F4F6;cursor:pointer}.cbx-row i{flex:none;width:42px;height:42px;border-radius:12px;background:#E8F3FF;color:var(--blue,#3182F6);font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}.cbx-row div{flex:1;min-width:0}.cbx-row b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cbx-row small{display:block;font-size:12px;color:#8B95A1;margin-top:3px}.cbx-row a,.cbx-row button{flex:none;border:0;background:#F2F4F6;color:#4E5968;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}
+.cbx-empty{text-align:center;color:#8B95A1;font-size:14px;margin-top:60px}
 .vsite > .cav{flex:0 0 44px;width:44px;height:44px;min-width:44px}.vsite > .lt{flex:0 0 auto}
 </style>
 </head>
@@ -867,11 +876,12 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
   <section class="screen" id="chat">
     <div class="top"><button class="icon-btn" aria-label="대화 목록" onclick="closeRoom()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cav s" id="chAv"></div><div class="site" id="chName"></div>
       <button class="icon-btn" aria-label="검색" onclick="toggleChSearch()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-      <button class="icon-btn" aria-label="날짜로 이동" onclick="toggleChCal()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div>
+      <button class="icon-btn" aria-label="날짜로 이동" onclick="toggleChCal()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><button class="icon-btn" aria-label="사진·파일·링크 모아보기" onclick="openChBox()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></button></div>
     <div class="chsearch" id="chSearch"><input id="chQ" type="search" placeholder="대화 검색" oninput="chSearchRun()"><span id="chQn"></span></div>
     <div class="chres" id="chRes"></div>
     <div class="chcal" id="chCal"></div>
     <div class="chmsgs" id="chMsgs"></div>
+    <div class="chbox" id="chBox"><div class="chbox-hd"><b>모아보기</b><button class="icon-btn" aria-label="닫기" onclick="closeChBox()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="chbox-tabs"><button data-t="media" onclick="drawChBox('media')">사진·동영상</button><button data-t="file" onclick="drawChBox('file')">파일</button><button data-t="link" onclick="drawChBox('link')">링크</button></div><div class="chbox-body" id="chBoxBody"></div></div>
     <button class="chdown press" id="chDown" onclick="chLatest()">맨 아래로 ↓</button>
     <div class="chplus" id="chPlus"><label class="press"><i style="background:#3182F6"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg></i><span>사진</span><input type="file" accept="image/*" multiple hidden onchange="chAttach(this)"></label><label class="press"><i style="background:#F04452"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></i><span>동영상</span><input type="file" accept="video/*" multiple hidden onchange="chAttach(this)"></label><label class="press"><i style="background:#00A86B"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></i><span>파일</span><input type="file" multiple hidden onchange="chAttach(this)"></label></div>
     <div class="chemo" id="chEmo"></div>
@@ -1165,7 +1175,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-52'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-53'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1277,7 +1287,7 @@ function afterLogin(){
 
 
 /* ───── 관리자 대화 (대표 ↔ 관리자 보기 계정 1:1 · 찾기 봇 솔타) ───── */
-const CH = { win: 300, range: null, ids: new Set(), rooms: [], me: null, room: null, msgs: [], last: 0, otherRead: 0, photos: {}, timer: null, roomsAt: 0, unread: 0, calY: 0, calM: 0, pending: {} };
+const CH = { local: {}, win: 300, range: null, ids: new Set(), rooms: [], me: null, room: null, msgs: [], last: 0, otherRead: 0, photos: {}, timer: null, roomsAt: 0, unread: 0, calY: 0, calM: 0, pending: {} };
 const BOT_SVG = '<svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/></svg>';
 const AV_BG = ['#6B8DD6','#4FB0A5','#E08B5D','#8E6BD6','#5D9CE0'];
 function canChat(){ return !!(user && !user.sub && (user.viewer || user.admin)); }
@@ -1340,6 +1350,54 @@ async function chCacheGet(k){ try { const db = await chIdb(); return await new P
 async function chCacheSet(k, v){ try { const db = await chIdb(); db.transaction('c', 'readwrite').objectStore('c').put(v, k); } catch(e) {} }
 try { Object.keys(localStorage).forEach(k => { if (k.indexOf('dbc_chat_') === 0) localStorage.removeItem(k); }); } catch(e) {}
 CH.mem = {};
+/* 모아보기: 이 방에서 주고받은 사진·동영상 / 파일 / 링크 */
+const URL_RE = /https?:\/\/[^\s<>"']+/g;
+function openChBox(){ closeChSearch(); $('chCal').classList.remove('on'); $('chBox').classList.add('on'); drawChBox(CH.boxTab || 'media'); }
+function closeChBox(){ $('chBox').classList.remove('on'); }
+function chBoxJump(id){ closeChBox(); jumpMsg(id); }
+function drawChBox(t){
+  CH.boxTab = t;
+  document.querySelectorAll('.chbox-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  const msgs = CH.msgs.slice().reverse(), body = $('chBoxBody'), mon = x => { const d = new Date(x); return `${d.getFullYear()}년 ${d.getMonth() + 1}월`; };
+  const md = x => { const d = new Date(x); return `${d.getMonth() + 1}/${d.getDate()} ${chT(x)}`; };
+  let html = '', last = '';
+  const head = x => { const k = mon(x); if (k !== last) { last = k; return true; } return false; };
+  if (t === 'media') {
+    const items = msgs.filter(m => m.kind === 'img' || m.kind === 'video' || (m.kind === 'text' && /^\[(사진|동영상)/.test(m.text || '')));
+    let open = false;
+    items.forEach(m => {
+      if (head(m.t)) { if (open) html += '</div>'; html += `<div class="cbx-day">${mon(m.t)}</div><div class="cbx-grid">`; open = true; }
+      if (m.kind === 'img') html += `<div onclick="chBoxJump('${esc(m.id)}')"><img loading="lazy" src="${CH.local[m.id] || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w300'}"></div>`;
+      else if (m.kind === 'video') html += `<div onclick="chBoxJump('${esc(m.id)}')"><img loading="lazy" src="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w300" onerror="this.remove()"><span class="vd">▶ 동영상</span></div>`;
+      else { const vid = /^\[동영상/.test(m.text); html += `<div class="pl" onclick="chBoxJump('${esc(m.id)}')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/>${vid ? '<path d="M10 9.5v5l4-2.5z"/>' : '<circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 8"/>'}</svg>${esc((m.text.match(/^\[([^\]]+)\]/) || [])[1] || '')}<br>${md(m.t)}<br>카톡 클라우드</div>`; }
+    });
+    if (open) html += '</div>';
+    if (!items.length) html = '<p class="cbx-empty">주고받은 사진·동영상이 없어요</p>';
+  } else if (t === 'file') {
+    const items = msgs.filter(m => m.kind === 'file' || (m.kind === 'text' && /^\[파일\] /.test(m.text || '')));
+    items.forEach(m => {
+      if (head(m.t)) html += `<div class="cbx-day">${mon(m.t)}</div>`;
+      const name = m.kind === 'file' ? m.fname : m.text.slice(5), ext = (name.split('.').pop() || 'FILE').slice(0, 4).toUpperCase();
+      html += `<div class="cbx-row" onclick="chBoxJump('${esc(m.id)}')"><i>${esc(ext)}</i><div><b>${esc(name)}</b><small>${md(m.t)} · ${esc(m.name)}${m.kind === 'file' ? ' · ' + fsz(m.fsize) : ' · 카톡 보관'}</small></div>${m.kind === 'file' ? `<a href="https://drive.google.com/uc?export=download&id=${esc(m.fid)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">받기</a>` : ''}</div>`;
+    });
+    if (!items.length) html = '<p class="cbx-empty">주고받은 파일이 없어요</p>';
+  } else {
+    let n = 0;
+    msgs.forEach(m => {
+      if (m.kind !== 'text' && m.kind !== 'bot') return;
+      const us = (m.text || '').match(URL_RE); if (!us) return;
+      us.forEach(u => {
+        n++; if (head(m.t)) html += `<div class="cbx-day">${mon(m.t)}</div>`;
+        let host = ''; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch(e) {}
+        html += `<div class="cbx-row" onclick="window.open('${esc(u)}','_blank')"><i>LINK</i><div><b>${esc(u)}</b><small>${esc(host)} · ${md(m.t)} · ${esc(m.name)}</small></div><button onclick="event.stopPropagation();chBoxJump('${esc(m.id)}')">대화</button></div>`;
+      });
+    });
+    if (!n) html = '<p class="cbx-empty">주고받은 링크가 없어요</p>';
+  }
+  body.innerHTML = html; body.scrollTop = 0;
+}
+function chVidFail(v, fid){ const f = document.createElement('iframe'); f.src = 'https://drive.google.com/file/d/' + fid + '/preview'; f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true; v.replaceWith(f); }
+function chView(id){ const m = CH.msgs.find(x => x.id === id); if (!m) return; window.open(CH.local[id] || 'https://drive.google.com/file/d/' + m.fid + '/view', '_blank'); }
 function chAdd(m){ if (CH.ids.has(m.id)) return false; CH.ids.add(m.id); CH.msgs.push(m); return true; }
 function chSave(room){ CH.mem[room] = {msgs: CH.msgs, last: CH.last}; clearTimeout(CH.saveT); CH.saveT = setTimeout(() => chCacheSet(chCacheKey(room), {msgs: CH.msgs, last: CH.last}), 800); }
 // 앱이 켜지면 대화방 기록을 미리 폰에 받아 둠 → 대화방은 들어가자마자 바로 보임 (이후엔 새 글만 받음)
@@ -1365,7 +1423,7 @@ async function openRoom(room, jump){
   const r = roomInfo(room);
   setAv($('chAv'), r.name, r.photo, r.bot); $('chName').textContent = r.name;
   $('chText').placeholder = r.bot ? '솔타에게 물어보기' : '메시지 입력';
-  closeChSearch(); $('chCal').classList.remove('on');
+  closeChSearch(); $('chCal').classList.remove('on'); closeChBox();
   const c = CH.mem[room] || await chCacheGet(chCacheKey(room));
   if (room !== CH.room) return;
   if (c && c.msgs) { CH.msgs = c.msgs.slice(); CH.msgs.forEach(m => CH.ids.add(m.id)); CH.last = c.last || 0; }
@@ -1400,8 +1458,9 @@ async function pullRoom(tail, all){
 function isAtBottom(){ const b = $('chMsgs'); return b.scrollHeight - b.scrollTop - b.clientHeight < 80; }
 function photoOf(id, name){ return CH.photos[id] || ''; }
 function msgBody(m){
-  if (m.kind === 'img') return `<div class="cbb media"><img src="${m.local || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w720'}" loading="lazy" onclick="window.open('https://drive.google.com/file/d/${esc(m.fid)}/view','_blank')" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w720'"></div>`;
-  if (m.kind === 'video') return m.local ? `<div class="cbb media"><video src="${m.local}" controls playsinline style="max-width:240px;border-radius:14px"></video></div>` : `<div class="cbb media"><iframe src="https://drive.google.com/file/d/${esc(m.fid)}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+  const loc = CH.local[m.id];
+  if (m.kind === 'img') return `<div class="cbb media"><img src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w720'}" loading="lazy" onclick="chView('${esc(m.id)}')" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w720'"></div>`;
+  if (m.kind === 'video') return `<div class="cbb media"><video src="${loc || 'https://drive.google.com/uc?export=download&id=' + esc(m.fid)}" controls playsinline preload="metadata" ${loc ? '' : `poster="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w480"`} onerror="chVidFail(this,'${esc(m.fid)}')"></video></div>`;
   if (m.kind === 'file') return `<div class="cbb media"><a class="cfile" href="https://drive.google.com/uc?export=download&id=${esc(m.fid)}" target="_blank" rel="noopener"><i>${esc((m.fname.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(m.fname)}</b><small>${fsz(m.fsize)} · 눌러서 받기</small></div></a></div>`;
   if (m.kind === 'emo') return `<div class="cemo"><img src="emo/${esc(m.text)}.webp" alt="이모티콘" loading="lazy"></div>`;
   if (m.kind === 'up') return `<div class="cbb">${esc(m.fname)} 보내는 중…<div class="cprog"><i id="pg_${m.id}" style="width:${m.pct||0}%"></i></div></div>`;
@@ -1507,16 +1566,33 @@ async function chAttach(inp){
     try {
       const j = await api('chatUpload', {room, name: f.name, size: f.size, mime: f.type || 'application/octet-stream'});
       if (!j.ok) throw new Error(j.error);
-      const res = await new Promise((ok, no) => {
-        const x = new XMLHttpRequest(); x.open('PUT', j.url); x.setRequestHeader('Content-Type', f.type || 'application/octet-stream');
-        x.upload.onprogress = ev => { if (ev.lengthComputable) { const p = Math.round(ev.loaded / ev.total * 100); CH.pending[id].pct = p; const el = $('pg_' + id); if (el) el.style.width = p + '%'; } };
-        x.onload = () => { if (x.status >= 200 && x.status < 300) { try { ok(JSON.parse(x.responseText)); } catch(e) { no(new Error('응답 오류')); } } else no(new Error('올리기 실패 ' + x.status)); };
-        x.onerror = () => no(new Error('연결 오류')); x.send(f);
-      });
+      const prog = p => { CH.pending[id].pct = p; const el = $('pg_' + id); if (el) el.style.width = p + '%'; };
+      let res = null;
+      try {
+        res = await new Promise((ok, no) => {
+          const x = new XMLHttpRequest(); x.open('PUT', j.url); x.setRequestHeader('Content-Type', f.type || 'application/octet-stream');
+          x.upload.onprogress = ev => { if (ev.lengthComputable) prog(Math.round(ev.loaded / ev.total * 100)); };
+          x.onload = () => { if (x.status >= 200 && x.status < 300) { try { ok(JSON.parse(x.responseText)); } catch(e) { no(new Error('응답 오류')); } } else no(new Error('올리기 실패 ' + x.status)); };
+          x.onerror = () => no(new Error('NET')); x.send(f);
+        });
+      } catch(e) { if (e.message !== 'NET') throw e; }
+      if (!res) {
+        // 바로 올리기가 막히면 서버를 거쳐 4MB씩 나눠 올림
+        const CK = 4 * 1024 * 1024;
+        for (let st = 0; st < f.size; st += CK) {
+          const part = f.slice(st, Math.min(f.size, st + CK));
+          const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('파일을 읽지 못했어요')); r.readAsDataURL(part); });
+          const c = await api('chatChunk', {room, url: j.url, start: st, total: f.size, data: b64});
+          if (!c.ok) throw new Error(c.error || '올리기 실패');
+          prog(Math.round(Math.min(f.size, st + CK) / f.size * 100));
+          if (c.file) { res = c.file; break; }
+        }
+        if (!res) throw new Error('올리기를 마치지 못했어요');
+      }
       const s = await api('chatSend', {room, file: {id: res.id, name: f.name, size: f.size, mime: f.type || ''}});
       if (!s.ok) throw new Error(s.error);
       delete CH.pending[id];
-      s.msgs.forEach(m => { if (kind !== 'file') m.local = URL.createObjectURL(f); chAdd(m); CH.last = Math.max(CH.last, m.t); });
+      s.msgs.forEach(m => { if (kind !== 'file') CH.local[m.id] = URL.createObjectURL(f); chAdd(m); CH.last = Math.max(CH.last, m.t); }); chSave(room);
       if (room === CH.room) renderMsgs(true);
     } catch(e) { delete CH.pending[id]; if (room === CH.room) renderMsgs(true); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast(`${f.name} 보내지 못했어요: ${e.message || '오류'}`); }
   }
@@ -1576,7 +1652,12 @@ function showProf(){ stopRoom(); show('prof'); const me = CH.me || {name: user.n
 function profPick(inp){
   const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
   const img = new Image(), url = URL.createObjectURL(f);
-  img.onload = () => { const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 240; c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 240, 240); URL.revokeObjectURL(url); profSave(c.toDataURL('image/jpeg', 0.82)); };
+  img.onload = () => {
+    const s = Math.min(img.width, img.height); URL.revokeObjectURL(url); let out = '';
+    // 시트 한 칸(5만 자)에 들어가게 크기·화질을 줄여 가며 맞춤
+    for (const [px, q] of [[240, .8], [200, .72], [160, .65], [120, .6]]) { const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, px, px); out = c.toDataURL('image/jpeg', q); if (out.length < 45000) break; }
+    profSave(out);
+  };
   img.onerror = () => toast('사진을 읽지 못했어요'); img.src = url;
 }
 async function profSave(data){
@@ -1730,7 +1811,8 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     }
     const cur = document.querySelector('.screen.on'), id = cur ? cur.id : '';
     if (id === 'chat') {
-      if ($('chPlus').classList.contains('on')) toggleChPlus();
+      if ($('chBox').classList.contains('on')) closeChBox();
+      else if ($('chPlus').classList.contains('on')) toggleChPlus();
       else if ($('chEmo').classList.contains('on')) toggleChEmo();
       else if ($('chSearch').classList.contains('on')) closeChSearch();
       else if ($('chCal').classList.contains('on')) $('chCal').classList.remove('on');
