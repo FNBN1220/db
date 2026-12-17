@@ -742,6 +742,12 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .cbb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .chmenu{position:absolute;z-index:9;display:none;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);overflow:hidden}.chmenu.on{display:flex}.chmenu button{border:0;background:#fff;padding:12px 18px;font-size:15px;font-weight:600;color:#191F28;cursor:pointer}.chmenu button+button{border-left:1px solid #EEF0F3}
 .chsel{position:absolute;inset:0;z-index:10;display:none;background:rgba(0,0,0,.4);align-items:flex-end}.chsel.on{display:flex}.chsel-box{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:80%}.chsel-hd{display:flex;align-items:center;justify-content:space-between}.chsel-hd b{font-size:17px}.chsel-tip{font-size:13px;color:#8B95A1;margin:0}.chsel-txt{flex:1;min-height:80px;overflow-y:auto;font-size:17px;line-height:1.6;white-space:pre-wrap;word-break:break-word;background:#F7F8FA;border-radius:14px;padding:14px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.vwrap{position:relative}.vexp{position:absolute;right:8px;top:8px;z-index:2;border:0;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;width:34px;height:34px;cursor:pointer}
+.chview{position:absolute;inset:0;z-index:12;background:#000;display:none;flex-direction:column}.chview.on{display:flex}
+.chview-hd{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;color:#fff;font-size:14px;font-weight:600}
+.chview-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pinch-zoom}.chview-body img{max-width:100%;max-height:100%;object-fit:contain}.chview-body video{max-width:100%;max-height:100%;background:#000}.chview-body iframe{width:100%;height:70%;border:0}
+.chview-nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.14);color:#fff;font-size:30px;width:42px;height:60px;border-radius:12px;cursor:pointer}.chview-nav.l{left:6px}.chview-nav.r{right:6px}
+.chview-cap{color:#B0B8C1;font-size:13px;text-align:center;padding:8px 8px calc(14px + env(safe-area-inset-bottom))}
 .vsite > .cav{flex:0 0 44px;width:44px;height:44px;min-width:44px}.vsite > .lt{flex:0 0 auto}
 </style>
 </head>
@@ -885,6 +891,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
     <div class="chres" id="chRes"></div>
     <div class="chcal" id="chCal"></div>
     <div class="chmsgs" id="chMsgs"></div>
+    <div class="chview" id="chView"><div class="chview-hd"><button class="icon-btn" aria-label="닫기" onclick="chViewClose()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="chViewN"></span><a id="chViewDl" class="icon-btn" aria-label="저장" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a></div><div class="chview-body" id="chViewBody"></div><button class="chview-nav l" onclick="chViewGo(-1)" aria-label="이전">‹</button><button class="chview-nav r" onclick="chViewGo(1)" aria-label="다음">›</button><div class="chview-cap" id="chViewCap"></div></div>
     <div class="chmenu" id="chMenu"><button class="press" onclick="chCopy()">복사</button><button class="press" onclick="chSelOpen()">선택 복사</button></div>
     <div class="chsel" id="chSel"><div class="chsel-box"><div class="chsel-hd"><b>선택해서 복사</b><button class="icon-btn" aria-label="닫기" onclick="chSelClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="chsel-tip">복사할 부분을 길게 눌러 끌어서 고른 뒤 아래 버튼을 누르세요</p><div class="chsel-txt" id="chSelTxt"></div><button class="btn-primary press" onclick="chSelCopy()">선택한 글 복사</button></div></div>
     <div class="chbox" id="chBox"><div class="chbox-hd"><b>모아보기</b><button class="icon-btn" aria-label="닫기" onclick="closeChBox()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="chbox-tabs"><button data-t="media" onclick="drawChBox('media')">사진·동영상</button><button data-t="file" onclick="drawChBox('file')">파일</button><button data-t="link" onclick="drawChBox('link')">링크</button></div><div class="chbox-body" id="chBoxBody"></div></div>
@@ -1181,7 +1188,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-56'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-57'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1376,8 +1383,8 @@ function drawChBox(t){
     let open = false;
     items.forEach(m => {
       if (head(m.t)) { if (open) html += '</div>'; html += `<div class="cbx-day">${mon(m.t)}</div><div class="cbx-grid">`; open = true; }
-      if (m.kind === 'img') html += `<div onclick="chBoxJump('${esc(m.id)}')"><img loading="lazy" src="${CH.local[m.id] || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w300'}"></div>`;
-      else if (m.kind === 'video') html += `<div onclick="chBoxJump('${esc(m.id)}')"><img loading="lazy" src="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w300" onerror="this.remove()"><span class="vd">▶ 동영상</span></div>`;
+      if (m.kind === 'img') html += `<div onclick="chView('${esc(m.id)}')"><img loading="lazy" src="${CH.local[m.id] || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w300'}"></div>`;
+      else if (m.kind === 'video') html += `<div onclick="chView('${esc(m.id)}')"><img loading="lazy" src="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w300" onerror="this.remove()"><span class="vd">▶ 동영상</span></div>`;
       else { const vid = /^\[동영상/.test(m.text); html += `<div class="pl" onclick="chBoxJump('${esc(m.id)}')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/>${vid ? '<path d="M10 9.5v5l4-2.5z"/>' : '<circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 8"/>'}</svg>${esc((m.text.match(/^\[([^\]]+)\]/) || [])[1] || '')}<br>${md(m.t)}<br>카톡 클라우드</div>`; }
     });
     if (open) html += '</div>';
@@ -1406,7 +1413,27 @@ function drawChBox(t){
   body.innerHTML = html; body.scrollTop = 0;
 }
 function chVidFail(v, fid){ const f = document.createElement('iframe'); f.src = 'https://drive.google.com/file/d/' + fid + '/preview'; f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true; v.replaceWith(f); }
-function chView(id){ const m = CH.msgs.find(x => x.id === id); if (!m) return; window.open(CH.local[id] || 'https://drive.google.com/file/d/' + m.fid + '/view', '_blank'); }
+// 사진·영상은 앱 안에서 크게 보기 (옆으로 넘기면 이 방의 다른 사진·영상)
+function chView(id){
+  CH.vlist = CH.msgs.filter(m => (m.kind === 'img' || m.kind === 'video') && m.fid);
+  CH.vi = Math.max(0, CH.vlist.findIndex(m => m.id === id));
+  $('chView').classList.add('on'); chViewDraw();
+}
+function chViewDraw(){
+  const m = CH.vlist[CH.vi]; if (!m) return chViewClose();
+  const loc = CH.local[m.id], b = $('chViewBody');
+  if (m.kind === 'img') b.innerHTML = `<img src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w2000'}" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w2000'">`;
+  else b.innerHTML = `<video src="${loc || 'https://drive.google.com/uc?export=download&id=' + esc(m.fid)}" controls autoplay playsinline onerror="chVidFail(this,'${esc(m.fid)}')"></video>`;
+  $('chViewN').textContent = (CH.vi + 1) + ' / ' + CH.vlist.length;
+  $('chViewCap').textContent = `${m.name} · ${chDay(m.t)} ${chT(m.t)}`;
+  $('chViewDl').href = 'https://drive.google.com/uc?export=download&id=' + m.fid;
+  document.querySelector('.chview-nav.l').style.visibility = CH.vi > 0 ? '' : 'hidden';
+  document.querySelector('.chview-nav.r').style.visibility = CH.vi < CH.vlist.length - 1 ? '' : 'hidden';
+}
+function chViewGo(d){ const n = CH.vi + d; if (n < 0 || n >= CH.vlist.length) return; CH.vi = n; chViewDraw(); }
+function chViewClose(){ $('chView').classList.remove('on'); $('chViewBody').innerHTML = ''; }
+(function(){ let x0 = null, y0 = 0; document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#chViewBody') && e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, {passive: true});
+  document.addEventListener('touchend', e => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && (!window.visualViewport || visualViewport.scale <= 1.01)) chViewGo(dx < 0 ? 1 : -1); }, {passive: true}); })();
 // 글 속 주소(http…, www…)는 눌러서 바로 열리게
 function linkify(t){
   return esc(t).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/g, u => { const tail = (u.match(/[),.!?'"\]]+$/) || [''])[0], url = tail ? u.slice(0, -tail.length) : u; const href = /^www\./.test(url) ? 'https://' + url : url; return `<a class="clink" href="${href.replace(/&amp;/g, '&').replace(/"/g, '%22')}" target="_blank" rel="noopener">${url}</a>${tail}`; });
@@ -1513,7 +1540,7 @@ function photoOf(id, name){ return CH.photos[id] || ''; }
 function msgBody(m){
   const loc = CH.local[m.id];
   if (m.kind === 'img') return `<div class="cbb media"><img src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w720'}" loading="lazy" onclick="chView('${esc(m.id)}')" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w720'"></div>`;
-  if (m.kind === 'video') return `<div class="cbb media"><video src="${loc || 'https://drive.google.com/uc?export=download&id=' + esc(m.fid)}" controls playsinline preload="metadata" ${loc ? '' : `poster="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w480"`} onerror="chVidFail(this,'${esc(m.fid)}')"></video></div>`;
+  if (m.kind === 'video') return `<div class="cbb media vwrap"><button class="vexp" onclick="chView('${esc(m.id)}')" aria-label="크게 보기">⤢</button><video src="${loc || 'https://drive.google.com/uc?export=download&id=' + esc(m.fid)}" controls playsinline preload="metadata" ${loc ? '' : `poster="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w480"`} onerror="chVidFail(this,'${esc(m.fid)}')"></video></div>`;
   if (m.kind === 'file') return `<div class="cbb media"><a class="cfile" href="https://drive.google.com/uc?export=download&id=${esc(m.fid)}" target="_blank" rel="noopener"><i>${esc((m.fname.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(m.fname)}</b><small>${fsz(m.fsize)} · 눌러서 받기</small></div></a></div>`;
   if (m.kind === 'emo') return `<div class="cemo"><img src="emo/${esc(m.text)}.webp" alt="이모티콘" loading="lazy"></div>`;
   if (m.kind === 'up') return `<div class="cbb">${esc(m.fname)} 보내는 중…<div class="cprog"><i id="pg_${m.id}" style="width:${m.pct||0}%"></i></div></div>`;
@@ -1864,7 +1891,8 @@ const verLabel = () => 'v' + APP_VER.slice(4, 8).replace(/^(\d\d)(\d\d)$/, '$1.$
     }
     const cur = document.querySelector('.screen.on'), id = cur ? cur.id : '';
     if (id === 'chat') {
-      if ($('chSel').classList.contains('on')) chSelClose();
+      if ($('chView').classList.contains('on')) chViewClose();
+      else if ($('chSel').classList.contains('on')) chSelClose();
       else if ($('chMenu').classList.contains('on')) $('chMenu').classList.remove('on');
       else if ($('chBox').classList.contains('on')) closeChBox();
       else if ($('chPlus').classList.contains('on')) toggleChPlus();
