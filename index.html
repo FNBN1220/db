@@ -698,7 +698,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .bcards{margin-top:8px;display:flex;flex-direction:column;gap:6px}.bcard{background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;border:1px solid #E5E8EB}.bcard em{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:6px;padding:2px 6px;margin-bottom:6px}.bcard.alt em{background:#8B95A1}
 .bcard .bth{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:6px;background:#191F28}.bcard .bv{position:relative;display:inline-block}.bcard .bv img{display:block;max-width:100%;max-height:220px;border-radius:10px}.bcard .bct{display:flex;gap:8px;align-items:center}.bcard .bct b{display:block;font-size:13px;color:#191F28;font-weight:700;word-break:break-all}.bcard .bct small{display:block;font-size:12px;color:#8B95A1;margin-top:2px}
 .bcard .bfi{flex:none;white-space:nowrap;min-width:38px;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:var(--blue);background:#E8F3FF;border-radius:8px;padding:8px 6px;margin-bottom:6px;display:inline-block}.bcard .bmini .bth,.bcard .bmini img{width:44px;height:44px;object-fit:cover;margin:0;border-radius:8px}.bcard .bmini .vplay{display:none}.bcard .bgo{display:block;margin-top:6px;font-size:13px;color:var(--blue);font-weight:600}
-.cask.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:250px;margin-top:12px}.cask.kinds button{flex:none;padding:13px 10px;font-size:15px;border-radius:12px;background:#fff;color:var(--blue,#3182F6);border:1.5px solid #CFE3FF}.cask.kinds button.all{grid-column:1/-1;background:var(--blue,#3182F6);color:#fff;border-color:transparent}.cask.kinds button.ad{grid-column:1/-1;background:#6B4EFF;color:#fff;border-color:transparent;display:flex;flex-direction:column;align-items:center;gap:2px}.cask.kinds button.ad small{font-size:12px;font-weight:500;opacity:.85}.adnote{display:block;margin-top:8px;padding-top:7px;border-top:1px solid #DDD5FF;font-size:12px;color:#6B4EFF}.cask.kinds button.no{grid-column:1/-1;background:#E5E8EB;color:#4E5968;border-color:transparent}
+.cask.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:250px;margin-top:12px}.cask.kinds button{flex:none;padding:13px 10px;font-size:15px;border-radius:12px;background:#fff;color:var(--blue,#3182F6);border:1.5px solid #CFE3FF}.cask.kinds button.all{grid-column:1/-1;background:var(--blue,#3182F6);color:#fff;border-color:transparent}.cask.kinds button.ad{grid-column:1/-1;background:#6B4EFF;color:#fff;border-color:transparent;display:flex;flex-direction:column;align-items:center;gap:2px}.cask.kinds button.ad small{font-size:12px;font-weight:500;opacity:.85}.cbb.dsg{padding:8px;max-width:min(300px,78vw)}.dsgc{display:block;width:100%;border-radius:10px;background:#D6DCEB;min-height:120px}.dsgt{padding:8px 4px 4px;font-size:14px;line-height:1.45}.dsgb{display:flex;gap:6px;padding:4px 2px 2px}.dsgb button{flex:1;border:0;border-radius:10px;padding:9px 0;font-size:13px;font-weight:700;background:#fff;color:#6B4EFF;cursor:pointer}.dsgv{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px}.dsgv img{max-width:100%;max-height:100%;object-fit:contain}.adnote{display:block;margin-top:8px;padding-top:7px;border-top:1px solid #DDD5FF;font-size:12px;color:#6B4EFF}.cask.kinds button.no{grid-column:1/-1;background:#E5E8EB;color:#4E5968;border-color:transparent}
 .cref{display:block;margin-top:6px;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;color:var(--blue);font-weight:600;cursor:pointer}
 .cprog{height:4px;background:#E5E8EB;border-radius:2px;margin-top:6px;overflow:hidden}.cprog i{display:block;height:100%;background:#fff;width:0}
 .crow.me .cprog{background:rgba(255,255,255,.35)}
@@ -1203,7 +1203,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261218-73'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261218-74'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1820,6 +1820,7 @@ function msgBody(m){
   return msgBody0(m);
 }
 function msgBody0(m){
+  if (m.from === 'bot' && m.kind === 'bot' && /"k":\s*"design"/.test(m.ref || '')) return `<div class="cbb dsg"><canvas class="dsgc" data-mid="${esc(m.id)}" onclick="dsgOpen('${esc(m.id)}')"></canvas><div class="dsgt">${linkify(m.text)}</div><div class="dsgb"><button class="press" onclick="dsgSave('${esc(m.id)}')">이미지 저장</button><button class="press" onclick="dsgOpen('${esc(m.id)}')">크게 보기</button></div></div>`;
   const loc = CH.local[m.id];
   if (m.kind === 'img') return `<div class="cbb media"><img src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w720'}" loading="lazy" onclick="chView('${esc(m.id)}')" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w720'"></div>`;
   if (m.kind === 'video') return `<div class="cbb media vthumb" onclick="chView('${esc(m.id)}')">${loc ? `<video src="${loc}" muted playsinline preload="metadata"></video>` : `<img src="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w480" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'vph'}))">`}<span class="vplay"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>`;
@@ -1855,6 +1856,105 @@ function renderMsgs(toBottom){
   box.innerHTML = html;
   if (toBottom) box.scrollTop = box.scrollHeight;
   chDownUI();
+  dsgPaint();
+}
+/* 솔타 시안: 배경 사진 + 우리 구글 소재 틀(로고 자리 · 현장명 얇은+굵은 · 빨간 박스 · 네이비 알약 4개 · 대표번호 · 이미지컷)을 앱이 직접 그림 → 한글이 정확 */
+const DSG = { '1:1': [1080, 1080], '4:5': [1080, 1350], '9:16': [1080, 1920], '16:9': [1200, 628] }, DSG_IMG = {};
+async function dsgBg(fid){
+  if (DSG_IMG[fid]) return DSG_IMG[fid];
+  DSG_IMG[fid] = (async () => {
+    let blob = await mediaGet(fid);
+    if (!blob) { const r = await chFileRange(fid, 0, 6291456); blob = new Blob([r.bytes], { type: 'image/jpeg' }); mediaPut(fid, blob); }
+    const im = new Image(); im.src = URL.createObjectURL(blob); await im.decode(); return im;
+  })();
+  DSG_IMG[fid].catch(() => { delete DSG_IMG[fid]; });
+  return DSG_IMG[fid];
+}
+async function dsgPaint(){
+  const cs = [...document.querySelectorAll('canvas.dsgc:not([data-ok])')]; if (!cs.length) return;
+  try { await Promise.all(['300', '700', '900'].map(w => document.fonts.load(w + ' 40px Pretendard', '가'))); } catch(e) {}
+  for (const cv of cs) {
+    const m = CH.msgs.find(x => x.id === cv.dataset.mid); if (!m) continue;
+    cv.dataset.ok = '1';
+    try { const o = JSON.parse(m.ref); const im = await dsgBg(m.fid); drawDesign(cv, o, im); } catch(e) { cv.dataset.ok = ''; diag && diag('design', String(e && e.message || e)); }
+  }
+}
+function dsgFit(x, t, w, size, weight){ let z = size; x.font = `${weight} ${z}px Pretendard`; while (z > 10 && x.measureText(t).width > w) { z -= 2; x.font = `${weight} ${z}px Pretendard`; } return z; }
+function dsgRR(x, X, Y, w, h, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function drawDesign(cv, o, img){
+  const [W, H] = DSG[o.ratio] || DSG['1:1'], s = o.spec || {}, u = Math.min(W, H) / 1080, tall = H / W > 1.5, land = W > H;
+  cv.width = W; cv.height = H; const x = cv.getContext('2d'), NAVY = '#0A1C46';
+  const band = Math.round((tall ? 200 : 150) * u);
+  // 배경: 비율이 많이 다르면(가로 조감도) 단지 전체가 보이게 폭 맞춤 + 뒤는 흐린 배경
+  const ir = img.width / img.height, cr = W / H;
+  if (ir > cr * 1.15 && !land) {
+    x.save(); x.filter = 'blur(28px) brightness(0.8)'; const sh = img.height, sw = sh * cr; x.drawImage(img, (img.width - sw) / 2, 0, sw, sh, -40, -40, W + 80, H + 80); x.restore();
+    const ih = W / ir, iy = H - band - ih; x.drawImage(img, 0, iy, W, ih);
+    const g0 = x.createLinearGradient(0, iy, 0, iy + ih * 0.35); g0.addColorStop(0, 'rgba(10,28,70,0.85)'); g0.addColorStop(1, 'rgba(10,28,70,0)'); x.fillStyle = g0; x.fillRect(0, iy, W, ih * 0.35);
+  } else {
+    let sw, sh, sx, sy; if (ir > cr) { sh = img.height; sw = sh * cr; sx = (img.width - sw) / 2; sy = 0; } else { sw = img.width; sh = sw / cr; sx = 0; sy = (img.height - sh) * 0.55; }
+    x.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+  }
+  // 위: 네이비가 하늘로 자연스럽게
+  const g = x.createLinearGradient(0, 0, 0, H * (tall ? 0.42 : 0.5)); g.addColorStop(0, 'rgba(10,28,70,0.96)'); g.addColorStop(0.55, 'rgba(10,28,70,0.6)'); g.addColorStop(1, 'rgba(10,28,70,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H * (tall ? 0.42 : 0.5));
+  // 로고 자리
+  x.save(); x.setLineDash([6 * u, 5 * u]); x.strokeStyle = 'rgba(255,255,255,0.5)'; x.lineWidth = 2 * u; dsgRR(x, 44 * u, (tall ? 120 : 40) * u, 170 * u, 54 * u, 10 * u); x.stroke(); x.restore();
+  x.fillStyle = 'rgba(255,255,255,0.6)'; x.font = `600 ${20 * u}px Pretendard`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LOGO', 129 * u, (tall ? 147 : 67) * u);
+  // 현장명: 얇은 + 굵은
+  x.shadowColor = 'rgba(0,0,0,0.35)'; x.shadowBlur = 12 * u; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+  const lt = s.site_light || '', bt = s.site_bold || '', maxW = W - 120 * u; let y = (tall ? 330 : land ? 175 : 190) * u;
+  let L = 66 * u, B = 96 * u; x.font = `300 ${L}px Pretendard`; const lw = x.measureText(lt).width; x.font = `900 ${B}px Pretendard`; const bw = x.measureText(bt).width, gap = lt && bt ? 18 * u : 0;
+  if (lw + gap + bw <= maxW) {
+    const x0 = (W - (lw + gap + bw)) / 2; x.textAlign = 'left';
+    x.font = `300 ${L}px Pretendard`; x.fillText(lt, x0, y); x.font = `900 ${B}px Pretendard`; x.fillText(bt, x0 + lw + gap, y);
+  } else {
+    x.textAlign = 'center'; y -= 40 * u;
+    L = dsgFit(x, lt, maxW, L, 300); x.fillText(lt, W / 2, y); y += B * 1.02;
+    B = dsgFit(x, bt, maxW, B, 900); x.fillText(bt, W / 2, y);
+  }
+  x.shadowBlur = 0; x.shadowColor = 'transparent';
+  // 빨간 박스 강조줄
+  if (s.red) {
+    const rz = dsgFit(x, s.red, maxW - 60 * u, 46 * u, 800), rw = x.measureText(s.red).width + 56 * u, rh = rz * 1.75, ry = y + 34 * u;
+    x.fillStyle = '#E3262E'; x.fillRect((W - rw) / 2, ry, rw, rh);
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s.red, W / 2, ry + rh / 2 + 2 * u);
+  }
+  // 네이비 알약 4개 (2x2)
+  const ps = (s.pills || []).slice(0, 4);
+  if (ps.length) {
+    const ph = 88 * u, colG = 22 * u, rowG = 18 * u, pw = (W - 120 * u - colG) / 2, rows = Math.ceil(ps.length / 2), py0 = H - band - 46 * u - rows * ph - (rows - 1) * rowG;
+    ps.forEach((t, i) => {
+      const c = i % 2, r = Math.floor(i / 2), n = (i === ps.length - 1 && ps.length % 2) ? 1 : 2;
+      const w = n === 1 ? pw * 2 + colG : pw, X = n === 1 ? 60 * u : 60 * u + c * (pw + colG), Y = py0 + r * (ph + rowG);
+      dsgRR(x, X, Y, w, ph, ph / 2); x.fillStyle = 'rgba(14,42,102,0.93)'; x.fill(); x.lineWidth = 2.5 * u; x.strokeStyle = 'rgba(255,255,255,0.6)'; x.stroke();
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; dsgFit(x, t, w - 48 * u, 36 * u, 700); x.fillText(t, X + w / 2, Y + ph / 2 + 2 * u);
+    });
+  }
+  // 이미지컷
+  x.fillStyle = 'rgba(255,255,255,0.8)'; x.font = `500 ${20 * u}px Pretendard`; x.textAlign = 'right'; x.textBaseline = 'bottom'; x.fillText('이미지컷', W - 26 * u, H - band - 12 * u);
+  // 대표번호 띠
+  x.fillStyle = NAVY; x.fillRect(0, H - band, W, band);
+  x.textBaseline = 'middle'; x.textAlign = 'center';
+  if (s.phone) {
+    x.font = `600 ${30 * u}px Pretendard`; const lab = '대표번호', labW = x.measureText(lab).width + 24 * u;
+    x.font = `900 ${84 * u}px Pretendard`; const nw = x.measureText(s.phone).width, x0 = (W - labW - nw) / 2;
+    x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,0.75)'; x.font = `600 ${30 * u}px Pretendard`; x.fillText(lab, x0, H - band / 2 + 4 * u);
+    x.fillStyle = '#fff'; x.font = `900 ${84 * u}px Pretendard`; x.fillText(s.phone, x0 + labW, H - band / 2 + 4 * u);
+  } else { x.fillStyle = 'rgba(255,255,255,0.45)'; x.font = `700 ${40 * u}px Pretendard`; x.fillText('대표번호 자리', W / 2, H - band / 2); }
+}
+function dsgCanvas(mid){ return document.querySelector(`canvas.dsgc[data-mid="${mid}"]`); }
+function dsgSave(mid){
+  const cv = dsgCanvas(mid); if (!cv || !cv.dataset.ok) return toast('시안을 그리는 중이에요');
+  cv.toBlob(async b => {
+    const f = new File([b], '솔타시안_' + mid + '.png', { type: 'image/png' });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] }) && isMobileDev()) { await navigator.share({ files: [f] }); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('이미지를 저장했어요');
+  }, 'image/png');
+}
+function dsgOpen(mid){
+  const cv = dsgCanvas(mid); if (!cv || !cv.dataset.ok) return;
+  const d = document.createElement('div'); d.className = 'dsgv'; d.innerHTML = `<img src="${cv.toDataURL('image/jpeg', 0.92)}">`; d.onclick = () => d.remove(); document.body.appendChild(d);
 }
 // 1:1 방: '찾아줘' 같은 말이 있으면 솔타로 찾을지 먼저 물어봄 (보낸 사람에게만 보임)
 const FIND_RE = /찾아\s*(줘|주세요|줄래|봐|볼래)|어디\s*있|어딨|뭐였|솔타/;
