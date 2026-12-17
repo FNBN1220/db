@@ -1198,7 +1198,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261217-66'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-67'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1441,12 +1441,22 @@ async function chVidLoad(v, m){
   const playBlob = (bl, save) => { if (!v.isConnected) return; if (CH.vblob) URL.revokeObjectURL(CH.vblob); CH.vblob = URL.createObjectURL(new Blob([bl], { type: 'video/mp4' })); v.dataset.step = 'blob'; v.src = CH.vblob; v.play().catch(() => {}); if (save) mediaPut(fid, bl); };
   const cached = await mediaGet(fid); if (!v.isConnected) return;
   if (cached) return playBlob(cached, false);
+  // 카톡 영상 중 HEVC 형식은 이 기기가 못 틀면 바로 드라이브 재생기로 (받아 봐야 못 틀어서)
+  const hevcNo = /hevc|h265/i.test(m.fname || '') && !(v.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"') || v.canPlayType('video/mp4; codecs="hev1.1.6.L93.B0"'));
+  if (hevcNo) return chVidFail(v, fid, true);
   if (!CH.directBad) {
     v.dataset.step = 'direct'; v.crossOrigin = 'anonymous'; v.src = driveDl(fid);
     const t0 = Date.now(), ok = await new Promise(res => { const done = x => { clearTimeout(tm); v.removeEventListener('loadedmetadata', y); v.removeEventListener('error', n); res(x); }; const y = () => done(true), n = () => done(false); const tm = setTimeout(() => done(false), 7000); v.addEventListener('loadedmetadata', y); v.addEventListener('error', n); });
     if (!v.isConnected) return;
     if (ok) return;
-    markBad(DBAD, 'video ' + (v.error ? 'err' + v.error.code : 'timeout') + ' ' + (Date.now() - t0) + 'ms');
+    const code = v.error ? v.error.code : 0, why = 'video ' + (code ? 'err' + code : 'timeout') + ' ' + (Date.now() - t0) + 'ms ' + (m.fname || '');
+    if (code === 3 || code === 4) {
+      // 형식 문제인지 연결 문제인지 확인: 드라이브에서 조금 받아지면 형식 문제 → 드라이브 재생기
+      const reach = await fetch(driveDl(fid), { headers: { Range: 'bytes=0-1023' }, credentials: 'omit' }).then(r => r.ok).catch(() => false);
+      if (!v.isConnected) return;
+      if (reach) { diag('fmt', why, true); return chVidFail(v, fid, true); }
+    }
+    markBad(DBAD, why);
     v.removeAttribute('src'); v.removeAttribute('crossorigin'); v.load();
   }
   else directProbe(fid);
@@ -1515,7 +1525,7 @@ async function chFileAll(fid, size, onp){
   return new Blob(parts);
 }
 // 폰에서 드라이브 직접 연결이 안 되면 하루 동안 기억해서 바로 서버 경유로 (기다리는 시간 없앰)
-const DBAD = 'dbc_directbad', UBAD = 'dbc_upbad';
+const DBAD = 'dbc_directbad2', UBAD = 'dbc_upbad';
 const badNow = k => { try { return Date.now() - Number(localStorage.getItem(k) || 0) < 864e5; } catch(e) { return false; } };
 CH.directBad = badNow(DBAD); CH.upBad = badNow(UBAD); CH.diagSent = {};
 function markBad(k, why){ if (k === DBAD) CH.directBad = true; else CH.upBad = true; try { localStorage.setItem(k, String(Date.now())); } catch(e) {} diag(k, why); }
