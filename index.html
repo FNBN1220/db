@@ -1163,7 +1163,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-49'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-50'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1304,10 +1304,22 @@ async function loadRooms(){
     drawChatBadges(); if ($('chats').classList.contains('on')) drawRooms();
   } catch(e) {}
 }
+// 뒤로 가기: 대화에 들어오기 직전에 머물던 화면으로 돌아감
+const CHAT_SCR = ['chats', 'chat', 'prof'];
+function curScreen(){ const c = document.querySelector('.screen.on'); return c ? c.id : ''; }
+function goScreen(id){
+  if (id === 'hub' && isHub()) showHub();
+  else if (id === 'vsites') showVSites(true);
+  else if (['home', 'cal', 'flow', 'stats'].includes(id)) go(id);
+  else if (id === 'chats') showChats();
+  else if (id && $(id) && id !== 'login') show(id);
+  else if (isHub()) showHub(); else showVSites(true);
+}
 function showChats(){
+  const cur = curScreen(); if (!CHAT_SCR.includes(cur)) CH.back = cur;
   closeSheet(); stopRoom(); show('chats'); drawRooms(); loadRooms();
 }
-function chatsBack(){ stopRoom(); if (isHub()) showHub(); else showVSites(true); }
+function chatsBack(){ stopRoom(); goScreen(CH.back || (isHub() ? 'hub' : 'vsites')); }
 function drawRooms(){
   const me = CH.me || { name: (user && user.name) || '', photo: '' };
   setAv($('myAv'), me.name, me.photo); $('myNm').textContent = me.name || '내 프로필';
@@ -1328,6 +1340,7 @@ CH.mem = {};
 function chAdd(m){ if (CH.ids.has(m.id)) return false; CH.ids.add(m.id); CH.msgs.push(m); return true; }
 function chSave(room){ CH.mem[room] = {msgs: CH.msgs, last: CH.last}; clearTimeout(CH.saveT); CH.saveT = setTimeout(() => chCacheSet(chCacheKey(room), {msgs: CH.msgs, last: CH.last}), 800); }
 async function openRoom(room, jump){
+  const cur = curScreen(); if (cur !== 'chat') CH.roomBack = cur === 'prof' ? 'chats' : cur;
   stopRoom(); closeSheet(); show('chat');
   CH.room = room; CH.ask = null; CH.win = 300; CH.range = null; CH.found = null; $('chEmo').classList.remove('on'); $('chEmoBtn').classList.remove('on');
   CH.msgs = []; CH.ids = new Set(); CH.last = 0; CH.otherRead = 0;
@@ -1348,7 +1361,7 @@ async function openRoom(room, jump){
   CH.timer = setInterval(() => { if (!document.hidden && $('chat').classList.contains('on')) pullRoom(); }, 4000);
 }
 function stopRoom(){ if (CH.timer) { clearInterval(CH.timer); CH.timer = null; } }
-function closeRoom(){ stopRoom(); showChats(); }
+function closeRoom(){ stopRoom(); if (CH.roomBack && CH.roomBack !== 'chats') { const b = CH.roomBack; CH.roomBack = ''; goScreen(b); } else showChats(); }
 async function pullRoom(tail, all){
   const room = CH.room; if (!room) return;
   try {
