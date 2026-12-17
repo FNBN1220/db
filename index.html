@@ -694,9 +694,11 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .ctm{font-size:11px;color:var(--t4);white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
 .crow:not(.me) .ctm{align-items:flex-start}
 .ctm .rd{color:var(--blue);font-weight:800}
+.brate{margin-top:8px;background:#fff;border-radius:12px;padding:8px 10px;border:1px solid #E5E8EB}.brate span{display:block;font-size:12px;color:#4E5968;font-weight:600}.brate .bst{display:flex;gap:2px;margin-top:4px}.brate .bst button{border:0;background:none;padding:2px;color:#E5E8EB;cursor:pointer;display:flex}.brate .bst button.on{color:#FFC21A}
 .bcards{margin-top:8px;display:flex;flex-direction:column;gap:6px}.bcard{background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;border:1px solid #E5E8EB}.bcard em{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:6px;padding:2px 6px;margin-bottom:6px}.bcard.alt em{background:#8B95A1}
 .bcard .bth{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:6px;background:#191F28}.bcard .bv{position:relative;display:inline-block}.bcard .bv img{display:block;max-width:100%;max-height:220px;border-radius:10px}.bcard .bct{display:flex;gap:8px;align-items:center}.bcard .bct b{display:block;font-size:13px;color:#191F28;font-weight:700;word-break:break-all}.bcard .bct small{display:block;font-size:12px;color:#8B95A1;margin-top:2px}
 .bcard .bfi{flex:none;white-space:nowrap;min-width:38px;text-align:center;font-style:normal;font-size:11px;font-weight:800;color:var(--blue);background:#E8F3FF;border-radius:8px;padding:8px 6px;margin-bottom:6px;display:inline-block}.bcard .bmini .bth,.bcard .bmini img{width:44px;height:44px;object-fit:cover;margin:0;border-radius:8px}.bcard .bmini .vplay{display:none}.bcard .bgo{display:block;margin-top:6px;font-size:13px;color:var(--blue);font-weight:600}
+.cask.kinds{flex-wrap:wrap}.cask.kinds button{flex:none}
 .cref{display:block;margin-top:6px;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;color:var(--blue);font-weight:600;cursor:pointer}
 .cprog{height:4px;background:#E5E8EB;border-radius:2px;margin-top:6px;overflow:hidden}.cprog i{display:block;height:100%;background:#fff;width:0}
 .crow.me .cprog{background:rgba(255,255,255,.35)}
@@ -1198,7 +1200,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261217-68'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261218-69'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1818,7 +1820,7 @@ function msgBody(m){
   if (m.kind === 'del') return '<div class="cbb deleted">삭제된 메시지예요</div>';
   if (m.kind === 'text' && /^\[파일\] \S/.test(m.text || '') && !/\n/.test(m.text)) { const fn = m.text.slice(5).trim(); return `<div class="cbb media"><div class="cfile none" onclick="toast('카톡 때 보낸 파일이라 원본이 앱에 아직 없어요')"><i>${esc((fn.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(fn)}</b><small>카톡 보관 · 원본 없음</small></div></div></div>`; }
   let h = `<div class="cbb">${quoteHtml(m)}${linkify(m.text)}`;
-  if (m.ref && m.from === 'bot') h += String(m.ref).charAt(0) === '{' ? botCards(m.ref) : `<span class="cref" onclick="jumpRef('${esc(m.ref)}')">↗ 그 대화로 가기</span>`;
+  if (m.ref && m.from === 'bot') h += String(m.ref).charAt(0) === '{' ? botCards(m.ref, m.id) : `<span class="cref" onclick="jumpRef('${esc(m.ref)}')">↗ 그 대화로 가기</span>`;
   return h + '</div>';
 }
 function renderMsgs(toBottom){
@@ -1838,7 +1840,7 @@ function renderMsgs(toBottom){
     html += mine ? `<div class="crow me${fc}" id="m_${esc(m.id)}">${tm}${msgBody(m)}</div>`
       : `<div class="crow ${bot ? 'botm' : ''}${fc}" id="m_${esc(m.id)}">${avHtml(m.name, photoOf(m.from), bot, 's')}<div><div class="cn">${esc(m.name)}</div>${msgBody(m)}</div>${tm}</div>`;
   });
-  if (CH.ask && CH.ask.room === CH.room) html += `<div class="crow botm">${avHtml('솔타', '', true, 's')}<div><div class="cn">솔타</div><div class="cbb">대화 기록에서 찾아볼까요?<div class="cask"><button class="press" onclick="botAsk(true)">찾아줘</button><button class="press no" onclick="botAsk(false)">괜찮아요</button></div></div></div></div>`;
+  if (CH.ask && CH.ask.room === CH.room) html += `<div class="crow botm">${avHtml('솔타', '', true, 's')}<div><div class="cn">솔타</div><div class="cbb">${CH.ask.bot ? '무엇에서 찾을까요?' : '대화 기록에서 찾아볼까요? 무엇에서 찾을지 골라 주세요'}<div class="cask kinds"><button class="press" onclick="botAsk('img')">사진</button><button class="press" onclick="botAsk('video')">영상</button><button class="press" onclick="botAsk('file')">파일</button><button class="press" onclick="botAsk('text')">글</button><button class="press" onclick="botAsk('all')">전체</button>${CH.ask.bot ? '' : '<button class="press no" onclick="botAsk(false)">괜찮아요</button>'}</div></div></div></div>`;
   if (to < full.length) html += `<button class="chmore press" onclick="chLatest()">최근 대화로 ↓</button>`;
   box.innerHTML = html;
   if (toBottom) box.scrollTop = box.scrollHeight;
@@ -1846,14 +1848,14 @@ function renderMsgs(toBottom){
 }
 // 1:1 방: '찾아줘' 같은 말이 있으면 솔타로 찾을지 먼저 물어봄 (보낸 사람에게만 보임)
 const FIND_RE = /찾아\s*(줘|주세요|줄래|봐|볼래)|어디\s*있|어딨|뭐였|솔타/;
-async function botAsk(yes){
+async function botAsk(kind){
   const a = CH.ask; CH.ask = null;
-  if (!yes || !a || a.room !== CH.room) { renderMsgs(false); return; }
+  if (!kind || !a || a.room !== CH.room) { renderMsgs(false); return; }
   const id = 'q' + Date.now();
   CH.pending[id] = { id, room: a.room, from: 'bot', name: '솔타', kind: 'text', text: '찾아보는 중…', t: Date.now() };
   renderMsgs(true);
   try {
-    const j = await api('chatAsk', {room: a.room, q: a.q.replace(/^\s*@?솔타(야|님|아)?[\s,:]*/, '') || a.q});
+    const j = await api('chatAsk', {room: a.room, q: a.q.replace(/^\s*@?솔타(야|님|아)?[\s,:]*/, '') || a.q, kind: kind === 'all' ? '' : kind});
     if (!j.ok) throw new Error(j.error);
     delete CH.pending[id];
     j.msgs.forEach(m => { chAdd(m); CH.last = Math.max(CH.last, m.t); });
@@ -1919,13 +1921,14 @@ async function chSend(){
   const tmp = { id: 'p' + Date.now(), room: CH.room, from: CH.me && CH.me.id, name: CH.me && CH.me.name, kind: 'text', text, t: Date.now(), ref: rp ? 'r:' + rp.id : '' };
   CH.pending[tmp.id] = tmp; renderMsgs(true);
   const isBot = roomInfo(CH.room).bot;
-  if (isBot) { CH.pending['b' + tmp.id] = { id: 'b' + tmp.id, room: CH.room, from: 'bot', name: '솔타', kind: 'text', text: '찾아보는 중…', t: Date.now() + 1 }; renderMsgs(true); }
+
   try {
-    const j = await api('chatSend', rp ? {room: CH.room, text, reply: rp.id} : {room: CH.room, text});
+    const j = await api('chatSend', Object.assign({room: CH.room, text}, rp ? {reply: rp.id} : {}, isBot ? {hold: true} : {}));
     if (!j.ok) throw new Error(j.error);
     delete CH.pending[tmp.id]; delete CH.pending['b' + tmp.id];
     j.msgs.forEach(m => { chAdd(m); CH.last = Math.max(CH.last, m.t); });
-    if (!isBot && FIND_RE.test(text)) CH.ask = { room: CH.room, q: text };
+    if (isBot) CH.ask = { room: CH.room, q: text, bot: true };
+    else if (FIND_RE.test(text)) CH.ask = { room: CH.room, q: text };
     renderMsgs(true);
   } catch(e) { delete CH.pending[tmp.id]; delete CH.pending['b' + tmp.id]; ta.value = text; if (rp) { CH.press = rp; chReplyOpen(); } renderMsgs(true); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('보내지 못했어요: ' + (e.message || '연결 오류')); }
 }
@@ -2022,9 +2025,11 @@ function jumpMsg(id){
   chScrollTo(el, true); el.classList.add('found'); chDownUI();
 }
 // 솔타 답: 정답 1개(크게) + 비슷한 것 2개 · 누르면 그 대화로
-function botCards(ref){
+function botCards(ref, mid){
   let o; try { o = JSON.parse(ref); } catch(e) { return ''; }
   const r = (o && o.r) || []; if (!r.length) return '';
+  let st = ''; for (let i = 1; i <= 5; i++) st += `<button class="press ${i <= (o.s || 0) ? 'on' : ''}" onclick="event.stopPropagation();botRate('${esc(mid)}',${i})" aria-label="별 ${i}개">${STAR_SVG(20)}</button>`;
+  const rate = `<div class="brate"><span>${o.s ? (o.s >= 4 ? '고마워요! 다음 찾기에 반영할게요' : '다음엔 더 잘 찾아 볼게요') : '정답이 맞았나요? 별점을 주세요'}</span><div class="bst">${st}</div></div>`;
   return '<div class="bcards">' + r.map((x, i) => {
     const fid = esc(x.fid || ''), ext = esc(((x.fname || '').split('.').pop() || 'FILE').slice(0, 4).toUpperCase());
     const th = x.kind === 'img' ? `<img class="bth" src="https://lh3.googleusercontent.com/d/${fid}=w480" loading="lazy" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${fid}&sz=w480'">`
@@ -2033,7 +2038,14 @@ function botCards(ref){
     const title = x.kind === 'text' ? (x.snip || '') : (x.fname || x.snip || (x.kind === 'img' ? '사진' : '동영상'));
     const sub = (x.kind !== 'text' && x.snip ? x.snip + ' · ' : '') + (x.rn ? x.rn + ' 방 · ' : '') + chDay(x.t) + ' · ' + (x.name || '');
     return `<div class="bcard ${i ? 'alt' : 'best'}" onclick="jumpRef('${esc(x.room)}#${esc(x.id)}')"><em>${i ? '비슷한 것' : '정답'}</em>${i ? '' : th}<div class="bct">${i && th ? `<span class="bmini">${th}</span>` : ''}<div><b>${esc(title)}</b><small>${esc(sub)}</small></div></div>${i ? '' : '<span class="bgo">↗ 그 대화로 가기</span>'}</div>`;
-  }).join('') + '</div>';
+  }).join('') + '</div>' + rate;
+}
+async function botRate(id, stars){
+  const m = CH.msgs.find(x => x.id === id); if (!m) return;
+  const old = m.ref; try { const o = JSON.parse(m.ref); o.s = stars; m.ref = JSON.stringify(o); } catch(e) {}
+  renderMsgs(false);
+  try { const j = await api('chatRate', { room: CH.room, id, stars }); if (!j.ok) throw new Error(j.error); m.ref = j.ref; chSave(CH.room); }
+  catch(e) { m.ref = old; renderMsgs(false); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('별점을 저장하지 못했어요: ' + (e.message || '오류')); }
 }
 function jumpRef(ref){
   const p = String(ref).split('#'), room = p.length > 1 ? p[0] : CH.room, id = p.length > 1 ? p[1] : p[0];
