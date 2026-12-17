@@ -738,6 +738,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .cbx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.cbx-grid>div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#F2F4F6;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8B95A1;font-size:11px;text-align:center}.cbx-grid img{width:100%;height:100%;object-fit:cover}.cbx-grid .pl svg{opacity:.7}.cbx-grid .vd{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 5px;font-size:11px}
 .cbx-row{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid #F2F4F6;cursor:pointer}.cbx-row i{flex:none;width:42px;height:42px;border-radius:12px;background:#E8F3FF;color:var(--blue,#3182F6);font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}.cbx-row div{flex:1;min-width:0}.cbx-row b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cbx-row small{display:block;font-size:12px;color:#8B95A1;margin-top:3px}.cbx-row a,.cbx-row button{flex:none;border:0;background:#F2F4F6;color:#4E5968;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}
 .cbx-empty{text-align:center;color:#8B95A1;font-size:14px;margin-top:60px}
+.cbb a.clink{color:inherit;text-decoration:underline;word-break:break-all}.crow:not(.me) .cbb a.clink{color:#1B64DA}
 .vsite > .cav{flex:0 0 44px;width:44px;height:44px;min-width:44px}.vsite > .lt{flex:0 0 auto}
 </style>
 </head>
@@ -1175,7 +1176,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-53'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-55'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1312,6 +1313,9 @@ async function loadRooms(){
     const j = await api('chatRooms');
     if (!j.ok) throw new Error(j.error);
     if (CH.roomsAt && j.unread > CH.unread && !$('chat').classList.contains('on')) { chatDing(); const r = j.rooms.find(x => x.unread && !x.bot); toast(r ? `관리자 대화 · ${r.name} · ${r.last || ''}` : '새 대화가 왔어요'); }
+    // 서버에서 지난 대화를 고쳤으면(사진 붙이기 등) 폰에 저장된 대화를 비우고 다시 받음
+    const rk = 'dbc_chat_rev_' + (user && user.id); let oldRev = ''; try { oldRev = localStorage.getItem(rk) || ''; } catch(e) {}
+    if (j.rev && j.rev !== oldRev) { CH.mem = {}; for (const r of j.rooms) await chCacheSet(chCacheKey(r.room), null); try { localStorage.setItem(rk, j.rev); } catch(e) {} if (CH.room && $('chat').classList.contains('on')) { const rm = CH.room; CH.room = null; openRoom(rm); } }
     CH.rooms = j.rooms; CH.me = j.me; CH.unread = j.unread; CH.roomsAt = Date.now();
     drawChatBadges(); if ($('chats').classList.contains('on')) drawRooms();
     chPrefetch();
@@ -1398,6 +1402,10 @@ function drawChBox(t){
 }
 function chVidFail(v, fid){ const f = document.createElement('iframe'); f.src = 'https://drive.google.com/file/d/' + fid + '/preview'; f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true; v.replaceWith(f); }
 function chView(id){ const m = CH.msgs.find(x => x.id === id); if (!m) return; window.open(CH.local[id] || 'https://drive.google.com/file/d/' + m.fid + '/view', '_blank'); }
+// 글 속 주소(http…, www…)는 눌러서 바로 열리게
+function linkify(t){
+  return esc(t).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/g, u => { const tail = (u.match(/[),.!?'"\]]+$/) || [''])[0], url = tail ? u.slice(0, -tail.length) : u; const href = /^www\./.test(url) ? 'https://' + url : url; return `<a class="clink" href="${href.replace(/&amp;/g, '&').replace(/"/g, '%22')}" target="_blank" rel="noopener">${url}</a>${tail}`; });
+}
 function chAdd(m){ if (CH.ids.has(m.id)) return false; CH.ids.add(m.id); CH.msgs.push(m); return true; }
 function chSave(room){ CH.mem[room] = {msgs: CH.msgs, last: CH.last}; clearTimeout(CH.saveT); CH.saveT = setTimeout(() => chCacheSet(chCacheKey(room), {msgs: CH.msgs, last: CH.last}), 800); }
 // 앱이 켜지면 대화방 기록을 미리 폰에 받아 둠 → 대화방은 들어가자마자 바로 보임 (이후엔 새 글만 받음)
@@ -1464,7 +1472,7 @@ function msgBody(m){
   if (m.kind === 'file') return `<div class="cbb media"><a class="cfile" href="https://drive.google.com/uc?export=download&id=${esc(m.fid)}" target="_blank" rel="noopener"><i>${esc((m.fname.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(m.fname)}</b><small>${fsz(m.fsize)} · 눌러서 받기</small></div></a></div>`;
   if (m.kind === 'emo') return `<div class="cemo"><img src="emo/${esc(m.text)}.webp" alt="이모티콘" loading="lazy"></div>`;
   if (m.kind === 'up') return `<div class="cbb">${esc(m.fname)} 보내는 중…<div class="cprog"><i id="pg_${m.id}" style="width:${m.pct||0}%"></i></div></div>`;
-  let h = `<div class="cbb">${esc(m.text)}`;
+  let h = `<div class="cbb">${linkify(m.text)}`;
   if (m.ref && m.from === 'bot') h += `<span class="cref" onclick="jumpRef('${esc(m.ref)}')">↗ 그 대화로 가기</span>`;
   return h + '</div>';
 }
