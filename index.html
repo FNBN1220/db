@@ -687,7 +687,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .cbb.media{padding:4px;background:#fff!important;border:none}
 .cbb.media img{display:block;max-width:240px;max-height:320px;border-radius:14px}
 .cbb.media iframe{display:block;width:240px;height:180px;border:0;border-radius:14px;background:#000}
-.cfile{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--t1);padding:6px 8px}
+.cfile{cursor:pointer;display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--t1);padding:6px 8px}
 .cfile i{width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:11px;flex:none}
 .cfile b{display:block;font-size:14px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cfile small{font-size:12px;color:var(--t3)}
@@ -745,7 +745,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 .vwrap{position:relative}.vexp{position:absolute;right:8px;top:8px;z-index:2;border:0;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;width:34px;height:34px;cursor:pointer}
 .chview{position:absolute;inset:0;z-index:12;background:#000;display:none;flex-direction:column}.chview.on{display:flex}
 .chview-hd{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;color:#fff;font-size:14px;font-weight:600}
-.chview-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pinch-zoom}.chview-body img{max-width:100%;max-height:100%;object-fit:contain}.chview-body video{max-width:100%;max-height:100%;background:#000}.chview-body iframe{width:100%;height:70%;border:0}
+.chview-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pinch-zoom}.chview-body img{max-width:100%;max-height:100%;object-fit:contain}.chview-body video{max-width:100%;max-height:100%;background:#000}.chview-body iframe{width:100%;height:100%;border:0;background:#fff}
 .chview-nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.14);color:#fff;font-size:30px;width:42px;height:60px;border-radius:12px;cursor:pointer}.chview-nav.l{left:6px}.chview-nav.r{right:6px}
 .chview-cap{color:#B0B8C1;font-size:13px;text-align:center;padding:8px 8px calc(14px + env(safe-area-inset-bottom))}
 .vsite > .cav{flex:0 0 44px;width:44px;height:44px;min-width:44px}.vsite > .lt{flex:0 0 auto}
@@ -1188,7 +1188,7 @@ body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
 </div>
 
 <script>
-const APP_VER = '20261217-57'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-58'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1394,7 +1394,7 @@ function drawChBox(t){
     items.forEach(m => {
       if (head(m.t)) html += `<div class="cbx-day">${mon(m.t)}</div>`;
       const name = m.kind === 'file' ? m.fname : m.text.slice(5), ext = (name.split('.').pop() || 'FILE').slice(0, 4).toUpperCase();
-      html += `<div class="cbx-row" onclick="chBoxJump('${esc(m.id)}')"><i>${esc(ext)}</i><div><b>${esc(name)}</b><small>${md(m.t)} · ${esc(m.name)}${m.kind === 'file' ? ' · ' + fsz(m.fsize) : ' · 카톡 보관'}</small></div>${m.kind === 'file' ? `<a href="https://drive.google.com/uc?export=download&id=${esc(m.fid)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">받기</a>` : ''}</div>`;
+      html += `<div class="cbx-row" onclick="${m.kind === 'file' ? `chFileView('${esc(m.id)}')` : `chBoxJump('${esc(m.id)}')`}"><i>${esc(ext)}</i><div><b>${esc(name)}</b><small>${md(m.t)} · ${esc(m.name)}${m.kind === 'file' ? ' · ' + fsz(m.fsize) : ' · 카톡 보관'}</small></div>${m.kind === 'file' ? `<a href="https://drive.google.com/uc?export=download&id=${esc(m.fid)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">받기</a>` : ''}</div>`;
     });
     if (!items.length) html = '<p class="cbx-empty">주고받은 파일이 없어요</p>';
   } else {
@@ -1422,13 +1422,19 @@ function chView(id){
 function chViewDraw(){
   const m = CH.vlist[CH.vi]; if (!m) return chViewClose();
   const loc = CH.local[m.id], b = $('chViewBody');
-  if (m.kind === 'img') b.innerHTML = `<img src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w2000'}" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w2000'">`;
+  if (m.kind === 'file') b.innerHTML = `<iframe src="https://drive.google.com/file/d/${esc(m.fid)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  else if (m.kind === 'img') b.innerHTML = `<img src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w2000'}" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w2000'">`;
   else b.innerHTML = `<video src="${loc || 'https://drive.google.com/uc?export=download&id=' + esc(m.fid)}" controls autoplay playsinline onerror="chVidFail(this,'${esc(m.fid)}')"></video>`;
   $('chViewN').textContent = (CH.vi + 1) + ' / ' + CH.vlist.length;
   $('chViewCap').textContent = `${m.name} · ${chDay(m.t)} ${chT(m.t)}`;
   $('chViewDl').href = 'https://drive.google.com/uc?export=download&id=' + m.fid;
   document.querySelector('.chview-nav.l').style.visibility = CH.vi > 0 ? '' : 'hidden';
   document.querySelector('.chview-nav.r').style.visibility = CH.vi < CH.vlist.length - 1 ? '' : 'hidden';
+}
+// PDF·엑셀·한글 등 파일도 앱 안에서 바로 보기 (드라이브 미리보기)
+function chFileView(id){
+  const m = CH.msgs.find(x => x.id === id); if (!m || !m.fid) return;
+  CH.vlist = [m]; CH.vi = 0; $('chView').classList.add('on'); chViewDraw();
 }
 function chViewGo(d){ const n = CH.vi + d; if (n < 0 || n >= CH.vlist.length) return; CH.vi = n; chViewDraw(); }
 function chViewClose(){ $('chView').classList.remove('on'); $('chViewBody').innerHTML = ''; }
@@ -1541,7 +1547,7 @@ function msgBody(m){
   const loc = CH.local[m.id];
   if (m.kind === 'img') return `<div class="cbb media"><img src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w720'}" loading="lazy" onclick="chView('${esc(m.id)}')" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w720'"></div>`;
   if (m.kind === 'video') return `<div class="cbb media vwrap"><button class="vexp" onclick="chView('${esc(m.id)}')" aria-label="크게 보기">⤢</button><video src="${loc || 'https://drive.google.com/uc?export=download&id=' + esc(m.fid)}" controls playsinline preload="metadata" ${loc ? '' : `poster="https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w480"`} onerror="chVidFail(this,'${esc(m.fid)}')"></video></div>`;
-  if (m.kind === 'file') return `<div class="cbb media"><a class="cfile" href="https://drive.google.com/uc?export=download&id=${esc(m.fid)}" target="_blank" rel="noopener"><i>${esc((m.fname.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(m.fname)}</b><small>${fsz(m.fsize)} · 눌러서 받기</small></div></a></div>`;
+  if (m.kind === 'file') return `<div class="cbb media"><div class="cfile" onclick="chFileView('${esc(m.id)}')"><i>${esc((m.fname.split('.').pop() || 'FILE').slice(0,4).toUpperCase())}</i><div><b>${esc(m.fname)}</b><small>${fsz(m.fsize)} · 눌러서 열기</small></div></div></div>`;
   if (m.kind === 'emo') return `<div class="cemo"><img src="emo/${esc(m.text)}.webp" alt="이모티콘" loading="lazy"></div>`;
   if (m.kind === 'up') return `<div class="cbb">${esc(m.fname)} 보내는 중…<div class="cprog"><i id="pg_${m.id}" style="width:${m.pct||0}%"></i></div></div>`;
   let h = `<div class="cbb">${linkify(m.text)}`;
