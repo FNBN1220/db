@@ -1194,7 +1194,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261217-62'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261217-63'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1423,22 +1423,33 @@ const VI = { play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">
 const vfmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function chVidBind(){
   const v = $('chVid'); if (!v) return;
-  const ui = () => { $('chVidPlay').innerHTML = v.paused ? VI.play : VI.pause; $('chVidMute').innerHTML = v.muted ? VI.off : VI.on; };
-  v.addEventListener('timeupdate', () => { if (!v.duration) return; $('chVidCur').textContent = vfmt(v.currentTime); if (!CH.vSeeking) $('chVidSeek').value = Math.round(v.currentTime / v.duration * 1000); });
-  v.addEventListener('loadedmetadata', () => { $('chVidDur').textContent = vfmt(v.duration); });
+  const ui = () => { if (!$('chVidPlay') || !v.isConnected) return; $('chVidPlay').innerHTML = v.paused ? VI.play : VI.pause; $('chVidMute').innerHTML = v.muted ? VI.off : VI.on; };
+  v.addEventListener('timeupdate', () => { if (!v.duration || !$('chVidCur')) return; $('chVidCur').textContent = vfmt(v.currentTime); if (!CH.vSeeking) $('chVidSeek').value = Math.round(v.currentTime / v.duration * 1000); });
+  v.addEventListener('loadedmetadata', () => { if ($('chVidDur')) $('chVidDur').textContent = vfmt(v.duration); });
   ['play', 'pause', 'volumechange'].forEach(ev => v.addEventListener(ev, ui)); ui();
 }
 function chVidToggle(){ const v = $('chVid'); if (!v) return; if (v.paused) v.play().catch(() => {}); else v.pause(); }
 function chVidMute(){ const v = $('chVid'); if (v) v.muted = !v.muted; }
 function chVidSeek(x){ const v = $('chVid'); if (v && v.duration) v.currentTime = v.duration * x / 1000; }
 function chVidFail(v, fid){
-  // 1차 실패 → 파일을 통째로 받아서 다시 재생 (쿠키 없이) · 그래도 안 되면 드라이브 재생기
-  if (v.id === 'chVid' && !v.dataset.blob) {
-    v.dataset.blob = '1'; v.removeAttribute('crossorigin'); const cur = $('chVidCur'); if (cur) cur.textContent = '불러오는 중';
-    fetch(driveDl(fid), { credentials: 'omit' }).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-      .then(bl => { if (!v.isConnected) return; if (CH.vblob) URL.revokeObjectURL(CH.vblob); CH.vblob = URL.createObjectURL(new Blob([bl], { type: 'video/mp4' })); v.src = CH.vblob; v.play().catch(() => {}); })
-      .catch(() => { if (v.isConnected) { v.dataset.blob = '2'; chVidFail(v, fid); } });
-    return;
+  // 1차 실패 → 드라이브에서 통째로 받기 → 그래도 안 되면 서버가 대신 받기 → 마지막으로 드라이브 재생기
+  if (v.id === 'chVid' && (v.dataset.step || '') !== 'end') {
+    const step = v.dataset.step || '', cur = $('chVidCur'), m = (CH.vlist || [])[CH.vi] || {};
+    const play = bl => { if (!v.isConnected) return; if (CH.vblob) URL.revokeObjectURL(CH.vblob); CH.vblob = URL.createObjectURL(new Blob([bl], { type: 'video/mp4' })); v.src = CH.vblob; v.play().catch(() => {}); };
+    v.removeAttribute('crossorigin');
+    if (!step && !CH.directBad) {
+      v.dataset.step = 'blob'; if (cur) cur.textContent = '불러오는 중';
+      fetch(driveDl(fid), { credentials: 'omit' }).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(play)
+        .catch(() => { CH.directBad = true; if (v.isConnected) chVidFail(v, fid); });
+      return;
+    }
+    if (step !== 'srv' && (Number(m.fsize) || 0) <= 120 * 1048576) {
+      v.dataset.step = 'srv'; if (cur) cur.textContent = '불러오는 중';
+      chFileAll(fid, m.fsize, p => { const c = $('chVidCur'); if (c) c.textContent = '불러오는 중 ' + p + '%'; }).then(play)
+        .catch(() => { if (v.isConnected) { v.dataset.step = 'end'; chVidFail(v, fid); } });
+      return;
+    }
+    v.dataset.step = 'end';
   }
   if (v.id === 'chVid') { const c = v.parentElement && v.parentElement.querySelector('.vctl'); if (c) c.remove(); }  const f = document.createElement('iframe'); f.src = 'https://drive.google.com/file/d/' + fid + '/preview'; f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true; v.replaceWith(f); }
 // 사진·영상은 앱 안에서 크게 보기 (옆으로 넘기면 이 방의 다른 사진·영상)
@@ -1456,7 +1467,7 @@ function chViewDraw(){
   CH.zoom = {s:1,x:0,y:0};
   if (m.kind === 'file') ;
   else if (m.kind === 'img') b.innerHTML = `<img class="zimg" draggable="false" src="${loc || 'https://lh3.googleusercontent.com/d/' + esc(m.fid) + '=w2000'}" onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=${esc(m.fid)}&sz=w2000'">`;
-  else if (m.kind === 'video') { b.innerHTML = `<video id="chVid" ${loc ? '' : 'crossorigin="anonymous"'} src="${loc || driveDl(esc(m.fid))}" autoplay playsinline preload="metadata" onclick="chVidToggle()" onerror="chVidFail(this,'${esc(m.fid)}')"></video><div class="vctl"><button class="vbtn" id="chVidPlay" onclick="chVidToggle()" aria-label="재생/일시정지"></button><span id="chVidCur">0:00</span><input type="range" id="chVidSeek" min="0" max="1000" value="0" oninput="chVidSeek(this.value)"><span id="chVidDur">0:00</span><button class="vbtn" id="chVidMute" onclick="chVidMute()" aria-label="소리"></button></div>`; chVidBind(); }
+  else if (m.kind === 'video') { b.innerHTML = `<video id="chVid" ${loc ? '' : 'crossorigin="anonymous"'} ${loc ? `src="${loc}"` : CH.directBad ? '' : `src="${driveDl(esc(m.fid))}"`} autoplay playsinline preload="metadata" onclick="chVidToggle()" onerror="chVidFail(this,'${esc(m.fid)}')"></video><div class="vctl"><button class="vbtn" id="chVidPlay" onclick="chVidToggle()" aria-label="재생/일시정지"></button><span id="chVidCur">0:00</span><input type="range" id="chVidSeek" min="0" max="1000" value="0" oninput="chVidSeek(this.value)"><span id="chVidDur">0:00</span><button class="vbtn" id="chVidMute" onclick="chVidMute()" aria-label="소리"></button></div>`; chVidBind(); if (!loc && CH.directBad) chVidFail($('chVid'), m.fid); }
   b.classList.toggle('vid', m.kind === 'video');
   $('chViewN').textContent = (CH.vi + 1) + ' / ' + CH.vlist.length;
   $('chViewCap').textContent = `${m.name} · ${chDay(m.t)} ${chT(m.t)}`;
@@ -1476,6 +1487,18 @@ function chViewClose(){ $('chView').classList.remove('on'); pdfReset(); $('chVie
 // PDF: 앱 안에서 직접 그려서 보기 (위아래 스크롤 · 두 손가락 확대·축소 · 두 번 탭 확대)
 const driveDl = fid => 'https://drive.usercontent.google.com/download?id=' + fid + '&export=download&confirm=t';
 const isPdf = m => /pdf/i.test(m.fmime || '') || /\.pdf$/i.test(m.fname || '');
+// 폰에서 드라이브 주소가 막히면 서버(앱스크립트)가 대신 받아 조각으로 넘겨줌
+async function chFileRange(fid, start, len){
+  const j = await api('chatFile', { room: CH.room, fid, start, len });
+  if (!j.ok) throw new Error(j.error || '받기 실패');
+  const bin = atob(j.data || ''), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return { bytes: u, total: j.total || 0 };
+}
+async function chFileAll(fid, size, onp){
+  const parts = []; let got = 0, total = Number(size) || 0;
+  for (;;) { const r = await chFileRange(fid, got, 4194304); if (!total) total = r.total; if (!r.bytes.length) break; parts.push(r.bytes); got += r.bytes.length; if (onp && total) onp(Math.min(99, Math.round(got / total * 100))); if (total && got >= total) break; if (got > 120 * 1048576) throw new Error('너무 커요'); }
+  return new Blob(parts);
+}
 let PDFJS = null;
 function loadPdfJs(){
   if (PDFJS) return PDFJS;
@@ -1495,14 +1518,16 @@ async function chPdfOpen(m){
     if (len > 0) {
       // 필요한 부분만 조금씩 받아서 큰 PDF도 바로 열리게
       const tr = new lib.PDFDataRangeTransport(len, null);
+      const viaSrv = (begin, end) => chFileRange(m.fid, begin, end - begin).then(r => { if (CH.pdfTok === tok) tr.onDataRange(begin, r.bytes); }).catch(() => { if (CH.pdfTok === tok) pdfFail(m); });
       tr.requestDataRange = (begin, end) => {
+        if (CH.directBad) return viaSrv(begin, end);
         fetch(url, { headers: { Range: 'bytes=' + begin + '-' + (end - 1) }, credentials: 'omit' })
           .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-          .then(buf => { if (CH.pdfTok === tok) tr.onDataRange(begin, new Uint8Array(buf)); })
-          .catch(e => { if (CH.pdfTok === tok) pdfFail(m); });
+          .then(buf => { if (buf.byteLength !== end - begin && buf.byteLength !== len - begin) throw new Error('size'); if (CH.pdfTok === tok) tr.onDataRange(begin, new Uint8Array(buf)); })
+          .catch(() => { CH.directBad = true; if (CH.pdfTok === tok) viaSrv(begin, end); });
       };
       task = lib.getDocument({ range: tr, length: len, disableAutoFetch: true, disableStream: true, rangeChunkSize: 524288 });
-    } else task = lib.getDocument({ url, withCredentials: false });
+    } else task = lib.getDocument({ data: await (await chFileAll(m.fid, 0)).arrayBuffer() });
     const doc = await task.promise; if (CH.pdfTok !== tok) { doc.destroy(); return; }
     const wrap = $('pdfWrap'), box = $('pdfPages'), msg = $('pdfMsg'); if (msg) msg.remove();
     const v1 = (await doc.getPage(1)).getViewport({ scale: 1 });
