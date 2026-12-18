@@ -87,6 +87,7 @@ button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit
 .summary span{font-size:13px;color:var(--t3);font-weight:500}
 .summary strong{display:block;font-size:22px;font-weight:700;margin-top:4px}
 .chips{display:flex;gap:8px;padding:20px 16px 12px;overflow-x:auto}
+.sortbar{display:flex;gap:6px;padding:0 16px 8px;justify-content:flex-end}.sortbar button{border:0;background:transparent;color:var(--t3,#8B95A1);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;cursor:pointer}.sortbar button.on{background:#E8F3FF;color:var(--blue,#3182F6)}.lead .sub b.mtime{color:#6B4EFF;font-weight:700}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:36px;padding:0 14px;border-radius:18px;background:#fff;font-size:14px;font-weight:600;color:var(--t2)}
 .chip.on{background:var(--t1);color:#fff}
@@ -984,6 +985,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
       </div>
       <div class="searchbox on" id="searchbox"><input id="q" type="search" placeholder="이름·전화번호·메모·동호수로 고객 찾기" oninput="shown=120;renderList()"></div>
       <div class="chips" id="chips"></div>
+      <div class="sortbar" id="sortbar"></div>
       <div id="list"></div>
     </div>
   </section>
@@ -1203,7 +1205,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261218-75'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261218-76'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -2366,11 +2368,17 @@ function renderChips(){
   }).join('');
 }
 function setF(k){ filter = k; shown = 120; renderChips(); renderList(); $('homeScroll').scrollTop = 0; }
+// 고객 목록 정렬: 접수 최신순(기본) / 메모 최신순(최근에 메모 적은 고객이 맨 위) · 폰에 기억
+let sortMode = store.get('dbc_sort') === 'memo' ? 'memo' : 'in';
+function memoMs(l){ const v = l.memoAt; if (!v || !l.memo) return 0; return typeof v === 'number' ? v : (new Date(v).getTime() || 0); }
+function setSort(k){ sortMode = k; store.set('dbc_sort', k); shown = 120; renderList(); $('homeScroll').scrollTop = 0; }
+function renderSort(){ const b = $('sortbar'); if (!b) return; b.innerHTML = [['in', '접수 최신순'], ['memo', '메모 최신순']].map(([k, t]) => `<button class="press ${sortMode === k ? 'on' : ''}" onclick="setSort('${k}')">${t}</button>`).join(''); }
 function toggleSearch(){ const b = $('searchbox'); b.classList.toggle('on'); if (b.classList.contains('on')) $('q').focus(); else { $('q').value=''; renderList(); } }
 function srcHtml(l){ return `<span class="src">${esc(l.src)}${l.medium?' '+esc(l.medium):''}</span>`; }
 function leadRow(l, i){
   const isNew = !l.status && l.t && ymd(l.t) === ymd(new Date());
   let sub = srcHtml(l) + esc(l.type || '');
+  if (sortMode === 'memo' && memoMs(l)) { const d = new Date(memoMs(l)); sub = `<b class="mtime">메모 ${hm(d)}${l.memoBy ? ' · ' + esc(l.memoBy) : ''}</b> · ` + sub; }
   if (l.status === '방문예약' && l.visit) { const d = parseYmd(l.visit.date); sub += ` · ${d.getMonth()+1}/${d.getDate()} ${esc(l.visit.time)} 방문`; }
   else if (isReq(l)) sub += ` · <b class="req">방문 신청 ${esc(mdhm(l.req))}</b>`;
   else if (l.t) sub += ` · ${hm(l.t)}`;
@@ -2386,9 +2394,11 @@ function renderList(){
   const q = ($('q').value || '').trim().replace(/-/g,'');
   let arr = leads.filter(l => filter === 'all' || (l.status||'') === filter);
   if (q) { const qu = q.replace(/\s|동|호/g, ''); arr = arr.filter(l => (l.name||'').includes(q) || (l.origName||'').includes(q) || l.phone.replace(/-/g,'').includes(q) || (l.memo||'').includes(q) || (qu && l.deal && ((l.deal.dong||'') + (l.deal.ho||'')).includes(qu)) || (qu && l.deal && (l.deal.ho||'') === qu)); }
+  if (sortMode === 'memo') { const wm = arr.filter(l => memoMs(l)).sort((a, b) => memoMs(b) - memoMs(a)); arr = wm.concat(arr.filter(l => !memoMs(l))); }
+  renderSort();
   const total = arr.length; arr = arr.slice(0, shown);
   const groups = [];
-  arr.forEach((l, i) => { const g = l.t ? dayLabel(l.t) : '날짜 없음'; let G = groups.find(x => x.g === g); if (!G) groups.push(G = {g, items:[]}); G.items.push([l, i]); });
+  arr.forEach((l, i) => { const g = sortMode === 'memo' ? (memoMs(l) ? '메모 · ' + dayLabel(new Date(memoMs(l))) : '메모 없음') : l.t ? dayLabel(l.t) : '날짜 없음'; let G = groups.find(x => x.g === g); if (!G) groups.push(G = {g, items:[]}); G.items.push([l, i]); });
   $('list').innerHTML = groups.length
     ? groups.map(G => `<div class="group"><h3>${G.g}</h3>${G.items.map(([l,i]) => leadRow(l,i)).join('')}</div>`).join('') + (total > shown ? `<button class="more press" onclick="shown+=120;renderList()">더 보기 (${total-shown}명)</button>` : '')
     : `<div class="group empty">해당하는 고객이 없어요</div>`;
