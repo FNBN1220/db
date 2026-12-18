@@ -325,6 +325,26 @@ a.call{text-decoration:none}
 .fl-row b{width:72px;text-align:right;font-size:14px;font-weight:700}
 .fl-row b small{font-size:12px;color:var(--t3);font-weight:600;margin-left:4px}
 .fl-empty{padding:30px 0 10px;text-align:center;color:var(--t3);font-size:14px;line-height:1.6}
+.fm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fm-nav{display:flex;align-items:center;gap:6px}
+.fm-nav b{font-size:15px;font-weight:700;min-width:88px;text-align:center}
+.fm-nav button{width:32px;height:32px;border-radius:10px;border:0;background:var(--bg,#F2F4F6);font-size:20px;line-height:1;color:var(--t2);cursor:pointer}
+.fm-nav button:disabled{opacity:.3;cursor:default}
+.fm-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.fm-kpi div{background:#F7F8FA;border-radius:14px;padding:10px 4px;text-align:center}
+.fm-kpi span{display:block;font-size:11px;color:var(--t3);font-weight:600}
+.fm-kpi b{display:block;margin-top:3px;font-size:16px;font-weight:700}
+#fmChart .fl-bars{gap:2px;height:150px}
+#fmChart .fl-bars i{flex:1 1 0;cursor:pointer}
+#fmChart .fl-bars i.wk{background:#B9D0F7}
+#fmChart .fl-bars i.has{background:#7FAEF8}
+#fmChart .fl-bars i.now{background:var(--blue)}
+#fmChart .fl-bars i.none{background:#EEF0F3}
+#fmChart .fl-bars i.sel{background:#1B64DA}
+#fmChart .fl-bars i em{position:absolute;left:50%;transform:translateX(-50%);bottom:100%;margin-bottom:2px;font-style:normal;font-size:9px;color:var(--t3);font-weight:600;white-space:nowrap}
+#fmChart .fl-axis{gap:2px}
+#fmChart .fl-axis span{flex:1 1 0;text-align:center;font-size:10px}
+#fmChart .fl-axis span.sun{color:#F04452}
 .srcs h3{font-size:16px;font-weight:700;margin-bottom:6px}
 .srcs .hint2{font-size:13px;color:var(--t3);margin-bottom:10px}
 .srow{display:grid;grid-template-columns:1fr 48px 64px 48px;gap:6px;padding:10px 0;font-size:14px;align-items:center}
@@ -1078,6 +1098,19 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
         <p class="hint2">오늘 방문 기준 · 처음 들어온 주소로 구분</p>
         <div id="flSrc"></div>
       </div>
+      <div class="fl-card">
+        <div class="fm-head"><h3>월별 일 방문</h3><div class="fm-nav"><button onclick="fmMove(-1)" aria-label="이전 달">‹</button><b id="fmYm">-</b><button id="fmNext" onclick="fmMove(1)" aria-label="다음 달">›</button></div></div>
+        <p class="hint2" id="fmSum">불러오는 중…</p>
+        <div class="fm-kpi">
+          <div><span>월 방문</span><b id="fmK1">-</b></div>
+          <div><span>일 평균</span><b id="fmK2">-</b></div>
+          <div><span>홈페이지 DB</span><b id="fmK3">-</b></div>
+          <div><span>전환율</span><b id="fmK4">-</b></div>
+        </div>
+        <div class="fl-chart" id="fmChart"></div>
+        <div class="fl-tip" id="fmTip"></div>
+        <div id="fmSrc"></div>
+      </div>
       <div class="note">사이트 공통코드에 유입 신호가 들어간 뒤부터 집계돼요. 이 화면은 1분마다 자동으로 새로 고쳐져요.</div>
     </div>
   </section>
@@ -1205,7 +1238,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 </div>
 
 <script>
-const APP_VER = '20261218-76'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261218-77'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -3462,7 +3495,7 @@ let flowData = null, flowSite = null, flowBusy = false, flowSel = -1;
 const FL_COL = {'구글':'#3182F6','네이버':'#03C75A','인스타':'#E1306C','기타':'#B0B8C1'};
 async function loadFlow(force){
   if (flowBusy) return; if (!token || !site) return;
-  if (flowSite !== site) { flowData = null; flowSel = -1; renderFlow(); }
+  if (flowSite !== site) { flowData = null; flowSel = -1; fmSel = -1; renderFlow(); }
   flowBusy = true; $('flRef').classList.add('spinning');
   try {
     const j = await api('traffic', {site, force: !!force});
@@ -3470,6 +3503,88 @@ async function loadFlow(force){
     else if (force) toast(j.error || '불러오지 못했어요');
   } catch(e) { if (force) toast('연결이 원활하지 않아요'); }
   finally { flowBusy = false; $('flRef').classList.remove('spinning'); }
+  loadFlowMonth(force);
+}
+/* ───── 월별 일 방문 (하루 끝나면 서버가 일별 합계를 남김 → 월 단위로 봄) ───── */
+let fmYm = null, fmSel = -1, fmBusy = false; const fmData = {};
+function fmCurYm(){ return ymd(new Date()).slice(0, 7); }
+async function loadFlowMonth(force){
+  if (!token || !site) return;
+  if (!fmYm) fmYm = fmCurYm();
+  const k = site + '|' + fmYm, c = fmData[k];
+  const fresh = c && (fmYm !== fmCurYm() || Date.now() - c._at < 5 * 60000);
+  if (c && fresh && !force) { renderFlowMonth(); return; }
+  if (fmBusy) return; fmBusy = true; renderFlowMonth();
+  try {
+    const j = await api('trafficMonth', {site, ym: fmYm, force: !!force});
+    if (j.ok) { j._at = Date.now(); fmData[site + '|' + j.ym] = j; }
+  } catch(e) {}
+  finally { fmBusy = false; renderFlowMonth(); }
+}
+function fmMove(n){
+  if (!fmYm) fmYm = fmCurYm();
+  let [y, m] = fmYm.split('-').map(Number); m += n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+  const ym = y + '-' + pad(m); if (ym > fmCurYm()) return;
+  fmYm = ym; fmSel = -1; loadFlowMonth(false);
+}
+function fmDbByDay(ym){
+  const m = {};
+  leads.forEach(l => { if (!l.t || String(l.key).indexOf('H|') !== 0) return; const d = ymd(l.t); if (d.slice(0, 7) === ym) m[d] = (m[d] || 0) + 1; });
+  return m;
+}
+function renderFlowMonth(){
+  if (!$('fmChart')) return;
+  if (!fmYm) fmYm = fmCurYm();
+  const [y, mo] = fmYm.split('-').map(Number);
+  $('fmYm').textContent = y + '년 ' + mo + '월';
+  $('fmNext').disabled = fmYm >= fmCurYm();
+  const d = fmData[site + '|' + fmYm];
+  if (!d) { $('fmSum').textContent = fmBusy ? '불러오는 중…' : '불러오지 못했어요'; ['fmK1','fmK2','fmK3','fmK4'].forEach(k => $(k).textContent = '-'); $('fmChart').innerHTML = ''; $('fmTip').textContent = ''; $('fmSrc').innerHTML = ''; return; }
+  const nDays = new Date(y, mo, 0).getDate(), today = ymd(new Date()), db = fmDbByDay(fmYm);
+  let tot = 0, totDb = 0, cnt = 0, best = null; const ch = {'구글':0,'네이버':0,'인스타':0,'기타':0};
+  const list = [];
+  for (let i = 1; i <= nDays; i++) {
+    const key = fmYm + '-' + pad(i), o = d.days[key], fut = key > today, before = d.since && key < d.since;
+    const v = o ? o.v : 0;
+    list.push({key, i, o, v, fut, before, db: db[key] || 0});
+    if (!fut && !before) { tot += v; cnt++; if (!best || v > best.v) best = {key, v}; if (o) Object.keys(ch).forEach(k => ch[k] += (o.ch && o.ch[k]) || 0); }
+    if (!fut) totDb += db[key] || 0;
+  }
+  const dbIn = list.filter(x => !x.fut && !x.before).reduce((s, x) => s + x.db, 0);
+  $('fmK1').textContent = tot + '회';
+  $('fmK2').textContent = cnt ? (Math.round(tot / cnt * 10) / 10) + '회' : '-';
+  $('fmK3').textContent = totDb + '건';
+  $('fmK4').textContent = tot ? (Math.round(dbIn / tot * 1000) / 10) + '%' : '-';
+  $('fmSum').textContent = (d.since && d.since.slice(0, 7) === fmYm ? `${Number(d.since.slice(8))}일부터 기록 · ` : '') + (best && best.v ? `가장 많은 날 ${Number(best.key.slice(8))}일 ${best.v}회 · ` : '') + '막대를 누르면 그날 숫자가 보여요';
+  if (d.since && fmYm < d.since.slice(0, 7)) {
+    $('fmChart').innerHTML = '<div class="fl-empty">이 달은 유입 기록이 없어요<br>' + d.since.replace(/-/g, '.') + '부터 기록돼요</div>';
+    $('fmTip').textContent = ''; $('fmSrc').innerHTML = ''; return;
+  }
+  const mx = Math.max(1, ...list.map(x => x.v));
+  let bars = '', ax = '';
+  list.forEach((x, k) => {
+    const h = x.v ? Math.max(6, x.v / mx * 120) : 2;
+    const dow = new Date(y, mo - 1, x.i).getDay();
+    const cls = x.fut || x.before ? 'none' : x.key === today ? 'now' : x.v ? 'has' : '';
+    bars += `<i class="${cls}${k === fmSel ? ' sel' : ''}" style="height:${h}px" onclick="fmPick(${k})">${x.v && !x.fut ? `<em>${x.v}</em>` : ''}</i>`;
+    ax += `<span class="${dow === 0 ? 'sun' : ''}">${x.i === 1 || x.i % 5 === 0 ? x.i : ''}</span>`;
+  });
+  $('fmChart').innerHTML = `<div class="fl-bars">${bars}</div><div class="fl-axis">${ax}</div>`;
+  window._fmList = list; fmTipShow();
+  const ct = Object.values(ch).reduce((a, b) => a + b, 0);
+  $('fmSrc').innerHTML = '<p class="hint2" style="margin:14px 0 0">이 달 유입 경로</p>' + ['구글','네이버','인스타','기타'].map(k => {
+    const v = ch[k] || 0, pc = ct ? Math.round(v / ct * 100) : 0;
+    return `<div class="fl-row"><span>${k === '기타' ? '직접·기타' : k}</span><div class="bar"><i style="width:${ct ? Math.max(v ? 3 : 0, v / ct * 100) : 0}%;background:${FL_COL[k]}"></i></div><b>${v}<small>${pc}%</small></b></div>`;
+  }).join('');
+}
+function fmPick(k){ fmSel = fmSel === k ? -1 : k; document.querySelectorAll('#fmChart .fl-bars i').forEach((b, i) => b.classList.toggle('sel', i === fmSel)); fmTipShow(); }
+function fmTipShow(){
+  const L = window._fmList; if (!L || fmSel < 0 || !L[fmSel]) { $('fmTip').textContent = ''; return; }
+  const x = L[fmSel], md = Number(x.key.slice(5, 7)) + '/' + x.i, dw = '일월화수목금토'[new Date(x.key + 'T00:00:00').getDay()];
+  if (x.fut) { $('fmTip').textContent = `${md}(${dw}) · 아직 오지 않은 날이에요`; return; }
+  if (x.before) { $('fmTip').textContent = `${md}(${dw}) · 유입 기록 전이에요`; return; }
+  const o = x.o, chs = o ? ['구글','네이버','인스타','기타'].filter(k => o.ch && o.ch[k]).map(k => `${k === '기타' ? '직접' : k} ${o.ch[k]}`).join(' · ') : '';
+  $('fmTip').textContent = `${md}(${dw}) · 방문 ${x.v}회` + (o ? ` · 페이지 조회 ${o.pv}회` : '') + ` · 홈페이지 DB ${x.db}건` + (x.v ? ` · 전환율 ${Math.round(x.db / x.v * 1000) / 10}%` : '') + (chs ? ` (${chs})` : '');
 }
 setInterval(() => { if (!document.hidden && $('flow').classList.contains('on')) loadFlow(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('flow').classList.contains('on')) loadFlow(); });
