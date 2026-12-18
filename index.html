@@ -805,7 +805,7 @@ textarea.chsel-txt{border:1px solid #E5E8EB;resize:none;font-family:inherit;outl
 .ltbar .lt-hint b{color:var(--blue);font-weight:700}
 .ltbar.bump .lt-track{animation:ltBump .7s ease-out}
 @keyframes ltBump{0%,100%{transform:scaleY(1)}35%{transform:scaleY(1.6)}}
-body.ro #ltBar{display:none !important}
+body.ro #ltBar{pointer-events:none;cursor:default}
 /* 덮개 */
 .lt-dim{position:absolute;inset:0;z-index:28;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow:hidden}
 .lt-dim.on{display:flex}
@@ -1407,7 +1407,7 @@ body.ro #ltBar{display:none !important}
 </div>
 
 <script>
-const APP_VER = '20261219-83'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261219-84'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1455,17 +1455,20 @@ async function api(action, data){
   return j;
 }
 /* ───── 복권 게이지 · 복권 긁기 ───── */
-let lt = null, ltAt = 0, ltCur = null, ltBusy = false;
+let lt = null, ltAt = 0, ltCur = null, ltBusy = false, ltSite = '';
 const LT_GIFT_IMG = 'lt_gift.webp';
 const ltGradeTxt = g => g ? g + '등' : '';
 async function loadLotto(force){
-  if (!token || isViewer() || (!force && Date.now() - ltAt < 60000)) { drawLotto(); return; }
-  try { const j = await api('lotto'); if (j.ok && !j.off) { lt = j; ltAt = Date.now(); } else if (j.off) lt = null; } catch(e) {}
+  if (!token || !site) return;
+  if (ltSite !== site) { lt = null; ltAt = 0; ltSite = site; drawLotto(); }
+  if (!force && Date.now() - ltAt < 60000) { drawLotto(); return; }
+  const at = site;
+  try { const j = await api('lotto', {site: at}); if (at !== site) return; if (j.ok && !j.off) { lt = j; ltAt = Date.now(); } else if (j.off) lt = null; } catch(e) {}
   drawLotto();
 }
 function drawLotto(){
   const bar = $('ltBar'); if (!bar) return;
-  if (!lt || isViewer()) { bar.style.display = 'none'; return; }
+  if (!lt) { bar.style.display = 'none'; return; }
   bar.style.display = '';
   const per = lt.per || 20, g = lt.gauge || 0, tk = lt.tickets || 0, gifts = (lt.gifts || []).length;
   $('ltCnt').textContent = g;
