@@ -593,13 +593,10 @@ body.hub #vsites .top .acts{margin-left:auto}
 body.viewer #home .top{justify-content:flex-start;gap:2px}
 body.viewer #home .top .acts{margin-left:auto}
 body.viewer #home .site{max-width:60vw}
-body.ro #callBtn,body.viewer #bellBtn,body.viewer #pushCard,body.ro .penbtn,body.ro #stats .ucard,body.viewer #tutBtn{display:none !important}
-body.ro #shName{pointer-events:none}
-/* 보기 전용 계정: 메모·감도는 열어서 다 볼 수 있고 고치지는 못함 */
-body.ro #memoEdit .recbtn,body.ro #memoEdit .btn-primary,body.ro #memoCnt{display:none}
-body.ro #starEdit{pointer-events:none}
-body.ro #memoText{background:var(--bg)}
-body.viewer #siteName svg,body.ro #sheetLead p.ask{display:none}
+/* 관리자(보기 전용): 광고주와 똑같은 화면을 보여 주되 누르는 것만 막음 · 메모는 열어서 다 읽을 수 있음 */
+body.ro #callBtn,body.viewer #bellBtn,body.viewer #pushCard,body.ro .penbtn,body.ro #stats .ucard,body.viewer #tutBtn,
+body.ro #shName,body.ro #opts,body.ro #starEdit,body.ro #shDeal,body.ro #memoEdit .recbtn,body.ro #memoEdit .btn-primary{pointer-events:none}
+body.viewer #siteName svg{display:none}
 .vacc{margin:4px 16px 12px;background:#fff;border-radius:20px;padding:16px 18px 6px}
 .vacc h3{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .vacc h3 em{font-style:normal;font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:3px 8px;border-radius:7px}
@@ -1407,7 +1404,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261219-84'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261219-85'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -2839,7 +2836,6 @@ async function copyLead(){
 }
 function renderOpts(){
   const l = byKey(curKey);
-  if (isRO()) { $('opts').innerHTML = `<div class="ronly">${isViewer() ? '관리자 보기 전용이라' : '관리자 계정은 보기만 할 수 있어서'} 상담 결과는 바꿀 수 없어요</div>`; return; }
   $('opts').innerHTML = l.canEdit ? ['통화완료','방문예약','방문','계약','허수'].map(k => `<button class="opt press ${l.status===k?'sel':''} ${k==='허수'?'wide':''}" onclick="pick('${k}')"><span class="dot" style="background:${ST[k].color}"></span>${k}</button>`).join('')
     : `<div class="learn off" style="grid-column:span 2">이 시트에는 상태를 저장할 칸이 없어요. 담당자에게 문의해 주세요.</div>`;
 }
@@ -2883,7 +2879,7 @@ function drawMemo(l){
 function drawStarEdit(n){
   let h = ''; for (let i = 1; i <= 5; i++) h += `<button class="press ${i <= n ? 'on' : ''}" aria-label="감도 ${i}점" onclick="setStar(${i})">${STAR_SVG(32)}</button>`;
   $('starEdit').innerHTML = h;
-  $('starHint').textContent = isRO() ? (n ? `감도 ${n}점 · 보기 전용` : '아직 감도를 남기지 않았어요') : n ? `감도 ${n}점 · 같은 별을 한 번 더 누르면 지워져요` : '별을 누르면 바로 저장돼요 (5개 만점)';
+  $('starHint').textContent = n ? `감도 ${n}점 · 같은 별을 한 번 더 누르면 지워져요` : '별을 누르면 바로 저장돼요 (5개 만점)';
 }
 async function setStar(n){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
@@ -3049,9 +3045,9 @@ function drawDeal(l){
   const c = $('shDeal'), d = l.deal;
   if (l.status !== '계약' && !d) { c.style.display = 'none'; return; }
   c.style.display = '';
-  if (!d || (!unitTxt(d) && !DEAL_ITEMS.some(([k]) => d[k] && (d[k].date || d[k].amt)))) { c.className = 'dealcard empty'; c.innerHTML = isRO() ? '계약 정보가 아직 없어요' : '+ 계약 정보 입력 (동·호 · 납부 일정)'; return; }
+  if (!d || (!unitTxt(d) && !DEAL_ITEMS.some(([k]) => d[k] && (d[k].date || d[k].amt)))) { c.className = 'dealcard empty'; c.innerHTML = '+ 계약 정보 입력 (동·호 · 납부 일정)'; return; }
   c.className = 'dealcard';
-  c.innerHTML = `<div class="dh"><small>계약 정보</small>${isRO() ? '' : '<em>수정</em>'}</div><div class="unit">${esc(unitTxt(d) || '호실 미입력')}</div>` + DEAL_ITEMS.map(([k, lb]) => {
+  c.innerHTML = `<div class="dh"><small>계약 정보</small><em>수정</em></div><div class="unit">${esc(unitTxt(d) || '호실 미입력')}</div>` + DEAL_ITEMS.map(([k, lb]) => {
     const it = d[k] || {};
     if (!it.date && !it.amt) return `<div class="ln none"><span>${lb}</span><b>미정</b></div>`;
     const dt = it.date ? parseYmd(it.date) : null, dd = it.date ? dday(it.date) : '';
