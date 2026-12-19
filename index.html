@@ -1437,7 +1437,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261219-87'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261220-88'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1488,16 +1488,29 @@ async function api(action, data){
 let lt = null, ltAt = 0, ltCur = null, ltBusy = false, ltSite = '';
 const LT_GIFT_IMG = 'lt_gift.webp';
 const ltGradeTxt = g => g ? g + '등' : '';
+// 게이지는 현장별로 기기에 보관해 두고 바로 보여 줌 (받아 오는 동안·연결 오류 때 사라지지 않게)
+const ltKey = () => 'dbc_lt_' + ((user && user.id) || '') + '_' + site;
+function ltSave(){ try { if (lt) localStorage.setItem(ltKey(), JSON.stringify(lt)); else localStorage.removeItem(ltKey()); } catch(e) {} }
+function ltSync(){ if (ltSite !== site) { ltSite = site; ltAt = 0; try { lt = JSON.parse(localStorage.getItem(ltKey()) || 'null'); } catch(e) { lt = null; } } }
 async function loadLotto(force){
   if (!token || !site) return;
-  if (ltSite !== site) { lt = null; ltAt = 0; ltSite = site; drawLotto(); }
+  ltSync();
   if (!force && Date.now() - ltAt < 60000) { drawLotto(); return; }
   const at = site;
-  try { const j = await api('lotto', {site: at}); if (at !== site) return; if (j.ok && !j.off) { lt = j; ltAt = Date.now(); } else if (j.off) lt = null; } catch(e) {}
+  drawLotto();
+  for (let i = 0; i < 2; i++) {
+    try {
+      const j = await api('lotto', {site: at}); if (at !== site) return;
+      if (j.ok && !j.off) { lt = j; ltAt = Date.now(); ltSave(); break; }
+      if (j.ok && j.off) { lt = null; ltAt = Date.now(); ltSave(); break; }
+    } catch(e) { if (['AUTH','CHANGE_PW'].includes(e.message)) return; }
+    await new Promise(r => setTimeout(r, 1500));
+  }
   drawLotto();
 }
 function drawLotto(){
   const bar = $('ltBar'); if (!bar) return;
+  ltSync();
   if (!lt) { bar.style.display = 'none'; return; }
   bar.style.display = '';
   const per = lt.per || 20, g = lt.gauge || 0, tk = lt.tickets || 0, gifts = (lt.gifts || []).length;
@@ -1510,7 +1523,7 @@ function drawLotto(){
 function ltGot(st){
   if (!st) return;
   const before = lt ? lt.tickets || 0 : 0;
-  lt = st; ltAt = Date.now(); drawLotto();
+  ltSync(); lt = st; ltAt = Date.now(); ltSave(); drawLotto();
   const bar = $('ltBar'); bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump');
   setTimeout(() => toast((st.tickets || 0) > before ? '게이지를 다 채웠어요! 복권 1장이 생겼어요' : `복권 게이지 +1칸 (${st.gauge}/${st.per || 20})`), 900);
 }
@@ -1571,7 +1584,7 @@ async function startLotto(){
   try { j = await api('lottoDraw', {site}); if (!j.ok) throw new Error(j.error); }
   catch(e) { ltBusy = false; busy(false); if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('복권을 열지 못했어요: ' + (e.message || '연결 오류')); return; }
   busy(false); ltBusy = false;
-  if (j.state) { lt = j.state; ltAt = Date.now(); drawLotto(); }
+  if (j.state) { lt = j.state; ltAt = Date.now(); ltSave(); drawLotto(); }
   ltCur = {g: j.g, name: j.name, test: !!j.test, done: false, opened: false, syms: ltSyms(j.g)};
   ltTicket();
   const w = LT_WINSY[j.g];
@@ -3280,6 +3293,7 @@ async function saveCall(){
         hit.memo = nm.slice(-1000);
       }
       closeSheet(); renderAll(); toast(`${hit.name}님 메모에 통화 내용을 붙였어요`);
+      api('callHit', {site, key: hit.key}).then(r => { if (r && r.lotto) ltGot(r.lotto); }).catch(() => {});
     } else {
       const j = await api('addCall', {site, phone, name, type, summary: memo, time: when.toISOString(), via: callVia});
       if (!j.ok) throw new Error(j.error);
@@ -3287,8 +3301,11 @@ async function saveCall(){
         leads.unshift({key: j.key, src: '대표번호', medium: '전화', learn: '', ch: '대표번호', name: name || '이름 미확인', phone: phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'), type, time: when.toISOString(), t: when, status: '', canEdit: true, memo: memo || undefined});
         closeSheet(); renderAll(); toast('테스트 계정이라 시트에는 저장되지 않았어요'); openSheet(j.key); return;
       }
-      closeSheet(); toast('전화 고객을 등록했어요'); await load(); if (byKey(j.key)) openSheet(j.key);
+      // 저장되면 바로 목록에 넣어 보여 주고(시트에서 다시 읽기를 기다리지 않음), 시트와는 뒤에서 맞춤
+      if (!byKey(j.key)) leads.unshift({key: j.key, src: '대표번호', medium: '전화', learn: '', ch: '대표번호', name: name || '이름 미확인', phone: phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'), type, time: when.toISOString(), t: when, status: '', canEdit: true, memo: memo || undefined});
+      closeSheet(); renderAll(); toast('전화 고객을 등록했어요'); openSheet(j.key);
       if (j.lotto) ltGot(j.lotto);
+      setTimeout(() => load(true, true), 1500);
     }
   } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) $('cErr').textContent = '저장하지 못했어요: ' + (e.message || '연결 오류'); }
   finally { busy(false); }
@@ -4179,7 +4196,10 @@ async function askRec(key){
   showMemo();
   const inp = document.querySelector('#memoEdit .recbtn input'); if (inp) inp.click();
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && token && Date.now() - loadedAt > 5*60000 && $('home').classList.contains('on')) load(); });
+// 새 고객 자동 불러오기: 앱으로 돌아오면(30초 지났을 때) · 목록을 보고 있으면 1분마다, 화면을 가리지 않고 조용히
+const autoOk = () => token && site && loadedAt && !document.hidden && $('home').classList.contains('on') && !$('sheet').classList.contains('on') && !$('loading').classList.contains('on');
+document.addEventListener('visibilitychange', () => { if (autoOk() && Date.now() - loadedAt > 30000) load(true, true); });
+setInterval(() => { if (autoOk() && Date.now() - loadedAt > 55000) load(true, true); }, 60000);
 // 앱으로 돌아오면 기준 버전 확인 (관리자가 '전체 계정 업데이트'를 눌렀으면 자동 새로 고침)
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token && Date.now() - lastApiAt > 60000) api('ver').catch(() => {}); });
 // 초대 링크(?invite=코드)로 열면 아이디·비밀번호 없이 파트너로 로그인
