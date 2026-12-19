@@ -1437,7 +1437,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261219-86'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261219-87'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -2877,7 +2877,7 @@ function renderOpts(){
 function closeSheet(){ $('dim').classList.remove('on'); $('sheet').classList.remove('on'); markCur(); }
 function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); $('dealEdit').classList.remove('on'); $('timeEdit').classList.remove('on'); }
 // 접수 날짜: 대표번호로 직접 등록한 고객(P|)만 고칠 수 있음
-function drawShTime(l){ $('shTime').innerHTML = (l.t ? esc(`${dayLabel(l.t)} ${hm(l.t)}`) : '-') + (String(l.key).indexOf('P|') === 0 ? ' <button class="tbtn press" onclick="showTimeEdit()">수정</button>' : ''); }
+function drawShTime(l){ $('shTime').innerHTML = (l.t ? esc(`${dayLabel(l.t)} ${hm(l.t)}`) : '-') + ''; }
 function showTimeEdit(){ if (roBlock()) return;
   const l = byKey(curKey); if (!l || String(l.key).indexOf('P|') !== 0) return;
   $('main').style.display = 'none'; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); $('timeEdit').classList.add('on');
@@ -3218,7 +3218,6 @@ function callForm(file){ if (roBlock()) return;
     <div class="match" id="cMatch"></div>
     <div class="ff"><label>이름</label><input id="cName" maxlength="30" placeholder="모르면 비워 두세요"></div>
     <div class="ff"><label>문의</label><div class="pick2" id="cType">${['분양','전세','월세','매매','상가','기타'].map(t => `<button type="button" onclick="pickCallType(this)">${t}</button>`).join('')}</div></div>
-    <div class="ff"><label>통화 시각</label><input id="cTime" type="datetime-local" value="${toLocalInput(new Date())}" max="${toLocalInput(new Date())}"></div>
     <div class="ff"><label>통화 메모</label><textarea id="cMemo" maxlength="1000" placeholder="녹음을 올리면 자동으로 채워져요. 직접 적어도 돼요."></textarea></div>
     <p class="err" id="cErr"></p>
     <button class="btn-primary press" id="cSave" onclick="saveCall()">저장</button>`;
@@ -3246,7 +3245,6 @@ async function callPick(f){
   const info = parseRecName(f.name);
   if (info.phone && !$('cPhone').value) { $('cPhone').value = info.phone; drawCallMatch(); }
   if (info.name && !$('cName').value) $('cName').value = info.name;
-  $('cTime').value = toLocalInput(info.time || (f.lastModified ? new Date(f.lastModified) : new Date()));
   const btn = $('cRecBtn'); btn.classList.add('busy');
   $('cRecLabel').innerHTML = '<span class="dots">AI가 통화 내용을 정리하고 있어요</span>'; $('cRecSub').textContent = f.name || '녹음 파일';
   $('cErr').textContent = '';
@@ -3269,8 +3267,7 @@ async function saveCall(){
   if (!/^0\d{8,10}$/.test(phone)) { $('cErr').textContent = '연락처를 확인해 주세요'; return; }
   const name = $('cName').value.trim(), memo = $('cMemo').value.trim();
   const typeBtn = document.querySelector('#cType button.on'), type = typeBtn ? typeBtn.textContent : '';
-  const when = $('cTime').value ? new Date($('cTime').value) : new Date();
-  if (when.getTime() > Date.now() + 600000) { $('cErr').textContent = '통화 시각이 미래로 되어 있어요. 날짜를 확인해 주세요'; return; }
+  const when = new Date(); // 대표번호 등록은 항상 지금 시각으로 (날짜 고르지 않음)
   const hit = findByPhone(phone);
   busy(true);
   try {
