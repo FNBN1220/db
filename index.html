@@ -127,6 +127,8 @@ button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit
 .meta div + div{border-top:1px solid var(--line)}
 .meta span{color:var(--t3)}
 .meta b{font-weight:600}
+.meta .tbtn{margin-left:8px;font-size:13px;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:8px;padding:3px 8px;vertical-align:1px}
+body.ro .meta .tbtn{display:none}
 .btn-call{margin-top:12px;width:100%;height:54px;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 .ask{font-size:15px;font-weight:600;color:var(--t2);margin:24px 0 12px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -909,6 +911,21 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 .giftrow button{flex:none;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;background:var(--blue-soft);color:var(--blue)}
 .giftrow.used{opacity:.55}
 .giftrow.used button{display:none}
+/* 관리자 사이트 문의 (홈페이지 채팅) */
+.scrow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:14px 16px;margin:0 16px 10px;cursor:pointer}
+.scrow>i{width:8px;height:8px;border-radius:50%;flex:none;background:transparent}
+.scrow>i.on{background:#F04452}
+.scrow .info{flex:1;min-width:0}
+.scrow b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scrow small{display:block;font-size:13px;color:var(--t3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scrow>span{flex:none;font-size:12px;color:var(--t4);align-self:flex-start;margin-top:2px}
+#sitechat{background:var(--bg)}
+#sitechat .top{justify-content:flex-start;gap:8px}
+#sitechat .top .site{flex:1;min-width:0;font-size:18px}
+#sitechat .top .site small{display:block;font-size:12px;color:var(--t3);font-weight:500;margin-top:1px}
+#scCall{display:none;color:var(--blue)}
+.scai .cbb{background:#EEF4FF;color:var(--t1)}
+.schint{align-self:center;font-size:12px;color:var(--t3);margin:6px 0}
 </style>
 </head>
 <body>
@@ -1025,7 +1042,6 @@ body.ro #ltBar{pointer-events:none;cursor:default}
         <div class="hs"><span class="g" id="hubCall">대표번호 전화 –건</span><span class="r" id="hubSites">인입 현장 –곳</span></div>
       </div>
       <div class="vsite press" onclick="showVSites()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></i><div><b>현장 관리</b><span id="hubSiteSub">현장별 오늘 인입 수를 볼 수 있어요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
-      <div class="vsite press" onclick="showChats()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1121 12z"/></svg></i><div><b>관리자 대화</b><span>관리자와 1:1 대화 · 솔타에게 물어보기</span></div><em class="cbdg" id="hubChatBdg" style="display:none"></em><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="showHAcc()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0114 0"/><path d="M19 8v6M16 11h6"/></svg></i><div><b>관리자 계정</b><span id="hubAccSub">관리자 계정 만들기 · 보여 줄 현장 추가·빼기</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="openAdmin()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></i><div><b>현장 설정 · 상담사 계정</b><span>현장 추가, 상담사 계정 발급·비밀번호 초기화</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="hubForce()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></i><div><b>전체 계정 업데이트</b><span id="hubVerSub">광고주·상담사 앱을 최신 버전으로 맞춰요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
@@ -1262,9 +1278,19 @@ body.ro #ltBar{pointer-events:none;cursor:default}
         <button data-a="site" onclick="admTab='site';renderAdmin()">현장</button>
         <button data-a="acc" onclick="admTab='acc';renderAdmin()">계정</button>
         <button data-a="gift" onclick="admTab='gift';renderAdmin()">선물</button>
+        <button data-a="web" onclick="admTab='web';renderAdmin()">사이트 문의</button>
       </div>
       <button class="addbtn press" id="admAdd" onclick="admTab==='site'?siteForm():accForm()"></button>
       <div class="admlist" id="admList"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="sitechat">
+    <div class="top"><button class="icon-btn" aria-label="뒤로" onclick="scClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site"><span id="scName">사이트 문의</span><small id="scSub"></small></div><a class="icon-btn" id="scCall" aria-label="전화 걸기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg></a></div>
+    <div class="chmsgs" id="scMsgs"></div>
+    <div class="chbar">
+      <textarea id="scText" rows="1" placeholder="답장 입력 · 보내면 30분 동안 AI는 쉬어요" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+      <button class="cbtn send press" aria-label="보내기" onclick="scSend()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </div>
   </section>
 
@@ -1319,6 +1345,13 @@ body.ro #ltBar{pointer-events:none;cursor:default}
         <div id="dItems"></div>
         <p class="ffhint" style="margin:2px 2px 16px">날짜를 넣으면 하루 전 오전 10시 · 당일 오전 9시에 폰 알림이 와요. 금액은 만원 단위, 모르면 비워 두세요.</p>
         <button class="btn-primary press" onclick="saveDeal()">계약 정보 저장</button>
+        <button class="back" onclick="showMain()">이전으로</button>
+      </div>
+      <div class="memoedit" id="timeEdit">
+        <h4>접수 날짜 고치기</h4>
+        <div class="ff" style="margin-top:0"><input id="timeText" type="datetime-local"></div>
+        <p class="ffhint">대표번호로 직접 등록한 고객만 고칠 수 있어요 · 미래 날짜는 고를 수 없어요</p>
+        <button class="btn-primary press" style="margin-top:16px" onclick="saveTime()">날짜 저장</button>
         <button class="back" onclick="showMain()">이전으로</button>
       </div>
       <div class="memoedit" id="nameEdit">
@@ -1404,7 +1437,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261219-85'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261219-86'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1693,6 +1726,7 @@ function logout(msg){ stopRoom(); CH.rooms = []; CH.me = null; CH.unread = 0; CH
 function afterLogin(){
   try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
   roleUI();
+  setTimeout(openSiteFromLink, 300);
   if (isViewer()) { showVSites(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
   if (isHub()) { showHub(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
   if (!user.sites.length && user.admin) { openAdmin(); return; }
@@ -1707,7 +1741,8 @@ function afterLogin(){
 const CH = { eafter: {}, local: {}, win: 300, range: null, ids: new Set(), rooms: [], me: null, room: null, msgs: [], last: 0, otherRead: 0, photos: {}, timer: null, roomsAt: 0, unread: 0, calY: 0, calM: 0, pending: {} };
 const BOT_SVG = '<svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/></svg>';
 const AV_BG = ['#6B8DD6','#4FB0A5','#E08B5D','#8E6BD6','#5D9CE0'];
-function canChat(){ return !!(user && !user.sub && (user.viewer || user.admin)); }
+// 관리자 대화(솔타 포함)는 12-19 앱에서 뺐음 (AI 비용) · 서버도 막혀 있음
+function canChat(){ return false; }
 function avHtml(name, photo, bot, cls){
   if (bot) return `<div class="cav bot ${cls||''}">${BOT_SVG}</div>`;
   const n = String(name || '?'), c = AV_BG[[...n].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 5];
@@ -2799,7 +2834,7 @@ function openSheet(key){
   $('shOrig').textContent = l.origName ? `${l.ch === '인스타' ? '인스타 이름' : '처음 이름'}: ${l.origName}` : '';
   $('shSrc').textContent = l.src + (l.medium ? ' · ' + l.medium : '');
   $('shType').textContent = l.type || '-';
-  $('shTime').textContent = l.t ? `${dayLabel(l.t)} ${hm(l.t)}` : '-';
+  drawShTime(l);
   const v = vis(l);
   $('shVisitRow').style.display = v ? '' : 'none';
   $('shVisitLb').textContent = isReq(l) ? '방문 신청(고객)' : '방문 예정';
@@ -2840,7 +2875,28 @@ function renderOpts(){
     : `<div class="learn off" style="grid-column:span 2">이 시트에는 상태를 저장할 칸이 없어요. 담당자에게 문의해 주세요.</div>`;
 }
 function closeSheet(){ $('dim').classList.remove('on'); $('sheet').classList.remove('on'); markCur(); }
-function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); $('dealEdit').classList.remove('on'); }
+function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); $('dealEdit').classList.remove('on'); $('timeEdit').classList.remove('on'); }
+// 접수 날짜: 대표번호로 직접 등록한 고객(P|)만 고칠 수 있음
+function drawShTime(l){ $('shTime').innerHTML = (l.t ? esc(`${dayLabel(l.t)} ${hm(l.t)}`) : '-') + (String(l.key).indexOf('P|') === 0 ? ' <button class="tbtn press" onclick="showTimeEdit()">수정</button>' : ''); }
+function showTimeEdit(){ if (roBlock()) return;
+  const l = byKey(curKey); if (!l || String(l.key).indexOf('P|') !== 0) return;
+  $('main').style.display = 'none'; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); $('timeEdit').classList.add('on');
+  const t = $('timeText'); t.max = toLocalInput(new Date()); t.value = toLocalInput(l.t || new Date());
+}
+async function saveTime(){ if (roBlock()) return;
+  const l = byKey(curKey); if (!l) return;
+  const v = $('timeText').value; if (!v) { toast('날짜를 골라 주세요'); return; }
+  const when = new Date(v); if (isNaN(when)) { toast('날짜를 확인해 주세요'); return; }
+  if (when.getTime() > Date.now() + 600000) { toast('미래 날짜는 고를 수 없어요'); return; }
+  busy(true);
+  try {
+    const j = await api('setCallTime', {site, key: l.key, time: when.toISOString()});
+    if (!j.ok) throw new Error(j.error);
+    l.t = new Date(j.time); l.time = j.time; drawShTime(l); showMain(); renderAll();
+    toast(`접수 날짜를 ${l.t.getMonth()+1}월 ${l.t.getDate()}일 ${hm(l.t)}로 바꿨어요`);
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('바꾸지 못했어요: ' + (e.message || '연결 오류')); }
+  finally { busy(false); }
+}
 function showNameEdit(){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
   $('main').style.display = 'none'; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.add('on');
@@ -3162,7 +3218,7 @@ function callForm(file){ if (roBlock()) return;
     <div class="match" id="cMatch"></div>
     <div class="ff"><label>이름</label><input id="cName" maxlength="30" placeholder="모르면 비워 두세요"></div>
     <div class="ff"><label>문의</label><div class="pick2" id="cType">${['분양','전세','월세','매매','상가','기타'].map(t => `<button type="button" onclick="pickCallType(this)">${t}</button>`).join('')}</div></div>
-    <div class="ff"><label>통화 시각</label><input id="cTime" type="datetime-local" value="${toLocalInput(new Date())}"></div>
+    <div class="ff"><label>통화 시각</label><input id="cTime" type="datetime-local" value="${toLocalInput(new Date())}" max="${toLocalInput(new Date())}"></div>
     <div class="ff"><label>통화 메모</label><textarea id="cMemo" maxlength="1000" placeholder="녹음을 올리면 자동으로 채워져요. 직접 적어도 돼요."></textarea></div>
     <p class="err" id="cErr"></p>
     <button class="btn-primary press" id="cSave" onclick="saveCall()">저장</button>`;
@@ -3214,6 +3270,7 @@ async function saveCall(){
   const name = $('cName').value.trim(), memo = $('cMemo').value.trim();
   const typeBtn = document.querySelector('#cType button.on'), type = typeBtn ? typeBtn.textContent : '';
   const when = $('cTime').value ? new Date($('cTime').value) : new Date();
+  if (when.getTime() > Date.now() + 600000) { $('cErr').textContent = '통화 시각이 미래로 되어 있어요. 날짜를 확인해 주세요'; return; }
   const hit = findByPhone(phone);
   busy(true);
   try {
@@ -3367,10 +3424,82 @@ async function giftUse(id){
   finally { busy(false); }
 }
 function siteName(c){ const x = adm.sites.find(s => s.code === c); return x ? x.name : c; }
+/* ───── 관리자 · 사이트 문의 (분양타이밍 홈페이지 채팅 · 별도 서버에 저장, 여기선 보기·답장만) ───── */
+let SC = { rooms: null, cid: '', msgs: [], last: 0, timer: null, busy: false };
+const scSeen = () => { try { return JSON.parse(store.get('dbc_scseen') || '{}'); } catch(e) { return {}; } };
+function scMarkSeen(cid, t){ const s = scSeen(); if (t > (s[cid] || 0)) { s[cid] = t; store.set('dbc_scseen', JSON.stringify(s)); } }
+function scWhen(t){ const d = new Date(t), n = new Date(); return ymd(d) === ymd(n) ? chT(t) : `${d.getMonth()+1}/${d.getDate()}`; }
+async function loadSiteRooms(){
+  try { const j = await api('siteChat', {sub: 'aRooms'}); if (!j.ok) throw new Error(j.error); SC.rooms = j.rooms; drawSiteRooms(); }
+  catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message) && admTab === 'web') $('admList').innerHTML = `<div class="empty">불러오지 못했어요<br><small>${esc(e.message || '연결 오류')}</small></div>`; }
+}
+function drawSiteRooms(){
+  if (admTab !== 'web') return;
+  if (!SC.rooms) { $('admList').innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  const seen = scSeen();
+  $('admList').innerHTML = SC.rooms.length ? '<p class="vhint" style="margin:4px 20px 10px">분양타이밍 홈페이지 채팅 · AI가 먼저 답하고, 들어가서 답장하면 30분 동안 AI는 쉬어요</p>'
+    + SC.rooms.map(r => `<div class="scrow press" onclick="scOpen('${esc(r.cid)}')"><i class="${r.lastVis > (seen[r.cid] || 0) ? 'on' : ''}"></i><div class="info"><b>${esc(r.name)}</b><small>${r.lead ? esc(r.lead.phone) + ' · ' : ''}${r.lastWho === 'ai' ? 'AI: ' : r.lastWho === 'staff' ? '나: ' : ''}${esc(r.last || '')}</small></div><span>${scWhen(r.t)}</span></div>`).join('')
+    : '<div class="empty">아직 홈페이지 문의가 없어요</div>';
+}
+function openSiteFromLink(){
+  const q = new URLSearchParams(location.search), cid = q.get('sitechat');
+  if (!cid || !user || !user.admin || !/^[a-z0-9]{16,32}$/.test(cid)) return false;
+  history.replaceState(null, '', location.pathname);
+  openAdmin(); admTab = 'web'; renderAdmin(); scOpen(cid); return true;
+}
+function scOpen(cid){
+  SC.cid = cid; SC.msgs = []; SC.last = 0;
+  const r = (SC.rooms || []).find(x => x.cid === cid);
+  $('scName').textContent = r ? r.name : '사이트 문의'; $('scSub').textContent = ''; $('scCall').style.display = 'none';
+  $('scMsgs').innerHTML = '<div class="schint">불러오는 중…</div>';
+  show('sitechat'); scPull(true);
+  clearInterval(SC.timer); SC.timer = setInterval(() => { if (!document.hidden && curScreen() === 'sitechat') scPull(false); }, 5000);
+}
+function scClose(){ clearInterval(SC.timer); SC.timer = null; SC.cid = ''; show('admin'); admTab = 'web'; renderAdmin(); }
+async function scPull(first){
+  if (SC.busy || !SC.cid) return; SC.busy = true; const cid = SC.cid;
+  try {
+    const j = await api('siteChat', {sub: 'aRoom', cid, after: SC.last});
+    if (!j.ok) throw new Error(j.error);
+    if (cid !== SC.cid) return;
+    $('scName').textContent = j.name;
+    const l = j.lead; $('scSub').textContent = l ? [l.phone, l.site].filter(Boolean).join(' · ') + ' · 상담 신청함' : (j.human ? '내가 답하는 중 · AI 쉬는 중' : 'AI가 답하는 중');
+    if (l && l.phone) { $('scCall').style.display = 'flex'; $('scCall').href = 'tel:' + l.phone.replace(/\D/g, ''); }
+    const known = new Set(SC.msgs.map(m => m.id)); let add = 0;
+    (j.msgs || []).forEach(m => { if (!known.has(m.id)) { SC.msgs.push(m); add++; } SC.last = Math.max(SC.last, m.t); });
+    if (first || add) scRender();
+    const lv = SC.msgs.filter(m => m.who === 'me').pop(); if (lv) scMarkSeen(cid, lv.t);
+  } catch(e) { if (first && !['AUTH','CHANGE_PW'].includes(e.message)) $('scMsgs').innerHTML = `<div class="schint">불러오지 못했어요 · ${esc(e.message || '연결 오류')}</div>`; }
+  finally { SC.busy = false; }
+}
+function scRender(){
+  const box = $('scMsgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80; let html = '', lastDay = '';
+  if (!SC.msgs.length) html = '<div class="schint">아직 대화가 없어요</div>';
+  SC.msgs.forEach(m => {
+    const d = ymd(new Date(m.t)); if (d !== lastDay) { html += `<div class="chday">${chDay(m.t)}</div>`; lastDay = d; }
+    const body = m.img ? `<div class="cbb media"><img src="${esc(m.img)}" alt="" onclick="window.open(this.src)"></div>${m.text ? `<div class="cbb">${esc(m.text)}</div>` : ''}` : `<div class="cbb">${esc(m.text)}</div>`;
+    const tm = `<div class="ctm">${chT(m.t)}</div>`;
+    html += m.who === 'me' ? `<div class="crow"><div><div class="cn">방문자</div><div class="cstack">${body}</div></div>${tm}</div>`
+      : `<div class="crow me${m.who === 'ai' ? ' scai' : ''}">${tm}<div><div class="cn" style="text-align:right">${m.who === 'ai' ? 'AI 상담사' : '나'}</div><div class="cstack">${body}</div></div></div>`;
+  });
+  box.innerHTML = html;
+  if (atEnd || SC.msgs.length < 30) box.scrollTop = box.scrollHeight;
+}
+async function scSend(){
+  const ta = $('scText'), text = ta.value.trim(); if (!text || !SC.cid) return;
+  ta.value = ''; ta.style.height = 'auto';
+  try {
+    const j = await api('siteChat', {sub: 'aSend', cid: SC.cid, text});
+    if (!j.ok) throw new Error(j.error);
+    if (!SC.msgs.some(m => m.id === j.msg.id)) SC.msgs.push(j.msg); SC.last = Math.max(SC.last, j.msg.t);
+    $('scSub').textContent = '내가 답하는 중 · AI 쉬는 중'; scRender(); $('scMsgs').scrollTop = $('scMsgs').scrollHeight;
+  } catch(e) { ta.value = text; if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('보내지 못했어요: ' + (e.message || '연결 오류')); }
+}
 function renderAdmin(){
   document.querySelectorAll('#admSeg button').forEach(b => b.classList.toggle('on', b.dataset.a === admTab));
   $('admAdd').textContent = admTab === 'site' ? '+ 현장 추가' : '+ 계정 발급';
-  $('admAdd').style.display = admTab === 'gift' ? 'none' : '';
+  $('admAdd').style.display = admTab === 'gift' || admTab === 'web' ? 'none' : '';
+  if (admTab === 'web') { drawSiteRooms(); loadSiteRooms(); return; }
   if (admTab === 'gift') {
     const gs = adm.gifts || [], held = gs.filter(x => x.state === '보유'), used = gs.filter(x => x.state !== '보유').slice(0, 30);
     const row = x => { const d = new Date(x.at), u = x.usedAt ? new Date(x.usedAt) : null;
