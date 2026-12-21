@@ -206,8 +206,18 @@ body.ro .meta .tbtn{display:none}
 .adperbtn button.pri{background:var(--blue);color:#fff}
 .adperbtn button.red{color:var(--red)}
 .adempty{font-size:12.5px;color:var(--t4);padding:4px 0 12px}
-.adsite h2{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
-.adadv{font-size:12.5px;font-weight:600;color:var(--t2);background:var(--bg);border-radius:8px;padding:4px 9px;cursor:pointer}
+.adsite h2{display:flex;align-items:flex-start;gap:8px}
+.adsite h2 .adnmh{flex:1;min-width:0;padding-top:3px}
+.adsite h2 .adnmh{cursor:pointer}
+.adfold{flex:none;width:30px;height:30px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.adfold svg{transition:transform .2s}
+.adsite.fold .adfold svg{transform:rotate(-90deg)}
+.adsite.fold{padding-bottom:16px}
+.adsite.fold>p b{color:var(--t1);font-weight:700}
+.adlock{display:flex;align-items:flex-end;gap:10px}
+.adlock span{flex:1;min-width:0}
+.adlock button{flex:none;font-size:12.5px;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:8px;padding:6px 10px}
+.adadv{flex:none;max-width:38%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;font-weight:600;color:var(--t2);background:var(--bg);border-radius:8px;padding:5px 9px;margin-top:2px;cursor:pointer}
 .adadv.none{color:var(--blue);background:var(--blue-soft)}
 .adadvf{display:flex;gap:6px;margin-top:8px}
 .adadvf input{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
@@ -1506,7 +1516,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261222-90'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261222-91'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -3579,7 +3589,10 @@ async function scSend(){
   } catch(e) { ta.value = text; if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('보내지 못했어요: ' + (e.message || '연결 오류')); }
 }
 /* ───── 관리자 · 광고비 (대표 계정만 · 서버에서도 대표 계정 아니면 안 내보냄) ───── */
-let ADS = { d: null, f: 'all', at: 0, busy: false, edit: '', adv: '' };
+let ADS = { d: null, f: 'all', at: 0, busy: false, edit: '', adv: '', fold: (() => { try { return JSON.parse(localStorage.getItem('adsFold') || '[]'); } catch(e) { return []; } })() };
+function adsFoldSave(){ try { localStorage.setItem('adsFold', JSON.stringify(ADS.fold)); } catch(e) {} }
+function adsFold(k){ const i = ADS.fold.indexOf(k); if (i >= 0) ADS.fold.splice(i, 1); else ADS.fold.push(k); adsFoldSave(); drawAds(); }
+function adsFoldAll(keys){ ADS.fold = keys.every(k => ADS.fold.includes(k)) ? [] : keys.slice(); adsFoldSave(); drawAds(); }
 const wonF = n => '₩' + Math.round(n || 0).toLocaleString('ko-KR');
 const manF = n => '₩' + (n >= 100000 ? Math.round(n / 10000) : (Math.round(n / 1000) / 10)) + '만';
 const pctF = (a, b) => b ? (a / b * 100).toFixed(2) + '%' : '–';
@@ -3696,7 +3709,7 @@ function drawAds(){
   const warns = all.filter(c => c.k.warn);
   const nm = code => { const s = d.sites.find(x => x.code === code); return s ? s.name : '현장 미지정'; };
   const chip = (f, t) => `<b class="${ADS.f === f ? 'on' : ''}" onclick="ADS.f='${f}';drawAds()">${t}</b>`;
-  let h = `<p class="adlock"><b>🔒 대표 계정에서만 보여요</b>구글 ${esc(d.at.g || '–')} · 인스타 ${esc(d.at.m || '연결 전')} 기준</p>
+  let h = `<div class="adlock"><span><b>🔒 대표 계정에서만 보여요</b>구글 ${esc(d.at.g || '–')} · 인스타 ${esc(d.at.m || '연결 전')} 기준</span><button onclick="adsFoldAll(ADS.keys)">%%FA%%</button></div>
     <div class="adtabs">${chip('all', '전체')}${chip('g', '구글')}${chip('m', '인스타')}${chip('warn', '경고 ' + warns.length)}${chip('end', '중지·종료 포함')}</div>
     <div class="adsum"><small>이번 달 광고 지출</small><div class="adbig">${wonF(mSpend)}</div>
       <div class="adrow"><div><em>진행 중</em><b>${live}개</b></div><div><em>이번 달 DB</em><b>${dbAll}건</b></div><div><em>광고 DB당</em><b>${perF(adSpend, dbAd)}</b></div></div></div>`;
@@ -3706,13 +3719,19 @@ function drawAds(){
   list.forEach(c => { (groups[c.site || ''] = groups[c.site || ''] || []).push(c); });
   const sum = code => all.filter(c => c.site === code).reduce((s, c) => s + c.mSpend, 0);
   const order = Object.keys(groups).sort((a, b) => (a === '') - (b === '') || (groups[b].length ? 1 : 0) - (groups[a].length ? 1 : 0) || sum(b) - sum(a));
+  ADS.keys = order.map(c => c || '_');
+  h = h.replace('%%FA%%', ADS.keys.length && ADS.keys.every(k => ADS.fold.includes(k)) ? '모두 펴기' : '모두 접기');
   order.forEach(code => {
     const cs = groups[code].sort((a, b) => b.k.live - a.k.live || b.mSpend - a.mSpend);
     const db = d.db[code], sm = all.filter(c => c.site === code).reduce((s, c) => s + c.mSpend, 0);
     const info = code && db ? `이번 달 DB ${db.all}건 · 구글 ${db.g} · 인스타 ${db.m}${db.g + db.m ? ' · 광고 DB당 ' + perF(sm, db.g + db.m) : ''}` : code ? '' : '캠페인 이름으로 현장을 못 찾았어요 · 아래에서 골라 주세요';
     const adv = code ? ((d.adv || {})[code] || '') : '';
-    const advTag = code ? `<span class="adadv${adv ? '' : ' none'}" onclick="ADS.adv='${esc(code)}';drawAds();setTimeout(()=>{const i=$('apA');if(i)i.focus()},50)">${adv ? esc(adv) : '+ 광고주'}</span>` : '';
-    h += `<div class="adsite"><h2>${esc(nm(code))}${advTag}</h2>${code ? adsAdvBox(code) : ''}<p>${info}</p>${code ? adsPerBox(code) : ''}${cs.length ? cs.map(c => adsCard(c, c.k)).join('') : '<p class="adempty">연결된 캠페인이 없어요</p>'}</div>`;
+    const advTag = code ? `<span class="adadv${adv ? '' : ' none'}" onclick="event.stopPropagation();ADS.adv='${esc(code)}';drawAds();setTimeout(()=>{const i=$('apA');if(i)i.focus()},50)">${adv ? esc(adv) : '+ 광고주'}</span>` : '';
+    const fk = code || '_', fold = ADS.fold.includes(fk) && ADS.edit !== code && ADS.adv !== code;
+    const live = cs.filter(c => c.k.live).length, msum = all.filter(c => (c.site || '') === code).reduce((s, c) => s + c.mSpend, 0);
+    const foldInfo = `<b>이번 달 ${wonF(msum)}</b> · 진행 ${live}개${cs.length > live ? ' · 꺼짐 ' + (cs.length - live) + '개' : ''}${code && db ? ' · DB ' + db.all + '건' : ''}`;
+    h += `<div class="adsite${fold ? ' fold' : ''}"><h2><span class="adnmh" onclick="adsFold('${esc(fk)}')">${esc(nm(code))}</span>${advTag}<span class="adfold" onclick="adsFold('${esc(fk)}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></h2>`
+      + (fold ? `<p>${foldInfo}</p></div>` : `${code ? adsAdvBox(code) : ''}<p>${info}</p>${code ? adsPerBox(code) : ''}${cs.length ? cs.map(c => adsCard(c, c.k)).join('') : '<p class="adempty">연결된 캠페인이 없어요</p>'}</div>`);
   });
   if (!list.length) h += '<div class="empty">조건에 맞는 캠페인이 없어요</div>';
   $('admList').innerHTML = h;
