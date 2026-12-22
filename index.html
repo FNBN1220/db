@@ -1519,7 +1519,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261222-95'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261222-96'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -2444,6 +2444,7 @@ function dbDing(){ try { if (!dbSnd) dbSnd = new Audio('db-alert.mp3'); dbSnd.cu
 document.addEventListener('pointerdown', function unlock(){ document.removeEventListener('pointerdown', unlock); try { dbSnd = dbSnd || new Audio('db-alert.mp3'); dbSnd.muted = true; const p = dbSnd.play(); if (p) p.then(() => { dbSnd.pause(); dbSnd.currentTime = 0; dbSnd.muted = false; }).catch(() => { dbSnd.muted = false; }); } catch(e) {} }, { passive: true });
 function dbAlert(n, d){
   dbDing();
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]); } catch(e) {}
   let box = $('dbNoti'); if (!box) { box = document.createElement('div'); box.id = 'dbNoti'; document.body.appendChild(box); }
   const sname = (((user && user.sites) || []).find(x => x.code === d.site) || {}).name || String(n.title || '').replace(/^새 고객 · /, '');
   const card = document.createElement('div'); card.className = 'dbn';
