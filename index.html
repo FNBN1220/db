@@ -1118,6 +1118,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
   <section class="screen" id="hub">
     <div class="top"><div class="site">관리자</div><div class="acts"><button class="icon-btn bell" aria-label="알림 설정" onclick="openPush()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></button><button class="icon-btn" id="hubRef" aria-label="새로고침" onclick="hubRefresh()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button class="logout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
+      <div class="pushcard pcopy" style="display:none"></div>
       <div class="hubsum press" onclick="showVSites()">
         <div class="hl">오늘 현장 종합 DB 인입<small id="hubAt">0시부터</small></div>
         <div class="hn"><b id="hubIn">–</b><span>건</span></div>
@@ -1191,6 +1192,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
   <section class="screen" id="vsites">
     <div class="top"><button class="icon-btn hubback" aria-label="관리자 첫 화면" onclick="showHub()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site" id="vTitle">연결된 현장</div><div class="acts"><button class="icon-btn bell" aria-label="알림 설정" onclick="openPush()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></button><button class="logout" id="vLogout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
+      <div class="pushcard pcopy" style="display:none"></div>
       <p class="vhint" id="vHint">관리자 보기 계정이에요. 현장을 누르면 고객·달력·현황과 계정 정보를 볼 수 있어요 (수정은 안 돼요)</p>
       <div id="vList"></div>
     </div>
@@ -1520,7 +1522,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261222-97'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261222-98'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1780,6 +1782,7 @@ function ro(lb){ const j = (lb.charCodeAt(lb.length-1)-0xAC00)%28; return (j===0
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   const inApp = ['home','cal','flow','stats'].includes(id);
+  if (id === 'hub' || id === 'vsites') drawPushUI();
   $('tabbar').style.display = inApp ? 'flex' : 'none';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === id));
 }
@@ -1822,6 +1825,7 @@ function logout(msg){ stopRoom(); CH.rooms = []; CH.me = null; CH.unread = 0; CH
 function afterLogin(){
   try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
   roleUI();
+  setTimeout(pushNag, 1500);
   setTimeout(openSiteFromLink, 300);
   if (isViewer()) { showVSites(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
   if (isHub()) { showHub(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
@@ -4020,6 +4024,20 @@ function pushState(){
   return 'off';
 }
 function drawPushUI(){
+  pushMain();
+  const card = $('pushCard');
+  document.querySelectorAll('.pcopy').forEach(c => { c.innerHTML = card.innerHTML.replace(' id="pushCardSub"', ''); c.style.display = card.style.display; c.onclick = card.onclick; });
+}
+function pushNag(){
+  if (!user) return;
+  try { if (sessionStorage.getItem('dbc_pnag')) return; } catch(e) {}
+  const st = pushState();
+  if (st === 'on' || st === 'unsupported') return;
+  if ($('sheet').classList.contains('on')) { setTimeout(pushNag, 3000); return; }
+  try { sessionStorage.setItem('dbc_pnag', '1'); } catch(e) {}
+  if (isStandalone()) openPush(); else openInstall();
+}
+function pushMain(){
   const st = pushState();
   document.querySelectorAll('.bell').forEach(b => b.classList.toggle('on', st === 'on'));
   const card = $('pushCard');
@@ -4096,7 +4114,7 @@ async function enablePush(){
     if (!t) throw new Error('토큰 없음');
     const j = await api('savePush', {pushToken: t, device: deviceName()});
     if (!j.ok) throw new Error(j.error);
-    store.set('dbc_push', t); closeSheet(); drawPushUI(); toast(isViewer() ? '대화 알림을 켰어요' : '새 고객 알림을 켰어요');
+    store.set('dbc_push', t); closeSheet(); drawPushUI(); toast('새 고객 알림을 켰어요');
   } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('알림을 켜지 못했어요: ' + (e.message || '오류')); }
   finally { busy(false); }
 }
