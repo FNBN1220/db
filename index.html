@@ -498,6 +498,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pushcard span{display:block;font-size:13px;color:var(--t3);margin-top:2px}
 .pushsteps{margin-top:16px;background:var(--bg);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.6;color:var(--t2)}
 .pushsteps:empty{display:none}
+.sndbox{margin-top:12px;padding-top:12px;border-top:1px solid var(--line,#E5E8EB)}.pushsteps>.sndbox:first-child{margin-top:0;padding-top:0;border-top:0}.sndbox>b{display:block;font-size:15px;color:var(--t1)}.sndbox p{margin:4px 0 8px;font-size:14px}.sndbox ol{margin:0 0 12px}.sndbtn,.sndplay{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:700;text-decoration:none;border:0;cursor:pointer}.sndbtn{background:var(--blue);color:#fff;margin-right:8px}.sndplay{background:var(--blue-soft,#E8F3FF);color:var(--blue)}
 .pushsteps ol{padding-left:20px}
 .pushsteps b{color:var(--t1)}
 .adminbtn{color:var(--blue)}
@@ -1115,7 +1116,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 
   <!-- 관리자 첫 화면 -->
   <section class="screen" id="hub">
-    <div class="top"><div class="site">관리자</div><div class="acts"><button class="icon-btn" id="hubRef" aria-label="새로고침" onclick="hubRefresh()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button class="logout" onclick="logout()">로그아웃</button></div></div>
+    <div class="top"><div class="site">관리자</div><div class="acts"><button class="icon-btn bell" aria-label="알림 설정" onclick="openPush()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></button><button class="icon-btn" id="hubRef" aria-label="새로고침" onclick="hubRefresh()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button class="logout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
       <div class="hubsum press" onclick="showVSites()">
         <div class="hl">오늘 현장 종합 DB 인입<small id="hubAt">0시부터</small></div>
@@ -1188,7 +1189,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 
   <!-- 관리자 보기: 연결된 현장 -->
   <section class="screen" id="vsites">
-    <div class="top"><button class="icon-btn hubback" aria-label="관리자 첫 화면" onclick="showHub()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site" id="vTitle">연결된 현장</div><div class="acts"><button class="logout" id="vLogout" onclick="logout()">로그아웃</button></div></div>
+    <div class="top"><button class="icon-btn hubback" aria-label="관리자 첫 화면" onclick="showHub()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="site" id="vTitle">연결된 현장</div><div class="acts"><button class="icon-btn bell" aria-label="알림 설정" onclick="openPush()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></button><button class="logout" id="vLogout" onclick="logout()">로그아웃</button></div></div>
     <div class="scroll">
       <p class="vhint" id="vHint">관리자 보기 계정이에요. 현장을 누르면 고객·달력·현황과 계정 정보를 볼 수 있어요 (수정은 안 돼요)</p>
       <div id="vList"></div>
@@ -1519,7 +1520,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261222-96'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261222-97'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -4020,7 +4021,7 @@ function pushState(){
 }
 function drawPushUI(){
   const st = pushState();
-  $('bellBtn').classList.toggle('on', st === 'on');
+  document.querySelectorAll('.bell').forEach(b => b.classList.toggle('on', st === 'on'));
   const card = $('pushCard');
   if (!isStandalone()) {
     card.style.display = ''; card.onclick = openInstall;
@@ -4035,7 +4036,7 @@ function drawPushUI(){
   card.style.display = (st === 'on' || st === 'unsupported') ? 'none' : '';
   $('pushCardSub').textContent = st === 'denied' ? '알림이 차단돼 있어요. 눌러서 방법 보기' : '디비가 들어오면 바로 알려 드려요';
 }
-function openPush(){ if (roBlock()) return;
+function openPush(){
   const st = pushState();
   panel('sheetPush');
   $('pushTitle').textContent = '새 고객 알림';
@@ -4057,7 +4058,12 @@ function openPush(){ if (roBlock()) return;
     $('pushDesc').textContent = '새 디비가 들어오면 이 폰으로 바로 알려 드려요. 알림을 누르면 그 고객 화면이 열려요.';
     btn.textContent = '알림 켜기'; btn.onclick = enablePush;
   }
+  if (st !== 'unsupported') steps.insertAdjacentHTML('beforeend', sndGuide());
   $('dim').classList.add('on'); $('sheet').classList.add('on');
+}
+function sndGuide(){
+  if (isIOS) return '<div class="sndbox"><b>알림음 · 진동</b><p>아이폰은 앱 알림음을 따로 바꿀 수 없어요. 앱을 보고 있을 때는 디비왔숑 소리가 나요.</p></div>';
+  return '<div class="sndbox"><b>디비왔숑 알림음 · 진동</b><p>앱을 안 보고 있을 때 오는 폰 알림은 폰 설정의 소리·진동을 따라가요. 한 번만 설정하면 돼요.</p><ol><li>아래 <b>알림음 받기</b>를 눌러 디비왔숑 파일을 저장해요</li><li>폰 <b>설정 → 애플리케이션 → DB 상담관리 → 알림</b>으로 가요</li><li>알림 종류를 누르고 <b>소리</b>에서 디비왔숑을 골라요 (목록에 없으면 <b>+</b>를 눌러 다운로드 폴더에서 골라요)</li><li>같은 화면에서 <b>진동</b>을 켜요</li></ol><a class="sndbtn" href="db-alert.mp3" download="디비왔숑.mp3" onclick="toast(\'디비왔숑 알림음을 저장했어요\')">알림음 받기</a><button type="button" class="sndplay" onclick="dbDing()">소리 들어보기</button></div>';
 }
 let fbReady = null;
 function loadScript(src){ return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
