@@ -1008,6 +1008,21 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 #scCall{display:none;color:var(--blue)}
 .scai .cbb{background:#EEF4FF;color:var(--t1)}
 .schint{align-self:center;font-size:12px;color:var(--t3);margin:6px 0}
+.callrow{display:flex;gap:10px;margin-top:12px}.callrow .btn-call,.callrow .btn-sms{flex:1 1 0;width:auto;min-width:0;height:54px;margin:0}
+.btn-sms{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;background:var(--blue-soft);color:var(--blue);font-size:17px;font-weight:600}
+.smsc{background:var(--bg);border-radius:16px;margin-bottom:10px;overflow:hidden}.smsc .smh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 0 16px}.smsc .smh b{font-size:16px;font-weight:700;color:var(--t1)}.smsc .smh button{font-size:13px;font-weight:600;color:var(--blue);background:none;padding:8px 10px}
+.smsc .smb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;padding:2px 14px 14px 16px}.smsc .smb span{flex:1;min-width:0;font-size:14px;line-height:1.5;color:var(--t2);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}.smsc.off .smb span{color:var(--t3)}.smsc .smb svg{flex:none}
+.smschips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.smschips button{height:44px;padding:0;font-size:15px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:12px;white-space:nowrap}
+.smschips.c3{grid-template-columns:1fr 1fr 1fr}.whorow{display:flex;align-items:center;gap:10px;width:100%;height:50px;margin-top:14px;padding:0 16px;border-radius:14px;background:var(--blue-soft);text-align:left}.whorow span{font-size:14px;color:var(--t2)}.whorow b{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.whorow em{font-style:normal;font-size:13px;font-weight:600;color:var(--blue)}.whorow.none b{color:var(--blue)}body.ro .whorow em{display:none}
+.whopost{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.whopost button{height:48px;padding:0;border-radius:12px;background:var(--bg);font-size:15px;font-weight:600;color:var(--t2);white-space:nowrap}.whopost button.on{background:var(--blue);color:#fff}
+.smspv{background:var(--bg);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.55;color:var(--t1);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+#smsEdit textarea{height:150px}#smsEdit .btn-primary{margin-top:16px}body.ro .smsc .smh button{display:none}
+.vsite .bdg em.o{background:#FFF3E0;color:#D97700;font-size:13px;font-weight:700}.vlegend{flex-wrap:wrap;row-gap:4px}.vlegend span.o::before{background:#FFB13D}.hubsum .hs span.o{background:#FFF3E0;color:#D97700}
+.dbn.re i{background:#FFB13D}.dbn.re small{color:#D97700}
+.tut-chips{justify-content:center}.tut-chips span{flex:0 0 calc((100% - 16px) / 3);height:44px;padding:0;justify-content:center;white-space:nowrap}.tut-flow b{flex:1 1 0;padding:0;height:40px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#sheetLead .ffhint{text-align:center;word-break:keep-all;text-wrap:balance;margin-left:0!important;margin-right:0!important}#smsHint{margin-top:12px}
+.tut-btns{display:flex;gap:8px}.tut-btns span{flex:1;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600;background:var(--blue);color:#fff}.tut-btns span.s{background:var(--blue-soft);color:var(--blue)}.tut-sms{margin-top:10px;background:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--t2)}.tut-sms b{display:block;font-size:13px;color:var(--t3);font-weight:600;margin-bottom:3px}
+@media (max-height:700px){.tut-slide{padding-top:22px}.tut-ico{width:56px;height:56px;border-radius:18px;margin-bottom:16px}.tut-slide h2{font-size:23px}.tut-slide p{font-size:15px;margin-top:10px}.tut-card{margin-top:18px;padding:14px}.tut-list{margin-top:16px;gap:8px}.tut-list li{padding:11px 14px}}
 </style>
 </head>
 <body>
@@ -1050,9 +1065,27 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 
       <div class="tut-slide">
         <div class="tut-ico" style="background:#E6F7FD"><svg width="44" height="44" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#00AEEF"/><polygon points="24.85,43.80 39.60,43.80 39.60,73.70 77.15,23.00 94.80,23.00 39.60,97.10 24.85,97.10" fill="#fff"/></svg></div>
-        <h2><span id="tutName"></span>반가워요<br>이제 <b>고객 관리</b>를 시작해요</h2>
-        <p>광고로 들어온 고객을 한곳에서 보고,<br>상담 결과를 바로 남기는 앱이에요.</p>
-        <div class="tut-card"><div class="tut-flow" style="margin-top:0"><b>새 고객 알림</b>→<b>연락·상담</b>→<b>결과 누르기</b></div></div>
+        <h2 id="tutHello"></h2>
+        <p id="tutSub"></p>
+        <div class="tut-card"><div class="tut-flow" style="margin-top:0"><b>새 고객 알림</b>→<b>전화·문자</b>→<b>결과 누르기</b></div></div>
+      </div>
+
+      <div class="tut-slide">
+        <div class="tut-ico" style="background:#E8F3FF"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></div>
+        <h2>새 고객을 <b>놓치지 않게</b><br>알려 드려요</h2>
+        <ul class="tut-list">
+          <li><span class="ic" style="background:#E8F3FF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></span><span>새 고객이 들어오면 알림<small>알림을 켜 둔 폰으로 바로 알려 드려요</small></span></li>
+          <li><span class="ic" style="background:#FFF3E0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E28800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>30분 뒤에 한 번 더<small>상담 결과를 안 누른 고객만 다시 알려 드려요<br>밤 9시~아침 9시에는 울리지 않아요</small></span></li>
+          <li><span class="ic" style="background:#E5F8EF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#03B26C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>방문 확인 · 납부 일정<small>방문 당일과 계약금·잔금 날짜도 챙겨 드려요</small></span></li>
+        </ul>
+      </div>
+
+      <div class="tut-slide">
+        <div class="tut-ico" style="background:#E5F8EF"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#03B26C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></div>
+        <h2>전화를 안 받으시면<br><b>문자 문구</b>를 눌러 보세요</h2>
+        <p>고객 이름과 방문 날짜가 채워진 문자창이 열려요.<br>확인하고 보내기만 누르면 돼요.</p>
+        <div class="tut-card"><div class="tut-btns"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>전화 걸기</span><span class="s"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>문자</span></div><div class="tut-sms"><b>부재중 안내</b>김예시 고객님, 홍길동 팀장입니다. 전화드렸는데 부재중이셔서 문자 남깁니다.</div></div>
+        <p style="font-size:14px;color:var(--t3)">내 이름과 직책을 정하고, 문구도 우리 현장에 맞게 바꿔 저장할 수 있어요.</p>
       </div>
 
       <div class="tut-slide">
@@ -1083,10 +1116,25 @@ body.ro #ltBar{pointer-events:none;cursor:default}
       </div>
 
       <div class="tut-slide">
-        <div class="tut-ico" style="background:#E8F3FF"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
-        <h2>새 고객은<br><b>빨리 연락할수록</b> 좋아요</h2>
-        <p>알림을 켜 두면 새 고객이 들어오는 순간<br>바로 알려드려요. 첫 연락이 빠를수록<br>방문으로 이어지기 쉬워요.</p>
-        <div class="tut-card" style="display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;border-radius:12px;background:#00AEEF;display:flex;align-items:center;justify-content:center;flex:none"><svg width="22" height="22" viewBox="0 0 120 120"><polygon points="24.85,43.80 39.60,43.80 39.60,73.70 77.15,23.00 94.80,23.00 39.60,97.10 24.85,97.10" fill="#fff"/></svg></div><div><div style="font-size:14px;font-weight:700">새 고객이 들어왔어요</div><div style="font-size:13px;color:var(--t3);margin-top:3px">지금 바로 연락해 보세요</div></div></div>
+        <div class="tut-ico" style="background:#FFF3E0"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#E28800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
+        <h2>고객마다<br><b>꼼꼼하게 남겨 두세요</b></h2>
+        <ul class="tut-list">
+          <li><span class="ic" style="background:#FFF3E0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E28800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span>메모와 감도 별점<small>이름 옆 메모 아이콘을 눌러요</small></span></li>
+          <li><span class="ic" style="background:#F0EDFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C5CFA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span>고객 이름 고치기<small>아이디로 들어온 이름도 바로 고쳐요</small></span></li>
+          <li><span class="ic" style="background:#E5F8EF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#03B26C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span>대표번호로 온 전화 고객 등록<small>통화 녹음을 올리면 메모에 요약해 드려요</small></span></li>
+          <li><span class="ic" style="background:#E8F3FF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span>파트너 초대<small>둘이서 같은 고객을 함께 관리해요 (현황)</small></span></li>
+        </ul>
+      </div>
+
+      <div class="tut-slide">
+        <div class="tut-ico" style="background:#F0EDFF"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7C5CFA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <h2>우리 현장을<br><b>한눈에</b> 볼 수 있어요</h2>
+        <ul class="tut-list">
+          <li><span class="ic" style="background:#E8F3FF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>달력<small>방문예약과 계약금·잔금 날짜를 모아 봐요</small></span></li>
+          <li><span class="ic" style="background:#E5F8EF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#03B26C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span>유입<small>홈페이지에 어디서 얼마나 들어오는지 보여요</small></span></li>
+          <li><span class="ic" style="background:#F0EDFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C5CFA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span><span>현황<small>상담 결과를 모아 보고 엑셀로 받아요</small></span></li>
+          <li><span class="ic" style="background:#FFF3E0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E28800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span>복권 게이지<small>24시간 안에 처리하면 1칸, 20칸이면 복권 1장이에요</small></span></li>
+        </ul>
       </div>
 
       <div class="tut-slide">
@@ -1096,17 +1144,6 @@ body.ro #ltBar{pointer-events:none;cursor:default}
         <ul class="tut-list">
           <li><span class="ic" style="background:#FFEEF0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F04452" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span>휴대폰 잠금을 꼭 걸어 주세요<small>앱이 로그인된 채로 남아 있어요</small></span></li>
           <li><span class="ic" style="background:#E8F3FF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span><span>폰을 바꾸거나 현장을 옮길 땐 로그아웃<small>‘현황’ 화면 오른쪽 위에 있어요</small></span></li>
-        </ul>
-      </div>
-
-      <div class="tut-slide">
-        <div class="tut-ico" style="background:#F0EDFF"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7C5CFA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg></div>
-        <h2>이런 것도<br><b>할 수 있어요</b></h2>
-        <ul class="tut-list">
-          <li><span class="ic" style="background:#FFF3E0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E28800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span>고객별 메모<small>이름 옆 메모 아이콘을 눌러요</small></span></li>
-          <li><span class="ic" style="background:#F0EDFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C5CFA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span>고객 이름 고치기<small>아이디로 들어온 이름도 바로 고쳐요</small></span></li>
-          <li><span class="ic" style="background:#E5F8EF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#03B26C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span>대표번호로 온 전화 고객 등록<small>통화 녹음을 올리면 메모에 요약해 드려요</small></span></li>
-          <li><span class="ic" style="background:#E8F3FF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>달력에서 방문 일정 보기<small>그날 들어온 고객도 함께 보여요</small></span></li>
         </ul>
       </div>
 
@@ -1122,7 +1159,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
       <div class="hubsum press" onclick="showVSites()">
         <div class="hl">오늘 현장 종합 DB 인입<small id="hubAt">0시부터</small></div>
         <div class="hn"><b id="hubIn">–</b><span>건</span></div>
-        <div class="hs"><span class="g" id="hubCall">대표번호 전화 –건</span><span class="r" id="hubSites">인입 현장 –곳</span></div>
+        <div class="hs"><span class="g" id="hubCall">대표번호 전화 –건</span><span class="r" id="hubSites">인입 현장 –곳</span><span class="o" id="hubWait">미처리 –명</span></div>
       </div>
       <div class="vsite press" onclick="showVSites()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></i><div><b>현장 관리</b><span id="hubSiteSub">현장별 오늘 인입 수를 볼 수 있어요</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
       <div class="vsite press" onclick="showHAcc()"><i class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0114 0"/><path d="M19 8v6M16 11h6"/></svg></i><div><b>관리자 계정</b><span id="hubAccSub">관리자 계정 만들기 · 보여 줄 현장 추가·빼기</span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
@@ -1409,7 +1446,10 @@ body.ro #ltBar{pointer-events:none;cursor:default}
       <div id="main">
         <div class="memoview" id="shMemo" onclick="showMemo()" style="display:none"></div>
         <div class="dealcard" id="shDeal" onclick="showDeal()" style="display:none"></div>
-        <a class="btn-call press" id="shCall" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>전화 걸기</a>
+        <div class="callrow">
+          <a class="btn-call press" id="shCall" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>전화 걸기</a>
+          <button class="btn-sms press" id="shSms" onclick="showSms()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1h-9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>문자</button>
+        </div>
         <p class="ask">상담 결과를 선택해 주세요</p>
         <div class="opts" id="opts"></div>
         <div class="learn" id="learn"></div>
@@ -1431,6 +1471,36 @@ body.ro #ltBar{pointer-events:none;cursor:default}
         <p class="ffhint" style="margin:2px 2px 16px">날짜를 넣으면 하루 전 오전 10시 · 당일 오전 9시에 폰 알림이 와요. 금액은 만원 단위, 모르면 비워 두세요.</p>
         <button class="btn-primary press" onclick="saveDeal()">계약 정보 저장</button>
         <button class="back" onclick="showMain()">이전으로</button>
+      </div>
+      <div class="memoedit" id="smsPick">
+        <button class="whorow press" id="smsWhoRow" onclick="editWho()"><span>보내는 사람</span><b id="smsWhoTx"></b><em>바꾸기</em></button>
+        <h4>보낼 문구를 골라 주세요</h4>
+        <div id="smsList"></div>
+        <p class="ffhint" id="smsHint">누르면 문자창이 열려요. 내용을 확인하고 직접 보내면 돼요</p>
+        <button class="back" onclick="showMain()">이전으로</button>
+      </div>
+      <div class="memoedit" id="smsWho">
+        <h4>이름</h4>
+        <div class="ff" style="margin-top:0"><input id="whoName" maxlength="20" placeholder="예) 홍길동" autocomplete="off" oninput="drawWho()"></div>
+        <h4>직책</h4>
+        <div class="whopost" id="whoPost"></div>
+        <h4>문자에 이렇게 들어가요</h4>
+        <div class="smspv" id="whoPv"></div>
+        <p class="ffhint">한 번 정하면 내가 보내는 문자에 계속 쓰여요</p>
+        <button class="btn-primary press" style="margin-top:12px" onclick="saveWho()">저장</button>
+        <button class="back" onclick="showSms()">이전으로</button>
+      </div>
+      <div class="memoedit" id="smsEdit">
+        <h4 id="smsTitle"></h4>
+        <textarea id="smsText" maxlength="500" oninput="drawSmsPv()"></textarea>
+        <div class="smschips" id="smsChips"></div>
+        <p class="ffhint">파란 버튼으로 넣은 {이름} 칸은 고객마다 자동으로 바뀌어요. 한 번 저장하면 모든 고객에게 쓸 수 있어요</p>
+        <h4>고객에게 이렇게 보여요</h4>
+        <div class="smspv" id="smsPv"></div>
+        <div id="smsPv2w"><h4>다른 고객을 고르면 이름이 바뀌어요</h4><div class="smspv" id="smsPv2"></div></div>
+        <button class="btn-primary press" onclick="saveSms()">문구 저장</button>
+        <button class="btn-sub press" onclick="resetSms()">기본 문구로 되돌리기</button>
+        <button class="back" onclick="showSms()">이전으로</button>
       </div>
       <div class="memoedit" id="timeEdit">
         <h4>접수 날짜 고치기</h4>
@@ -1522,7 +1592,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261222-98'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261222-99'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1825,7 +1895,7 @@ function logout(msg){ stopRoom(); CH.rooms = []; CH.me = null; CH.unread = 0; CH
 function afterLogin(){
   try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
   roleUI();
-  setTimeout(pushNag, 1500);
+  setTimeout(pushNag, 1500); setTimeout(guideOnce, 600);
   setTimeout(openSiteFromLink, 300);
   if (isViewer()) { showVSites(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
   if (isHub()) { showHub(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
@@ -2451,9 +2521,10 @@ function dbAlert(n, d){
   dbDing();
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]); } catch(e) {}
   let box = $('dbNoti'); if (!box) { box = document.createElement('div'); box.id = 'dbNoti'; document.body.appendChild(box); }
-  const sname = (((user && user.sites) || []).find(x => x.code === d.site) || {}).name || String(n.title || '').replace(/^새 고객 · /, '');
-  const card = document.createElement('div'); card.className = 'dbn';
-  card.innerHTML = `<i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></i><div class="dbn-t"><small>새 고객</small><b>${esc(sname || '새 고객이 들어왔어요')}</b><span>${esc(n.body || '')}</span></div><button class="dbn-x" aria-label="닫기">×</button>`;
+  const tp = String(n.title || '').split(' · '), lab = tp.length > 1 ? tp[0] : '알림';
+  const sname = (((user && user.sites) || []).find(x => x.code === d.site) || {}).name || (tp.length > 1 ? tp.slice(1).join(' · ') : tp[0]);
+  const card = document.createElement('div'); card.className = 'dbn' + (d.kind === 're' ? ' re' : '');
+  card.innerHTML = `<i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></i><div class="dbn-t"><small>${esc(lab)}</small><b>${esc(sname || '알림이 왔어요')}</b><span>${esc(n.body || '')}</span></div><button class="dbn-x" aria-label="닫기">×</button>`;
   card.onclick = e => { card.remove(); if (!e.target.classList.contains('dbn-x')) dbOpen(d); };
   box.prepend(card); while (box.children.length > 3) box.lastChild.remove();
   setTimeout(() => { card.classList.add('out'); setTimeout(() => card.remove(), 350); }, 8000);
@@ -2684,12 +2755,20 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ca
 setInterval(() => { if ((!document.hidden || !isMobileDev()) && canChat() && !$('chat').classList.contains('on') && Date.now() - CH.roomsAt > 25000) loadRooms(); }, 30000);
 
 /* ───── 사용 안내 ───── */
+const LINKED = /[?&](lead|share|chat|sitechat)=/.test(location.search);
 let tutI = 0, tutAfter = null;
-function openTut(after){
+function guideOnce(){
+  if (LINKED || !user || isViewer() || isHub() || store.get('dbc_guide') === '2') return;
+  if (!['home','cal','flow','stats'].some(id => $(id).classList.contains('on')) || $('sheet').classList.contains('on')) return;
+  openTut(() => go('home'), true);
+}
+function openTut(after, fresh){
   tutAfter = after || null; tutI = 0;
   const n = document.querySelectorAll('#tutTrack .tut-slide').length;
   $('tutBars').innerHTML = '<i></i>'.repeat(n);
-  $('tutName').textContent = user && curActor() ? curActor() + '님, ' : '';
+  const nm = user && curActor() ? curActor() + '님, ' : '';
+  $('tutHello').innerHTML = esc(nm) + (fresh ? '<br><b>새 기능</b>이 생겼어요' : '반가워요<br>이제 <b>고객 관리</b>를 시작해요');
+  $('tutSub').innerHTML = fresh ? '재알림과 문자 문구가 새로 들어왔어요.<br>쓰던 기능도 함께 짧게 정리했어요.' : '광고로 들어온 고객을 한곳에서 보고,<br>상담 결과를 바로 남기는 앱이에요.';
   show('tut'); drawTut();
 }
 function drawTut(){
@@ -2700,7 +2779,7 @@ function drawTut(){
 }
 function nextTut(){ const n = document.querySelectorAll('#tutTrack .tut-slide').length; if (tutI < n - 1) { tutI++; drawTut(); } else endTut(); }
 function prevTut(){ if (tutI > 0) { tutI--; drawTut(); } }
-function endTut(){ const f = tutAfter; tutAfter = null; if (f) f(); else go('stats'); }
+function endTut(){ store.set('dbc_guide', '2'); const f = tutAfter; tutAfter = null; if (f) f(); else go('stats'); }
 (function(){
   let x0 = null, y0 = 0;
   document.addEventListener('touchstart', e => { if (!$('tut').classList.contains('on')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
@@ -2718,6 +2797,7 @@ function applyLeads(j, fromCache){
   if (j && j.site && j.site.code === site) roleUI();
   if (!fromCache && j.names && user) { user.names = j.names; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {} }
   leads = j.leads.map(l => Object.assign(l, { t: l.time ? new Date(l.time) : null }));
+  smsSet(j.sms);
   $('siteName').innerHTML = esc(j.site.name) + (user && user.sites.length > 1 ? ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' : '');
   $('siteName').classList.toggle('sw', user && user.sites.length > 1);
   if (!fromCache) loadedAt = Date.now();
@@ -2996,7 +3076,121 @@ function renderOpts(){
     : `<div class="learn off" style="grid-column:span 2">이 시트에는 상태를 저장할 칸이 없어요. 담당자에게 문의해 주세요.</div>`;
 }
 function closeSheet(){ $('dim').classList.remove('on'); $('sheet').classList.remove('on'); markCur(); }
-function showMain(){ $('main').style.display = ''; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.remove('on'); $('dealEdit').classList.remove('on'); $('timeEdit').classList.remove('on'); }
+function offEdits(){ $('pick').classList.remove('on'); document.querySelectorAll('#sheetLead .memoedit').forEach(e => e.classList.remove('on')); }
+function showMain(){ $('main').style.display = ''; offEdits(); }
+const SMS_DEF = [
+  ['miss', '부재중 안내', '{이름} 고객님, {현장} {담당자}입니다.\n문의 주셔서 전화드렸는데 부재중이셔서 문자 남깁니다. 통화 편하신 시간을 알려 주시면 다시 연락드리겠습니다.'],
+  ['visit', '방문예약 확인', '{이름} 고객님, {현장} {담당자}입니다.\n방문예약이 확인되었습니다.\n방문 일시: {방문일시}\n오시는 길은 방문 전 전화로 안내해 드리겠습니다.'],
+  ['day', '방문 당일 안내', '{이름} 고객님, {현장} {담당자}입니다.\n오늘은 방문예약일입니다.\n방문 시간: {방문시간}\n변경이 필요하시면 이 번호로 연락 부탁드립니다.']
+];
+const SMS_POST = ['본부장', '팀장', '차장', '과장', '실장'];
+let smsT = {}, smsK = '', smsWho = null, whoT = '';
+const smsRow = k => SMS_DEF.find(x => x[0] === k);
+const smsRaw = k => smsT[k] || smsRow(k)[2];
+function smsSet(v){
+  const k = 'dbc_cache_sms_' + site;
+  try { if (v) localStorage.setItem(k, JSON.stringify(v)); else v = JSON.parse(localStorage.getItem(k) || '{}'); } catch(e) {}
+  smsT = v || {}; smsWho = smsT.who || null;
+}
+const whoTxt = () => smsWho && smsWho.n && smsWho.t ? smsWho.n + ' ' + smsWho.t : '';
+function smsFill(t, l, v){
+  const sn = ((user && user.sites) || []).find(x => x.code === site), d = v && v.date ? parseYmd(v.date) : null;
+  const tm = v && v.time ? v.time : '';
+  const day = d ? `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})` : '';
+  const m = {'이름': String(l.name || '').trim().replace(/(.{2,}?)\s*(고객님|님)$/, '$1'), '현장': sn ? sn.name : '', '담당자': whoTxt() || '○○○ 팀장', '방문일시': (day + ' ' + tm).trim(), '방문시간': tm || '예약하신 시간'};
+  return t.replace(/\{(이름|현장|담당자|방문일시|방문시간)\}/g, (x, k) => m[k]);
+}
+function smsWhy(k, l){
+  if (k === 'miss') return '';
+  const v = l.visit, t = ymd(new Date());
+  if (!v || !v.date) return '방문예약 날짜를 저장하면 쓸 수 있어요';
+  if (k === 'visit' && v.date < t) return '방문예약일이 지났어요';
+  if (k === 'day' && v.date !== t) return '방문 당일에 쓸 수 있어요';
+  return '';
+}
+function showSms(){
+  const l = byKey(curKey); if (!l) return;
+  offEdits(); $('main').style.display = 'none'; $('smsPick').classList.add('on');
+  $('smsWhoTx').textContent = whoTxt() || '이름과 직책을 정해 주세요'; $('smsWhoRow').classList.toggle('none', !whoTxt());
+  $('smsHint').textContent = isMobileDev() ? '누르면 문자창이 열려요. 내용을 확인하고 직접 보내면 돼요' : 'PC에서는 문구가 복사돼요. 폰에서 누르면 문자창이 바로 열려요';
+  $('smsList').innerHTML = SMS_DEF.map(([k, lb]) => { const why = smsWhy(k, l);
+    return `<div class="smsc${why ? ' off' : ''}"><div class="smh"><b>${lb}</b><button onclick="editSms('${k}')">문구 고치기</button></div><button class="smb" onclick="sendSms('${k}')"><span>${esc(why || smsFill(smsRaw(k), l, l.visit))}</span>${why ? '' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>'}</button></div>`; }).join('');
+}
+async function sendSms(k){ if (roBlock()) return;
+  const l = byKey(curKey); if (!l) return;
+  const why = smsWhy(k, l); if (why) { toast(why); return; }
+  const n = String(l.phone || '').replace(/\D/g, '');
+  if (!/^01\d{8,9}$/.test(n)) { toast('휴대폰 번호가 아니라 문자를 보낼 수 없어요'); return; }
+  if (smsRaw(k).indexOf('{담당자}') >= 0 && !whoTxt()) { toast('보내는 사람 이름과 직책을 먼저 정해 주세요'); editWho(); return; }
+  const t = smsFill(smsRaw(k), l, l.visit);
+  if (isMobileDev()) { location.href = 'sms:' + n + (isIOS ? '&' : '?') + 'body=' + encodeURIComponent(t); return; }
+  let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch(e) {}
+  toast(ok ? '문구를 복사했어요' : '복사하지 못했어요. 폰에서 이용해 주세요');
+}
+function editSms(k){ if (roBlock()) return;
+  smsK = k; offEdits(); $('main').style.display = 'none'; $('smsEdit').classList.add('on');
+  $('smsTitle').textContent = smsRow(k)[1] + ' 문구'; $('smsText').value = smsRaw(k);
+  const c = [['이름', '고객 이름'], ['현장', '현장명'], ['담당자', '내 직책']].concat(k === 'miss' ? [] : k === 'visit' ? [['방문일시', '방문 일시']] : [['방문시간', '방문 시간']]);
+  $('smsChips').classList.toggle('c3', c.length === 3);
+  $('smsChips').innerHTML = c.map(([x, lb]) => `<button type="button" onclick="putSms('{${x}}')">+ ${lb}</button>`).join('');
+  drawSmsPv();
+}
+function putSms(x){
+  const t = $('smsText'), a = t.selectionStart, b = t.selectionEnd;
+  if (t.value.length - (b - a) + x.length > 500) { toast('문구는 500자까지 쓸 수 있어요'); return; }
+  t.setRangeText(x, a, b, 'end'); t.focus(); drawSmsPv();
+}
+function drawSmsPv(){
+  const l = byKey(curKey); if (!l) return;
+  const d = new Date(); if (smsK === 'visit') d.setDate(d.getDate() + 1);
+  $('smsPv').textContent = smsFill($('smsText').value, l, l.visit || {date: ymd(d), time: '14:00'}) || '문구를 입력해 주세요';
+  const o = leads.find(x => x.key !== l.key && x.name && x.name !== l.name), t = smsToken($('smsText').value, l);
+  $('smsPv2w').style.display = o && t.indexOf('{이름}') >= 0 ? '' : 'none';
+  if (o) $('smsPv2').textContent = smsFill(t, o, {date: ymd(d), time: '14:00'}).split('\n')[0];
+}
+function smsToken(t, l){
+  const q = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), nm = String(l.name || '').trim(), v = l.visit;
+  if (nm.length > 1) t = t.replace(new RegExp(q(nm) + '(?=\\s*(님|고객|씨))', 'g'), '{이름}');
+  t = t.replace(/\{이름\}\s*(?:고객\s*님|고객|님|씨(?=$|[\s,.!?은는이가께의을를도]))/g, '{이름} 고객님');
+  if (whoTxt()) t = t.split(whoTxt()).join('{담당자}');
+  if (v && v.date) { const d = smsFill('{방문일시}', l, v); t = t.split(d).join('{방문일시}'); }
+  return t;
+}
+function editWho(){ if (roBlock()) return;
+  offEdits(); $('main').style.display = 'none'; $('smsWho').classList.add('on');
+  whoT = smsWho ? smsWho.t : ''; $('whoName').value = smsWho ? smsWho.n : ''; drawWho();
+}
+function drawWho(){
+  $('whoPost').innerHTML = SMS_POST.map(x => `<button type="button" class="press${x === whoT ? ' on' : ''}" onclick="whoT='${x}';drawWho()">${x}</button>`).join('');
+  const sn = ((user && user.sites) || []).find(x => x.code === site);
+  $('whoPv').textContent = `${sn ? sn.name + ' ' : ''}${$('whoName').value.trim() || '○○○'} ${whoT || '직책'}입니다.`;
+}
+async function saveWho(){ if (roBlock()) return;
+  const name = $('whoName').value.replace(/[|{}<>]/g, '').trim();
+  if (name.length < 2) { toast('이름을 두 글자 이상 적어 주세요'); $('whoName').focus(); return; }
+  if (!whoT) { toast('직책을 골라 주세요'); return; }
+  busy(true);
+  try {
+    const j = await api('setSmsWho', {name, post: whoT}); if (!j.ok) throw new Error(j.error);
+    smsWho = j.who || {n: name, t: whoT}; smsSet(Object.assign({}, smsT, {who: smsWho}));
+    showSms(); toast('보내는 사람을 저장했어요');
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('저장하지 못했어요: ' + (e.message || '연결 오류')); }
+  finally { busy(false); }
+}
+function resetSms(){ $('smsText').value = smsRow(smsK)[2]; drawSmsPv(); toast('기본 문구를 불러왔어요. 저장을 눌러야 바뀌어요'); }
+async function saveSms(){ if (roBlock()) return;
+  const k = smsK, code = site, raw = $('smsText').value.trim();
+  if (!raw) { toast('문구를 입력해 주세요'); return; }
+  const fix = smsToken(raw, byKey(curKey) || {}), text = fix === smsRow(k)[2] ? '' : fix;
+  if (k !== 'miss' && /\d{1,2}\s*월\s*\d{1,2}\s*일/.test(text) && !(await askYesNo('날짜가 고정으로 들어가 있어요', '이대로 저장하면 모든 고객에게 같은 날짜로 보내져요. 고객마다 바뀌게 하려면 "+ 방문 날짜·시간" 버튼으로 넣어 주세요', {yes: '이대로 저장', no: '다시 고치기'}))) return;
+  busy(true);
+  try {
+    const j = await api('setSms', {site: code, kind: k, text}); if (!j.ok) throw new Error(j.error);
+    if (code === site) { const n = Object.assign({}, smsT); if (text) n[k] = text; else delete n[k]; smsSet(n); }
+    showSms(); toast('문구를 저장했어요');
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('저장하지 못했어요: ' + (e.message || '연결 오류')); }
+  finally { busy(false); }
+}
 // 접수 날짜: 대표번호로 직접 등록한 고객(P|)만 고칠 수 있음
 function drawShTime(l){ $('shTime').innerHTML = (l.t ? esc(`${dayLabel(l.t)} ${hm(l.t)}`) : '-') + ''; }
 function showTimeEdit(){ if (roBlock()) return;
@@ -3020,7 +3214,7 @@ async function saveTime(){ if (roBlock()) return;
 }
 function showNameEdit(){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
-  $('main').style.display = 'none'; $('pick').classList.remove('on'); $('memoEdit').classList.remove('on'); $('nameEdit').classList.add('on');
+  offEdits(); $('main').style.display = 'none'; $('nameEdit').classList.add('on');
   $('nameText').value = l.name || '';
   const orig = l.origName || l.name;
   $('nameHint').textContent = `${l.ch === '인스타' ? '인스타 이름' : '처음 들어온 이름'}: ${orig} · DB 시트에는 처음 이름이 그대로 남고, 앱에서만 바뀐 이름으로 보여요`;
@@ -3093,7 +3287,7 @@ const memoStamp = at => { if (!at) return ''; const d = new Date(at), h = d.getH
 function showMemo(){
   const l = byKey(curKey); if (!l) return;
   $('memoText').readOnly = isRO();
-  $('main').style.display = 'none'; $('pick').classList.remove('on'); $('nameEdit').classList.remove('on'); $('memoEdit').classList.add('on');
+  offEdits(); $('main').style.display = 'none'; $('memoEdit').classList.add('on');
   const mv = isRO() ? (l.memo || '') : memoWithToday(l.memo || '');
   $('memoText').value = mv; $('memoCnt').textContent = mv.length + ' / 3000';
   if (!isRO()) setTimeout(() => { const ta = $('memoText'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.scrollTop = ta.scrollHeight; }, 60);
@@ -3522,12 +3716,13 @@ async function hubForce(){
 function drawHub(){
   drawHubVer();
   const ss = (user && user.sites) || [], c = hubCnt || {};
-  let inN = 0, callN = 0, on = 0;
-  ss.forEach(x => { const v = c[x.code]; if (v) { inN += v.inN; callN += v.callN; if (v.inN) on++; } });
+  let inN = 0, callN = 0, on = 0, wait = 0;
+  ss.forEach(x => { const v = c[x.code]; if (v) { inN += v.inN; callN += v.callN; wait += v.wait || 0; if (v.inN) on++; } });
   const ok = !!hubCnt;
   $('hubIn').textContent = ok ? inN : '–';
   $('hubCall').textContent = `대표번호 전화 ${ok ? callN : '–'}건`;
   $('hubSites').textContent = `인입 현장 ${ok ? on : '–'}곳`;
+  $('hubWait').textContent = `미처리 ${ok ? wait : '–'}명`;
   $('hubAt').textContent = ok && c._at ? `0시부터 · ${hm(new Date(c._at))} 기준` : '0시부터';
   $('hubSiteSub').textContent = `${ss.length}개 현장 · 현장별 오늘 인입 수`;
 }
@@ -4033,7 +4228,7 @@ function pushNag(){
   try { if (sessionStorage.getItem('dbc_pnag')) return; } catch(e) {}
   const st = pushState();
   if (st === 'on' || st === 'unsupported') return;
-  if ($('sheet').classList.contains('on')) { setTimeout(pushNag, 3000); return; }
+  if ($('sheet').classList.contains('on') || $('tut').classList.contains('on')) { setTimeout(pushNag, 3000); return; }
   try { sessionStorage.setItem('dbc_pnag', '1'); } catch(e) {}
   if (isStandalone()) openPush(); else openInstall();
 }
@@ -4223,10 +4418,10 @@ function showVSites(noLoad){
   const ss = (user && user.sites) || [], hub = isHub(), cnt = hub || isViewer(), c = hubCnt || {};
   $('vTitle').textContent = hub ? '현장 관리' : '연결된 현장';
   $('vLogout').style.display = hub ? 'none' : '';
-  $('vHint').outerHTML = hub ? '<div class="vlegend" id="vHint"><span>오늘 0시부터 들어온 DB</span><span class="g">대표번호 전화 고객</span></div>'
-    : '<p class="vhint" id="vHint">관리자 보기 계정이에요. 빨간 숫자는 오늘 0시부터 들어온 DB예요. 현장을 누르면 고객·달력·현황과 계정 정보를 볼 수 있어요 (수정은 안 돼요)</p>';
+  $('vHint').outerHTML = hub ? '<div class="vlegend" id="vHint"><span>오늘 들어온 DB</span><span class="g">대표번호 전화</span><span class="o">30분 넘은 미처리(14일)</span></div>'
+    : '<p class="vhint" id="vHint">관리자 보기 계정이에요. 빨간 숫자는 오늘 0시부터 들어온 DB, 주황색은 최근 14일 중 30분 넘게 상담결과가 없는 고객이에요. 현장을 누르면 고객·달력·현황과 계정 정보를 볼 수 있어요 (수정은 안 돼요)</p>';
   const badge = x => { const v = c[x.code]; if (!v) return ''; if (v.err) return '<div class="bdg"><span style="font-size:12px;color:var(--t3)">확인 필요</span></div>';
-    return (v.inN || v.callN) ? `<div class="bdg">${v.inN ? `<em class="r">${v.inN}</em>` : ''}${v.callN ? `<em class="g">${v.callN}</em>` : ''}</div>` : ''; };
+    return (v.inN || v.callN || v.wait) ? `<div class="bdg">${v.wait ? `<em class="o">미처리 ${v.wait}</em>` : ''}${v.inN ? `<em class="r">${v.inN}</em>` : ''}${v.callN ? `<em class="g">${v.callN}</em>` : ''}</div>` : ''; };
   const order = cnt && hubCnt ? ss.slice().sort((a, b) => ((c[b.code] || {}).inN || 0) + ((c[b.code] || {}).callN || 0) - ((c[a.code] || {}).inN || 0) - ((c[a.code] || {}).callN || 0)) : ss;
   $('vList').innerHTML = order.length ? order.map(x => `<div class="vsite press" onclick="openVSite('${esc(x.code)}')"><i>${esc((x.name || '?')[0])}</i><div><b>${esc(x.name)}</b><span>${hub ? '고객 · 달력 · 현황' + (isRO(x.code) ? ' · 보기 전용' : '') : '고객 · 달력 · 현황 · 계정 정보'}</span></div>${cnt ? badge(x) : ''}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`).join('')
     : '<p class="vhint">연결된 현장이 없어요</p>';
@@ -4534,12 +4729,13 @@ async function handleInvite(code){
     user = j.user; try { localStorage.setItem('dbc_user', JSON.stringify(user)); } catch(e) {}
     if (j.mustChange) { showPwChange(); return; }
     roleUI();
+    setTimeout(pushNag, 1500);
     if (isViewer()) { if (!['home','cal','flow','stats','chats','chat','prof'].some(id => $(id).classList.contains('on'))) showVSites(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
     if (isHub()) { if (!['home','cal','flow','stats','admin','vsites','hacc','chats','chat','prof'].some(id => $(id).classList.contains('on'))) showHub(); else loadHub(); refreshPush(); if (!openChatFromLink()) loadRooms(); return; }
     if (!user.sites.length) { afterLogin(); return; }
     // 그사이 달력·현황으로 옮겨 갔으면 그 화면 그대로 둠 (고객 화면으로 되돌리지 않음)
     const onApp = ['home','cal','flow','stats'].some(id => $(id).classList.contains('on'));
-    if (j.site) { site = j.site.code; store.set('dbc_site', site); if (!onApp) show('home'); applyLeads(j); refreshPush(); }
+    if (j.site) { site = j.site.code; store.set('dbc_site', site); if (!onApp) show('home'); applyLeads(j); refreshPush(); setTimeout(guideOnce, 600); }
     else afterLogin();
   } catch(e){ if (!['AUTH','CHANGE_PW'].includes(e.message)) { if (cached) toast('연결이 원활하지 않아 마지막으로 받은 목록을 보여 드려요'); else { show('login'); $('lerr').textContent = '연결이 원활하지 않아요'; } } }
   finally { busy(false); syncing(false); }
