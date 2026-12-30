@@ -244,6 +244,20 @@ body.ro .meta .tbtn{display:none}
 
 
 .tabbar{padding:8px 24px 0}
+.mkb{flex:none;display:inline-block;font-size:12px;font-weight:700;line-height:1;border-radius:6px;padding:4px 7px;background:var(--blue-soft);color:var(--blue)}
+.mkb.m2{background:#FFF1E0;color:#E06A00}
+#shMark{display:inline-flex;margin-right:2px}
+#shMark:empty{display:none}
+.vln{font-size:13px;font-weight:700;color:#7C5CFA;margin-top:4px;white-space:nowrap}
+.marks{display:none;gap:8px;padding:0 16px 12px}
+.marks.on{display:flex}
+.marks button{flex:1;height:44px;border-radius:12px;background:#fff;font-size:14px;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid transparent;white-space:nowrap}
+.marks button.on{border-color:var(--t1);color:var(--t1)}
+.marks button small{font-size:12px;font-weight:600;color:var(--t3)}
+.bymk{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:13px;font-weight:600;color:var(--t2)}
+.bymk span{display:inline-flex!important;align-items:center;margin:0!important;color:var(--t2)!important}
+.bymk .mkb{margin-right:5px!important;padding:3px 6px;color:var(--blue)!important;font-size:12px!important}
+.bymk .mkb.m2{color:#E06A00!important}
 .dupb{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#F04452;background:#FFEEF0;border-radius:6px;padding:2px 6px;vertical-align:2px}
 .dupl{font-size:13px;line-height:1.7;text-align:left;font-weight:600;font-variant-numeric:tabular-nums}
 .src{font-size:12px;font-weight:600;color:var(--t3);background:var(--bg);border-radius:6px;padding:2px 6px;margin-right:4px}
@@ -1278,6 +1292,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
       </div>
       <div class="searchbox on" id="searchbox"><input id="q" type="search" placeholder="이름·전화번호·메모·동호수로 고객 찾기" oninput="shown=120;renderList()"></div>
       <div class="chips" id="chips"></div>
+      <div class="marks" id="marks"></div>
       <div class="sortbar" id="sortbar"></div>
       <div id="list"></div>
     </div>
@@ -1327,7 +1342,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
       </div>
       <div class="big">
         <p id="stTitle">DB 인입</p>
-        <h2 id="stTotal">0명</h2>
+        <h2 id="stTotal">0명</h2><div class="bymk" id="stMarks"></div>
         <div class="funnel" id="funnel"></div>
       </div>
       <div class="rate">
@@ -1432,7 +1447,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
     <div class="grab"></div>
     <button class="sheet-x press" onclick="closeSheet()" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="sheetLead">
-      <div class="nmrow"><h2 id="shName" onclick="showNameEdit()"></h2><button class="penbtn press" onclick="showNameEdit()" aria-label="이름 고치기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="memobtn press" id="shMemoBtn" onclick="showMemo()" aria-label="메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></button><button class="memobtn press" id="shCopyBtn" onclick="copyLead()" aria-label="고객 정보 복사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></svg></button></div>
+      <div class="nmrow"><span id="shMark"></span><h2 id="shName" onclick="showNameEdit()"></h2><button class="penbtn press" onclick="showNameEdit()" aria-label="이름 고치기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="memobtn press" id="shMemoBtn" onclick="showMemo()" aria-label="메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></button><button class="memobtn press" id="shCopyBtn" onclick="copyLead()" aria-label="고객 정보 복사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></svg></button></div>
       <p class="orig" id="shOrig"></p>
       <div class="meta">
         <div><span>연락처</span><b id="shPhone"></b></div>
@@ -1592,7 +1607,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261222-99'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261230-100'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -2523,8 +2538,9 @@ function dbAlert(n, d){
   let box = $('dbNoti'); if (!box) { box = document.createElement('div'); box.id = 'dbNoti'; document.body.appendChild(box); }
   const tp = String(n.title || '').split(' · '), lab = tp.length > 1 ? tp[0] : '알림';
   const sname = (((user && user.sites) || []).find(x => x.code === d.site) || {}).name || (tp.length > 1 ? tp.slice(1).join(' · ') : tp[0]);
+  const mk = (String(n.title || '').match(/ (\d번)$/) || [])[1] || '';
   const card = document.createElement('div'); card.className = 'dbn' + (d.kind === 're' ? ' re' : '');
-  card.innerHTML = `<i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></i><div class="dbn-t"><small>${esc(lab)}</small><b>${esc(sname || '알림이 왔어요')}</b><span>${esc(n.body || '')}</span></div><button class="dbn-x" aria-label="닫기">×</button>`;
+  card.innerHTML = `<i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg></i><div class="dbn-t"><small>${esc(lab)}</small><b>${esc(sname || '알림이 왔어요')}${mk && !String(sname).endsWith(mk) ? ' ' + esc(mk) : ''}</b><span>${esc(n.body || '')}</span></div><button class="dbn-x" aria-label="닫기">×</button>`;
   card.onclick = e => { card.remove(); if (!e.target.classList.contains('dbn-x')) dbOpen(d); };
   box.prepend(card); while (box.children.length > 3) box.lastChild.remove();
   setTimeout(() => { card.classList.add('out'); setTimeout(() => card.remove(), 350); }, 8000);
@@ -2801,6 +2817,7 @@ function applyLeads(j, fromCache){
   $('siteName').innerHTML = esc(j.site.name) + (user && user.sites.length > 1 ? ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>' : '');
   $('siteName').classList.toggle('sw', user && user.sites.length > 1);
   if (!fromCache) loadedAt = Date.now();
+  if (!fromCache && j.warn) toast(j.warn);
   if (fromCache) shown = 120;
   renderAll(); drawPushUI(); drawUserCard();
   if ($('flow').classList.contains('on')) { if (flowSite !== site) loadFlow(); else renderFlow(); }
@@ -2949,7 +2966,7 @@ async function load(force, quiet){
 }
 // 현장 바꾸기: 이전 현장 화면을 먼저 비우고(또는 그 현장의 보관본을 바로 보여 주고) 새로 받아옴
 function enterSite(code){
-  site = code; store.set('dbc_site', code); roleUI(); filter = 'all'; shown = 120; curKey = null;
+  site = code; store.set('dbc_site', code); roleUI(); filter = 'all'; markF = ''; shown = 120; curKey = null;
   closeSheet(); $('q').value = '';
   const c = readCache();
   if (c) { applyLeads(c, true); load(true, true); return; }
@@ -2984,9 +3001,10 @@ function renderHead(){
   $('sumDeal').textContent = leads.filter(l => l.status === '계약' && l.t && ymd(l.t).slice(0,7) === mon).length;
 }
 function renderChips(){
-  const keys = ['all', ...ORDER];
+  renderMarks();
+  const keys = ['all', ...ORDER], leadsM = leads.filter(inMark);
   $('chips').innerHTML = keys.map(k => {
-    const c = k === 'all' ? leads.length : leads.filter(l => (l.status||'') === k).length;
+    const c = k === 'all' ? leadsM.length : leadsM.filter(l => (l.status||'') === k).length;
     return `<button class="chip press ${filter===k?'on':''}" onclick="setF('${k}')">${k==='all'?'전체':ST[k].label} ${c}</button>`;
   }).join('');
 }
@@ -2997,25 +3015,40 @@ function memoMs(l){ const v = l.memoAt; if (!v || !l.memo) return 0; return type
 function setSort(k){ sortMode = k; store.set('dbc_sort', k); shown = 120; renderList(); $('homeScroll').scrollTop = 0; }
 function renderSort(){ const b = $('sortbar'); if (!b) return; b.innerHTML = [['in', '접수 최신순'], ['memo', '메모 최신순']].map(([k, t]) => `<button class="press ${sortMode === k ? 'on' : ''}" onclick="setSort('${k}')">${t}</button>`).join(''); }
 function toggleSearch(){ const b = $('searchbox'); b.classList.toggle('on'); if (b.classList.contains('on')) $('q').focus(); else { $('q').value=''; renderList(); } }
+// 한 현장에 사이트가 여러 개일 때 어느 사이트 고객인지 (1번 · 2번)
+const mkB = m => m ? `<span class="mkb${/^2/.test(m) ? ' m2' : ''}">${esc(m)}</span>` : '';
+const mkHtml = l => mkB(l.mark);
+let markF = '';
+const markList = () => [...new Set(leads.map(l => l.mark).filter(Boolean))].sort();
+const inMark = l => !markF || l.mark === markF;
+function setMark(m){ markF = markF === m ? '' : m; shown = 120; renderChips(); renderList(); renderStats(); $('homeScroll').scrollTop = 0; }
+function renderMarks(){
+  const ms = markList(), b = $('marks'); if (ms.length < 2) markF = '';
+  b.classList.toggle('on', ms.length > 1);
+  const t = ymd(new Date()), n = m => leads.filter(l => (!m || l.mark === m) && l.t && ymd(l.t) === t).length;
+  b.innerHTML = ms.length > 1 ? [''].concat(ms).map(m => `<button class="press ${markF === m ? 'on' : ''}" onclick="setMark('${esc(m)}')">${m ? mkB(m) : '전체'} ${m ? leads.filter(l => l.mark === m).length : leads.length}<small>오늘 ${n(m)}</small></button>`).join('') : '';
+}
 function srcHtml(l){ return `<span class="src">${esc(l.src)}${l.medium?' '+esc(l.medium):''}</span>`; }
 function leadRow(l, i){
   const isNew = !l.status && l.t && ymd(l.t) === ymd(new Date());
   let sub = srcHtml(l) + esc(l.type || '');
   if (sortMode === 'memo' && memoMs(l)) { const d = new Date(memoMs(l)); sub = `<b class="mtime">메모 ${hm(d)}${l.memoBy ? ' · ' + esc(l.memoBy) : ''}</b> · ` + sub; }
-  if (l.status === '방문예약' && l.visit) { const d = parseYmd(l.visit.date); sub += ` · ${d.getMonth()+1}/${d.getDate()} ${esc(l.visit.time)} 방문`; }
+  let vln = '';
+  if (l.mark && ((l.status === '방문예약' && l.visit) || isReq(l))) { const q = isReq(l); vln = `<div class="vln${q ? '' : ' ok'}">${q ? '방문 신청' : '방문예약'} ${esc(mdhm(q ? l.req : l.visit))}</div>`; if (l.t) sub += ` · ${hm(l.t)}`; }
+  else if (l.status === '방문예약' && l.visit) { const d = parseYmd(l.visit.date); sub += ` · ${d.getMonth()+1}/${d.getDate()} ${esc(l.visit.time)} 방문`; }
   else if (isReq(l)) sub += ` · <b class="req">방문 신청 ${esc(mdhm(l.req))}</b>`;
   else if (l.t) sub += ` · ${hm(l.t)}`;
   if (l.deal && unitTxt(l.deal)) sub = `<b class="unit">${esc(unitTxt(l.deal))}</b> · ` + sub;
   return `<div class="lead" onclick="openSheet('${esc(l.key)}')" role="button">
     <div class="av" style="background:${AV[i%5]};color:${AVT[i%5]}">${esc((l.name||'?')[0])}</div>
-    <div class="info"><div class="nm">${esc(l.name)}${l.star?`<span class="sti">${STAR_SVG(12)}${l.star}</span>`:''}${l.dupKeys?`<span class="dupb">중복 ${l.dupKeys.length + 1}회</span>`:''}${l.memo?'<span class="mi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></span>':''}${isNew?'<span class="new"></span>':''}</div><div class="sub">${sub}</div></div>
+    <div class="info"><div class="nm">${mkHtml(l)}${esc(l.name)}${l.star?`<span class="sti">${STAR_SVG(12)}${l.star}</span>`:''}${l.dupKeys?`<span class="dupb">중복 ${l.dupKeys.length + 1}회</span>`:''}${l.memo?'<span class="mi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8.5 12.5h7M8.5 16.5h5"/></svg></span>':''}${isNew?'<span class="new"></span>':''}</div><div class="sub">${sub}</div>${vln}</div>
     <span class="tag ${ST[l.status||''].cls}">${ST[l.status||''].label}</span>
     <a class="call press" aria-label="전화" data-key="${esc(l.key)}" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a>
   </div>`;
 }
 function renderList(){
   const q = ($('q').value || '').trim().replace(/-/g,'');
-  let arr = leads.filter(l => filter === 'all' || (l.status||'') === filter);
+  let arr = leads.filter(l => inMark(l) && (filter === 'all' || (l.status||'') === filter));
   if (q) { const qu = q.replace(/\s|동|호/g, ''); arr = arr.filter(l => (l.name||'').includes(q) || (l.origName||'').includes(q) || l.phone.replace(/-/g,'').includes(q) || (l.memo||'').includes(q) || (qu && l.deal && ((l.deal.dong||'') + (l.deal.ho||'')).includes(qu)) || (qu && l.deal && (l.deal.ho||'') === qu)); }
   if (sortMode === 'memo') { const wm = arr.filter(l => memoMs(l)).sort((a, b) => memoMs(b) - memoMs(a)); arr = wm.concat(arr.filter(l => !memoMs(l))); }
   renderSort();
@@ -3031,7 +3064,7 @@ function renderList(){
 function openSheet(key){
   const l = byKey(key); if (!l) return; curKey = key;
   panel('sheetLead');
-  $('shName').textContent = l.name; $('shPhone').textContent = l.phone;
+  $('shName').textContent = l.name; $('shPhone').textContent = l.phone; $('shMark').innerHTML = mkHtml(l);
   $('shOrig').textContent = l.origName ? `${l.ch === '인스타' ? '인스타 이름' : '처음 이름'}: ${l.origName}` : '';
   $('shSrc').textContent = l.src + (l.medium ? ' · ' + l.medium : '');
   $('shType').textContent = l.type || '-';
@@ -3059,7 +3092,7 @@ function markCur(){ const on = $('sheet').classList.contains('on') && $('sheetLe
 async function copyLead(){
   const l = byKey(curKey); if (!l) return;
   const v = vis(l), sn = (user && user.sites || []).find(x => x.code === site);
-  const L = ['[고객 정보]' + (sn ? ' ' + sn.name : ''), '이름: ' + l.name, '연락처: ' + l.phone];
+  const L = ['[고객 정보]' + (sn ? ' ' + sn.name : '') + (l.mark ? ' ' + l.mark : ''), '이름: ' + l.name, '연락처: ' + l.phone];
   if (l.type) L.push('문의: ' + l.type);
   if (l.t) L.push(`접수: ${l.t.getMonth()+1}월 ${l.t.getDate()}일 ${hm(l.t)}`);
   if (v) { const d = parseYmd(v.date); L.push(`방문예약일: ${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${v.time || ''}`.trim()); }
@@ -3457,13 +3490,13 @@ async function exportXlsx(){
     if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
     const f2 = d => d ? `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${hm(d)}` : '';
     const rows = leads.map(l => { const v = vis(l), d = l.deal || {};
-      return { '접수일시': f2(l.t), '이름': l.name || '', '연락처': l.phone || '', '유입': (l.src || '') + (l.medium ? ' ' + l.medium : ''), '문의': l.type || '', '상담결과': ST[l.status || ''].label,
+      return Object.assign({ '접수일시': f2(l.t) }, leads.some(x => x.mark) ? { '사이트': l.mark || '' } : {}, { '이름': l.name || '', '연락처': l.phone || '', '유입': (l.src || '') + (l.medium ? ' ' + l.medium : ''), '문의': l.type || '', '상담결과': ST[l.status || ''].label,
         '방문일시': v ? `${v.date} ${v.time || ''}${isReq(l) ? ' (고객 신청)' : ''}`.trim() : '', '동': d.dong || '', '호': d.ho || '', '감도(별)': l.star || '', '메모': l.memo || '',
-        '마지막 처리': l.last && l.last.at ? `${l.last.by || ''} ${f2(new Date(l.last.at))}`.trim() : '' }; });
+        '마지막 처리': l.last && l.last.at ? `${l.last.by || ''} ${f2(new Date(l.last.at))}`.trim() : '' }); });
     const deals = leads.filter(l => l.status === '계약' || l.deal).map(l => { const d = l.deal || {}, r = { '이름': l.name || '', '연락처': l.phone || '', '상담결과': ST[l.status || ''].label, '동': d.dong || '', '호': d.ho || '' };
       DEAL_ITEMS.forEach(([k, lb]) => { const it = d[k] || {}; r[lb + ' 날짜'] = it.date || ''; r[lb + '(만원)'] = it.amt || ''; }); r['메모'] = l.memo || ''; return r; });
     const wb = XLSX.utils.book_new();
-    const ws1 = XLSX.utils.json_to_sheet(rows); ws1['!cols'] = [17,10,15,16,18,9,20,6,7,8,40,22].map(w => ({wch: w}));
+    const ws1 = XLSX.utils.json_to_sheet(rows); ws1['!cols'] = [17,...(leads.some(x => x.mark) ? [7] : []),10,15,16,18,9,20,6,7,8,40,22].map(w => ({wch: w}));
     XLSX.utils.book_append_sheet(wb, ws1, '고객 전체');
     const ws2 = deals.length ? XLSX.utils.json_to_sheet(deals) : XLSX.utils.aoa_to_sheet([['이름','연락처','상담결과','동','호'].concat(DEAL_ITEMS.flatMap(([, lb]) => [lb + ' 날짜', lb + '(만원)'])).concat(['메모'])]);
     ws2['!cols'] = [10,15,9,6,7,12,12,12,12,12,12,12,12,40].map(w => ({wch: w}));
@@ -4423,7 +4456,7 @@ function showVSites(noLoad){
   const badge = x => { const v = c[x.code]; if (!v) return ''; if (v.err) return '<div class="bdg"><span style="font-size:12px;color:var(--t3)">확인 필요</span></div>';
     return (v.inN || v.callN || v.wait) ? `<div class="bdg">${v.wait ? `<em class="o">미처리 ${v.wait}</em>` : ''}${v.inN ? `<em class="r">${v.inN}</em>` : ''}${v.callN ? `<em class="g">${v.callN}</em>` : ''}</div>` : ''; };
   const order = cnt && hubCnt ? ss.slice().sort((a, b) => ((c[b.code] || {}).inN || 0) + ((c[b.code] || {}).callN || 0) - ((c[a.code] || {}).inN || 0) - ((c[a.code] || {}).callN || 0)) : ss;
-  $('vList').innerHTML = order.length ? order.map(x => `<div class="vsite press" onclick="openVSite('${esc(x.code)}')"><i>${esc((x.name || '?')[0])}</i><div><b>${esc(x.name)}</b><span>${hub ? '고객 · 달력 · 현황' + (isRO(x.code) ? ' · 보기 전용' : '') : '고객 · 달력 · 현황 · 계정 정보'}</span></div>${cnt ? badge(x) : ''}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`).join('')
+  $('vList').innerHTML = order.length ? order.map(x => `<div class="vsite press" onclick="openVSite('${esc(x.code)}')"><i>${esc((x.name || '?')[0])}</i><div><b>${esc(x.name)}</b><span>${hub ? '고객 · 달력 · 현황' + (isRO(x.code) ? ' · 보기 전용' : '') : '고객 · 달력 · 현황 · 계정 정보'}</span>${(c[x.code] || {}).by ? `<div class="bymk">${c[x.code].by.map(b => `<span style="display:inline">${mkB(b.mark)}오늘 ${b.n}</span>`).join('')}</div>` : ''}</div>${cnt ? badge(x) : ''}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0B8C1" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>`).join('')
     : '<p class="vhint">연결된 현장이 없어요</p>';
   if (cnt && !noLoad && (!hubCnt || Date.now() - hubAt > 60000)) loadHub();
 }
@@ -4474,7 +4507,7 @@ function renderCal(){
   const sd = parseYmd(selDate), arr = (byDate[selDate]||[]).slice().sort((a,b) => (vis(a)||{time:''}).time.localeCompare((vis(b)||{time:''}).time));
   $('selTitle').textContent = `${sd.getMonth()+1}월 ${sd.getDate()}일 ${WD[sd.getDay()]}요일`;
   $('selCount').textContent = arr.length ? `방문 ${arr.length}명` : '';
-  $('selList').innerHTML = arr.length ? arr.map(l => `<div class="rsv lead" onclick="openSheet('${esc(l.key)}')" role="button"><div class="tm">${esc((vis(l)||{}).time||'-')}</div><div class="info"><div class="nm">${esc(l.name)} ${isReq(l) ? '<span class="tag s-req" style="margin-left:4px">방문 신청</span>' : `<span class="tag ${ST[l.status||''].cls}" style="margin-left:4px">${ST[l.status||''].label}</span>`}</div><div class="sub">${esc(l.src)} · ${esc(l.type||'')} · ${esc(l.phone)}</div></div><a class="call press" aria-label="전화" data-key="${esc(l.key)}" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a></div>`).join('')
+  $('selList').innerHTML = arr.length ? arr.map(l => `<div class="rsv lead" onclick="openSheet('${esc(l.key)}')" role="button"><div class="tm">${esc((vis(l)||{}).time||'-')}</div><div class="info"><div class="nm">${mkHtml(l)} ${esc(l.name)} ${isReq(l) ? '<span class="tag s-req" style="margin-left:4px">방문 신청</span>' : `<span class="tag ${ST[l.status||''].cls}" style="margin-left:4px">${ST[l.status||''].label}</span>`}</div><div class="sub">${esc(l.src)} · ${esc(l.type||'')} · ${esc(l.phone)}</div></div><a class="call press" aria-label="전화" data-key="${esc(l.key)}" href="tel:${esc(l.phone.replace(/\D/g,''))}" onclick="event.stopPropagation()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg></a></div>`).join('')
     : '<div class="empty">예약된 방문이 없어요</div>';
   const dl = (dealDate[selDate]||[]).slice().sort((a,b) => DEAL_ITEMS.findIndex(x => x[0] === a.k) - DEAL_ITEMS.findIndex(x => x[0] === b.k));
   $('selDealWrap').style.display = dl.length ? '' : 'none';
@@ -4586,7 +4619,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && $(
 function renderFlow(){
   const d = flowData;
   const now = new Date(), todayAll = leads.filter(l => l.t && ymd(l.t) === ymd(now)), todayDb = todayAll.filter(l => String(l.key).indexOf('H|') === 0).length;
-  $('flNote').textContent = `전환율 = 홈페이지 DB ÷ 사이트 방문 · 인스타 양식·대표번호 전화는 사이트를 거치지 않아 빼고 계산해요 (오늘 전체 DB ${todayAll.length}건)`;
+  $('flNote').textContent = `전환율 = 홈페이지 DB ÷ 사이트 방문 · 인스타 양식·대표번호 전화는 사이트를 거치지 않아 빼고 계산해요 (오늘 전체 DB ${todayAll.length}건)` + (markList().length > 1 ? ` · 유입 신호가 있는 ${markList()[0]} 사이트만 집계해요` : '');
   if (!d) { $('flTotal').textContent = '-'; $('flSub').textContent = '불러오는 중…'; ['flK1','flK2','flK4'].forEach(k => $(k).textContent = '-'); $('flK3').textContent = todayDb + '건'; $('flChart').innerHTML = ''; $('flSrc').innerHTML = ''; $('flTip').textContent = ''; return; }
   const cur = Math.min(287, Math.floor((d.now - d.day0) / 300000));
   const sum = (a, b) => d.sess.slice(Math.max(0, a), b + 1).reduce((x, y) => x + y, 0);
@@ -4637,12 +4670,13 @@ function renderStats(){
   if ($('xlsHint')) $('xlsHint').textContent = xlsHintText();
   if (!window.XLSX && !window._xlsLoading && leads.length) { window._xlsLoading = true; loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').catch(() => { window._xlsLoading = false; }); }
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.p === period));
-  const arr = leads.filter(inPeriod), n = arr.length;
+  const arr = leads.filter(l => inMark(l) && inPeriod(l)), n = arr.length;
   const c1 = arr.filter(l => reached(l.status,1)).length, c2 = arr.filter(l => reached(l.status,2)).length,
         c3 = arr.filter(l => reached(l.status,3)).length, c4 = arr.filter(l => reached(l.status,4)).length,
         cj = arr.filter(l => l.status === '허수').length;
   $('stTitle').textContent = {today:'오늘 ', month:'이번 달 ', all:'전체 '}[period] + 'DB 인입';
   $('stTotal').textContent = n + '명';
+  const ms = markList(); $('stMarks').innerHTML = ms.length > 1 ? ms.map(m => `<span>${mkB(m)}${leads.filter(l => l.mark === m && inPeriod(l)).length}명</span>`).join('') + (markF ? `<span>${esc(markF)}만 보는 중</span>` : '') : '';
   const row = (lb, v, col) => `<div class="frow"><span>${lb}</span><div class="bar"><i style="width:${n?Math.max(v?3:0, v/n*100):0}%;background:${col}"></i></div><b>${v}</b></div>`;
   $('funnel').innerHTML = row('전체', n, '#B0B8C1') + row('통화', c1, '#3182F6') + row('방문예약', c2, '#7C5CFA') + row('방문', c3, '#FE9800') + row('계약', c4, '#03B26C') + row('허수', cj, '#D1D6DB');
   const done = arr.filter(l => l.status).length;
