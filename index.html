@@ -1607,7 +1607,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261230-100'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261231-101'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -1654,6 +1654,19 @@ async function api(action, data){
   if (!j.ok && j.error === 'CHANGE_PW') { showPwChange(); throw new Error('CHANGE_PW'); }
   return j;
 }
+// 서버가 잠깐 바쁠 때(잠금 시간초과)는 2초 뒤 자동으로 다시 저장 (최대 3번)
+const BUSY_RE = /잠금 시간초과|lock timeout|too long/i;
+async function apiSave(action, data){
+  for (let i = 0; ; i++) {
+    const j = await api(action, data);
+    if (j.ok || j.conflict || i >= 2 || !BUSY_RE.test(String(j.error || ''))) return j;
+    await new Promise(r => setTimeout(r, 2000));
+  }
+}
+// 저장에 실패한 메모는 기기에 남겨 뒀다가, 그 고객 메모를 다시 열면 그대로 보여 줌
+const draftKey = (sc, k) => 'dbc_md_' + ((user && user.id) || '') + '_' + sc + '_' + k;
+function draftGet(sc, k){ try { return localStorage.getItem(draftKey(sc, k)) || ''; } catch(e) { return ''; } }
+function draftSet(sc, k, v){ try { if (v) localStorage.setItem(draftKey(sc, k), v); else localStorage.removeItem(draftKey(sc, k)); } catch(e) {} }
 /* ───── 복권 게이지 · 복권 긁기 ───── */
 let lt = null, ltAt = 0, ltCur = null, ltBusy = false, ltSite = '';
 const LT_GIFT_IMG = 'lt_gift.webp';
@@ -1856,7 +1869,7 @@ function ltToss(n, el, soft){
 }
 function ltAfter(){ ltCur = null; $('ltDim').className = 'lt-dim'; $('ltCenter').className = 'lt-center'; $('ltCard').classList.remove('blur', 'dark'); drawLotto(); if (lt && lt.tickets > 0) setTimeout(openLottoInfo, 200); }
 function busy(on){ $('loading').classList.toggle('on', on); }
-let tt; function toast(msg){ $('toastText').textContent = msg; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>$('toast').classList.remove('on'), 2200); }
+let tt; function toast(msg, ms){ $('toastText').textContent = msg; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>$('toast').classList.remove('on'), ms || 2200); }
 function pad(n){ return String(n).padStart(2,'0'); }
 function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function parseYmd(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
@@ -3291,7 +3304,7 @@ async function setStar(n){ if (roBlock()) return;
   if (nv) l.star = nv; else delete l.star;
   drawStarEdit(nv); drawMemo(l); renderList();
   try {
-    const j = await api('setStar', {site, key: l.key, star: nv});
+    const j = await apiSave('setStar', {site, key: l.key, star: nv});
     if (!j.ok) throw new Error(j.error);
     toast(nv ? `${l.name}님 감도 ${nv}점으로 저장했어요` : `${l.name}님 감도를 지웠어요`);
   } catch(e) {
@@ -3321,8 +3334,10 @@ function showMemo(){
   const l = byKey(curKey); if (!l) return;
   $('memoText').readOnly = isRO();
   offEdits(); $('main').style.display = 'none'; $('memoEdit').classList.add('on');
-  const mv = isRO() ? (l.memo || '') : memoWithToday(l.memo || '');
+  const dr = isRO() ? '' : draftGet(site, l.key), useDr = !!dr && dr !== (l.memo || '');
+  const mv = isRO() ? (l.memo || '') : memoWithToday(useDr ? dr : (l.memo || ''));
   $('memoText').value = mv; $('memoCnt').textContent = mv.length + ' / 3000';
+  if (useDr) toast('저장 안 된 메모를 불러왔어요 · 메모 저장을 눌러 주세요', 5000);
   if (!isRO()) setTimeout(() => { const ta = $('memoText'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.scrollTop = ta.scrollHeight; }, 60);
   drawStarEdit(l.star || 0);
   const ta = $('memoText'); ta.style.height = ''; if (isRO()) requestAnimationFrame(() => { ta.style.height = Math.max(120, ta.scrollHeight + 4) + 'px'; });
@@ -3330,11 +3345,12 @@ function showMemo(){
 async function saveMemo(force){ if (roBlock()) return;
   const l = byKey(curKey); if (!l) return;
   const memo = memoClean($('memoText').value), prev = l.memo, prevAt = l.memoAt || 0;
-  if ((prev || '') === memo) { showMain(); return; }
+  const sc = site;
+  if ((prev || '') === memo) { draftSet(sc, l.key, ''); showMain(); return; }
   if (memo) l.memo = memo; else delete l.memo;
   drawMemo(l); showMain(); renderList();
   try {
-    const j = await api('setMemo', {site, key: l.key, memo, base: (l.dupKeys ? l.ownMemo : prev) || '', baseAt: l.dupKeys ? (l.ownMemoAt || 0) : prevAt, force: !!force, also: l.dupKeys || undefined});
+    const j = await apiSave('setMemo', {site, key: l.key, memo, base: (l.dupKeys ? l.ownMemo : prev) || '', baseAt: l.dupKeys ? (l.ownMemoAt || 0) : prevAt, force: !!force, also: l.dupKeys || undefined});
     if (j.conflict) {
       if (j.memo) { l.memo = j.memo; l.memoAt = j.at; l.memoBy = j.by; } else { delete l.memo; l.memoAt = 0; }
       drawMemo(l); renderList();
@@ -3347,19 +3363,24 @@ async function saveMemo(force){ if (roBlock()) return;
     if (!j.ok) throw new Error(j.error);
     if (j.memoAt !== undefined) { l.memoAt = j.memoAt; l.memoBy = j.memoBy; }
     if (l.dupKeys) { l.ownMemo = memo; l.ownMemoAt = j.memoAt || 0; }
+    draftSet(sc, l.key, '');
     toast(memo ? `${l.name}님 메모를 저장했어요` : `${l.name}님 메모를 지웠어요`);
   } catch(e) {
     if (prev) l.memo = prev; else delete l.memo; drawMemo(l); renderList();
-    if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('메모를 저장하지 못했어요: ' + (e.message || '연결 오류'));
+    if (!['AUTH','CHANGE_PW'].includes(e.message)) {
+      if (memo) { draftSet(sc, l.key, memo); toast(`${l.name}님 메모가 저장되지 않았어요 · 쓴 내용은 남겨 뒀으니 메모를 다시 열어 저장해 주세요`, 7000); }
+      else toast('메모를 저장하지 못했어요: ' + (e.message || '연결 오류'), 5000);
+    }
   }
 }
 async function saveMemoMerged(l, text){
   try {
-    const j = await api('setMemo', {site, key: l.key, memo: text, force: true, also: l.dupKeys || undefined});
+    const j = await apiSave('setMemo', {site, key: l.key, memo: text, force: true, also: l.dupKeys || undefined});
     if (!j.ok) throw new Error(j.error);
+    draftSet(site, l.key, '');
     l.memo = text; l.memoAt = j.memoAt; l.memoBy = j.memoBy; drawMemo(l); renderList();
     toast(`${l.name}님 메모를 이어 붙여 저장했어요`);
-  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('메모를 저장하지 못했어요'); }
+  } catch(e) { if (!['AUTH','CHANGE_PW'].includes(e.message)) { draftSet(site, l.key, text); toast(`${l.name}님 메모가 저장되지 않았어요 · 쓴 내용은 남겨 뒀으니 메모를 다시 열어 저장해 주세요`, 7000); } }
 }
 function showPick(){ if (roBlock()) return;
   const l = byKey(curKey), t0 = new Date();
@@ -3384,7 +3405,7 @@ async function save(status, visitDate, visitTime, force){ if (roBlock()) return;
   else if (status === '' || status === '통화완료' || status === '허수') delete l.visit;
   closeSheet(); renderAll();
   try {
-    const j = await api('setStatus', {site, key: l.key, status, visitDate, visitTime, before: (l.dupKeys ? l.ownStatus : prev.status) || '', force: !!force, also: l.dupKeys || undefined});
+    const j = await apiSave('setStatus', {site, key: l.key, status, visitDate, visitTime, before: (l.dupKeys ? l.ownStatus : prev.status) || '', force: !!force, also: l.dupKeys || undefined});
     if (j.conflict) {
       l.status = j.current; if (prev.visit && j.current === '방문예약') l.visit = prev.visit; else if (j.current !== '방문예약') delete l.visit;
       if (j.by) l.last = {by: j.by, at: j.at, st: j.current};
@@ -3402,7 +3423,7 @@ async function save(status, visitDate, visitTime, force){ if (roBlock()) return;
     else toast(`${l.name}님을 ${status}${ro(status)} 저장했어요`);
   } catch(e) {
     l.status = prev.status; if (prev.visit) l.visit = prev.visit; else delete l.visit; renderAll();
-    if (!['AUTH','CHANGE_PW'].includes(e.message)) toast('저장하지 못했어요: ' + (e.message || '연결 오류'));
+    if (!['AUTH','CHANGE_PW'].includes(e.message)) toast(`${l.name}님 상담결과가 저장되지 않았어요 · 다시 눌러 주세요` + (e.message && !BUSY_RE.test(e.message) && e.message !== 'Failed to fetch' ? ` (${e.message})` : ''), 6000);
   }
 }
 async function cancelResv(){ if (roBlock()) return; if (await askYesNo('설정이 잘못되셨나요?', '방문예약을 취소하고 미처리로 돌려요')) save(''); }
