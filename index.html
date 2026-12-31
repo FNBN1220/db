@@ -1607,7 +1607,7 @@ body.ro #ltBar{pointer-events:none;cursor:default}
 </div>
 
 <script>
-const APP_VER = '20261231-101'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
+const APP_VER = '20261231-102'; // 올릴 때마다 바뀜 — 새로고침 누르면 이 값으로 새 버전 확인
 const API_URL = 'https://script.google.com/macros/s/AKfycbzs7cMWJoM4zVK87Yu0sEvQywl5l9y6q02nIAbprbdqtouMzUpgfuygyBe3GJUlKuT69g/exec';
 const ST = {
   '':        {label:'미처리',  cls:'s-none',  color:'#B0B8C1'},
@@ -4210,6 +4210,17 @@ let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; drawInstallUI(); });
 window.addEventListener('appinstalled', () => { installEvt = null; drawInstallUI(); toast('앱이 설치됐어요. 홈 화면에서 열어 주세요'); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// 앱을 열면 폰 알림창에 남아 있는 이 앱 알림을 지움 (아이콘 숫자도 같이 사라짐)
+function clearNotis(){
+  try {
+    if (document.hidden || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.getRegistration().then(reg => reg && reg.getNotifications ? reg.getNotifications() : []).then(ns => { (ns || []).forEach(n => { try { n.close(); } catch(e) {} }); }).catch(() => {});
+  } catch(e) {}
+}
+document.addEventListener('visibilitychange', clearNotis);
+window.addEventListener('focus', clearNotis);
+window.addEventListener('pageshow', clearNotis);
+clearNotis();
 // 카카오톡 안에서 열면 바깥 브라우저(크롬·사파리)로 다시 열기 — 카톡 안에서는 설치·알림이 안 됨
 if (inKakao && !sessionStorage.getItem('dbc_ext')) { try { sessionStorage.setItem('dbc_ext', '1'); } catch(e) {} openOutside(); }
 function drawInstallUI(){
